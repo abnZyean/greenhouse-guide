@@ -6,11 +6,19 @@
 <title>Low-Budget Greenhouse Guide | কম খরচে গ্রিনহাউস গাইড</title>
 <meta name="description" content="Practical, step-by-step guide to preparing a low-budget, small-scale greenhouse (polyhouse) farm in Bangladesh. English and Bangla.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Hind+Siliguri:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌱</text></svg>">
 </head>
 <body class="lang-en">
+<canvas id="scene" aria-hidden="true"></canvas>
+<div id="veil"></div>
+<div id="hotspots" aria-label="3D labels"></div>
+<div id="popover" role="dialog" hidden><button class="close" type="button" aria-label="Close">×</button><div class="pop-body"></div></div>
+<div id="progress"><span></span></div>
+<nav id="dots" aria-label="Chapters"></nav>
+<button id="exploreBtn" type="button"><span lang="en">Explore 3D</span><span lang="bn">৩ডি ঘুরে দেখুন</span></button>
+<div id="loader"><div class="ring"></div><span>GREENHOUSE</span></div>
 
 <header class="top">
   <a class="brand" href="#"><span lang="en">🌱 Low-Budget Greenhouse</span><span lang="bn">🌱 কম খরচে গ্রিনহাউস</span></a>
@@ -27,7 +35,8 @@
   <button id="langBtn" type="button" aria-label="Switch language">বাংলা</button>
 </header>
 
-<div class="hero">
+<main>
+<section id="hero" class="chapter hero"><div class="panel">
   <h1 lang="en">Build a Small Greenhouse on a Small Budget</h1>
   <h1 lang="bn">অল্প খরচে ছোট গ্রিনহাউস তৈরি করুন</h1>
   <p lang="en">A practical, step-by-step preparation guide for home growers and small farmers in Bangladesh and similar hot, humid climates. Bamboo, UV plastic, insect net and simple drip irrigation are enough to start.</p>
@@ -37,12 +46,11 @@
     <div class="stat"><b>৳ 60–130 / ft²</b><span lang="en">rough build cost*</span><span lang="bn">আনুমানিক খরচ*</span></div>
     <div class="stat"><b>2–4 <span lang="en">weeks</span><span lang="bn">সপ্তাহ</span></b><span lang="en">to set up</span><span lang="bn">তৈরি করতে</span></div>
   </div>
-</div>
+<p class="scroll-hint"><span lang="en">Scroll to build the greenhouse</span><span lang="bn">স্ক্রল করুন, গ্রিনহাউস তৈরি হবে</span> ↓</p></div></section>
 
-<main>
 
 <!-- WHY -->
-<section id="why">
+<section id="why" class="chapter side-right"><div class="panel"><span class="kicker">[01]</span>
   <h2 lang="en">Why a greenhouse (polyhouse)?</h2>
   <h2 lang="bn">কেন গ্রিনহাউস (পলিহাউস)?</h2>
   <div class="grid">
@@ -58,10 +66,10 @@
   </div>
   <p class="note" lang="en"><b>Be realistic:</b> in Bangladesh the main job of a low-cost greenhouse is <b>rain and insect protection</b>, not heating. The biggest risk is <b>overheating</b>, so ventilation matters more than anything else.</p>
   <p class="note" lang="bn"><b>বাস্তব কথা:</b> বাংলাদেশে কম খরচের গ্রিনহাউসের মূল কাজ <b>বৃষ্টি ও পোকা থেকে সুরক্ষা</b>, গরম রাখা নয়। সবচেয়ে বড় ঝুঁকি হলো <b>অতিরিক্ত গরম</b>, তাই বাতাস চলাচলই সবচেয়ে গুরুত্বপূর্ণ।</p>
-</section>
+</div></section>
 
 <!-- PLAN -->
-<section id="plan">
+<section id="plan" class="chapter side-left"><div class="panel"><span class="kicker">[02]</span>
   <h2 lang="en">Step 1: Plan the site and size</h2>
   <h2 lang="bn">ধাপ ১: জায়গা ও আকার ঠিক করুন</h2>
   <ol class="steps" lang="en">
@@ -80,30 +88,13 @@
     <li><b>ছোট দিয়ে শুরু:</b> ২০০–৫০০ বর্গফুট (যেমন ১০ × ৩০ ফুট বা ২০ × ২৫ ফুট) শেখার জন্য যথেষ্ট। ছাদও চলবে, যদি ছাদ ভার ও বাতাস সহ্য করতে পারে।</li>
     <li><b>বাতাস:</b> শক্ত করে খুঁটি গাড়ুন। কালবৈশাখী ও ঘূর্ণিঝড়ে ঢিলা পলিথিন ছিঁড়ে যায়। ঝড়ের দড়ি বাঁধার ব্যবস্থা রাখুন।</li>
   </ol>
-</section>
+</div></section>
 
 <!-- STRUCTURE -->
-<section id="structure">
+<section id="structure" class="chapter side-right"><div class="panel"><span class="kicker">[03]</span>
   <h2 lang="en">Step 2: Choose a low-cost structure</h2>
   <h2 lang="bn">ধাপ ২: কম খরচের কাঠামো বেছে নিন</h2>
 
-  <svg class="diagram" viewBox="0 0 560 260" role="img" aria-label="Side view of a simple bamboo greenhouse with roof vent and net sides">
-    <rect x="0" y="230" width="560" height="30" fill="#8a5a3b"/>
-    <polyline points="60,230 60,110 280,40 500,110 500,230" fill="none" stroke="#a37b3c" stroke-width="8"/>
-    <line x1="280" y1="40" x2="280" y2="230" stroke="#a37b3c" stroke-width="6"/>
-    <polyline points="60,110 280,40 500,110" fill="none" stroke="#9ad0f5" stroke-width="5" opacity=".9"/>
-    <rect x="262" y="22" width="36" height="16" fill="#9ad0f5" stroke="#4a8fbf"/>
-    <text x="305" y="30" font-size="12" fill="#333">roof vent / ভেন্ট</text>
-    <rect x="64" y="150" width="432" height="78" fill="url(#net)" opacity=".8"/>
-    <defs><pattern id="net" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0 0L6 6M6 0L0 6" stroke="#7fb069" stroke-width=".8"/></pattern></defs>
-    <text x="150" y="195" font-size="13" fill="#1f4a27">insect net 40–50 mesh / পোকা-রোধী নেট</text>
-    <text x="100" y="95" font-size="13" fill="#245" transform="rotate(-17 100 95)">UV plastic 150–200 µ</text>
-    <line x1="60" y1="230" x2="60" y2="252" stroke="#555" stroke-width="3"/>
-    <line x1="500" y1="230" x2="500" y2="252" stroke="#555" stroke-width="3"/>
-    <text x="20" y="250" font-size="11" fill="#fff">post 2–3 ft deep</text>
-    <text x="440" y="140" font-size="12" fill="#333">8–10 ft side</text>
-    <text x="230" y="225" font-size="12" fill="#fff">raised beds / উঁচু বেড</text>
-  </svg>
 
   <div class="grid">
     <div class="card">
@@ -146,10 +137,10 @@
   </ul>
   <p class="tip" lang="en"><b>Tip:</b> Never use plain (non-UV) polythene for the roof. It turns brittle and tears within one summer. Ask the seller for "UV-stabilised greenhouse film" and the micron number.</p>
   <p class="tip" lang="bn"><b>পরামর্শ:</b> ছাদে কখনো সাধারণ (ইউভি ছাড়া) পলিথিন দেবেন না। এক গরমেই ভঙ্গুর হয়ে ছিঁড়ে যায়। বিক্রেতার কাছে "ইউভি-স্ট্যাবিলাইজড গ্রিনহাউস ফিল্ম" ও মাইক্রন জেনে কিনুন।</p>
-</section>
+</div></section>
 
 <!-- CLIMATE -->
-<section id="climate">
+<section id="climate" class="chapter side-left"><div class="panel"><span class="kicker">[04]</span>
   <h2 lang="en">Step 3: Keep it cool and dry inside</h2>
   <h2 lang="bn">ধাপ ৩: ভেতরে ঠান্ডা ও শুকনো রাখুন</h2>
   <div class="table-wrap">
@@ -172,10 +163,10 @@
   </div>
   <p class="tip" lang="en"><b>Buy a ৳300–600 digital thermometer–hygrometer</b> (estimate) and hang it at plant height. Check it at 1–2 pm daily. It is the cheapest tool that prevents the most losses.</p>
   <p class="tip" lang="bn"><b>৩০০–৬০০ টাকার একটি ডিজিটাল থার্মোমিটার-হাইগ্রোমিটার কিনুন</b> (আনুমানিক) এবং গাছের উচ্চতায় ঝুলিয়ে রাখুন। প্রতিদিন দুপুর ১–২টায় দেখুন। সবচেয়ে সস্তা যন্ত্র, কিন্তু সবচেয়ে বেশি ক্ষতি ঠেকায়।</p>
-</section>
+</div></section>
 
 <!-- SOIL & WATER -->
-<section id="soil">
+<section id="soil" class="chapter side-right"><div class="panel"><span class="kicker">[05]</span>
   <h2 lang="en">Step 4: Prepare soil, beds and irrigation</h2>
   <h2 lang="bn">ধাপ ৪: মাটি, বেড ও সেচ প্রস্তুত করুন</h2>
   <div class="grid">
@@ -223,10 +214,10 @@
       </ul>
     </div>
   </div>
-</section>
+</div></section>
 
 <!-- CROPS -->
-<section id="crops">
+<section id="crops" class="chapter side-left"><div class="panel"><span class="kicker">[06]</span>
   <h2 lang="en">Step 5: Choose crops that pay</h2>
   <h2 lang="bn">ধাপ ৫: লাভজনক ফসল বাছাই করুন</h2>
   <div class="table-wrap">
@@ -249,10 +240,10 @@
   </div>
   <p class="note" lang="en">Days and seasons are general guides. Check local varieties and timing with your Upazila Agriculture Officer or BARI publications.</p>
   <p class="note" lang="bn">দিন ও মৌসুম সাধারণ নির্দেশিকা। স্থানীয় জাত ও সময়ের জন্য উপজেলা কৃষি কর্মকর্তা বা বারি-এর প্রকাশনা দেখুন।</p>
-</section>
+</div></section>
 
 <!-- PESTS -->
-<section id="pests">
+<section id="pests" class="chapter side-right"><div class="panel"><span class="kicker">[07]</span>
   <h2 lang="en">Step 6: Prevent pests and disease cheaply</h2>
   <h2 lang="bn">ধাপ ৬: কম খরচে পোকা ও রোগ প্রতিরোধ</h2>
   <ul lang="en">
@@ -273,10 +264,10 @@
     <li><b>পরিচ্ছন্নতা:</b> রোগা পাতা ও গাছ সরিয়ে ফেলুন, হাত ও যন্ত্রপাতি ধুয়ে নিন, দরজায় পা ধোয়ার ব্যবস্থা রাখুন।</li>
     <li>কীটনাশক দিতেই হলে ডিএই-এর পরামর্শ ও লেবেলে লেখা ফসল তোলার আগের অপেক্ষার সময় মেনে চলুন।</li>
   </ul>
-</section>
+</div></section>
 
 <!-- BUDGET -->
-<section id="budget">
+<section id="budget" class="chapter side-wide"><div class="panel"><span class="kicker">[08]</span>
   <h2 lang="en">Step 7: Budget (sample 20 × 25 ft = 500 ft²)</h2>
   <h2 lang="bn">ধাপ ৭: বাজেট (নমুনা ২০ × ২৫ ফুট = ৫০০ বর্গফুট)</h2>
   <p class="note" lang="en"><b>* All prices are rough estimates</b> for a bamboo-frame house in Bangladesh and change by district and season. Get 2–3 local quotes before buying.</p>
@@ -317,10 +308,10 @@
     <div><label><input id="labour" type="checkbox" checked> <span lang="en">Include hired labour</span><span lang="bn">শ্রমিক খরচ সহ</span></label></div>
   </div>
   <div class="calc-out" id="calcOut" aria-live="polite"></div>
-</section>
+</div></section>
 
 <!-- TIMELINE -->
-<section id="timeline">
+<section id="timeline" class="chapter side-left"><div class="panel"><span class="kicker">[09]</span>
   <h2 lang="en">Setup timeline (about 4 weeks)</h2>
   <h2 lang="bn">তৈরির সময়সূচি (প্রায় ৪ সপ্তাহ)</h2>
   <ol class="steps" lang="en">
@@ -335,10 +326,10 @@
     <li><b>সপ্তাহ ৩:</b> শান্ত, উষ্ণ বিকেলে পলিথিন টানানো (ঠান্ডায় টান টান হয়), নেট, দরজা ও ঝড়ের দড়ি লাগানো। বেড তৈরি ও সোলারাইজেশন শুরু।</li>
     <li><b>সপ্তাহ ৪:</b> ড্রিপ, মালচ ও ফাঁদ বসানো; ট্রেতে চারা তৈরি; রোপণ।</li>
   </ol>
-</section>
+</div></section>
 
 <!-- CHECKLIST -->
-<section id="checklist">
+<section id="checklist" class="chapter side-right"><div class="panel"><span class="kicker">[10]</span>
   <h2 lang="en">Before-you-plant checklist</h2>
   <h2 lang="bn">রোপণের আগে চেকলিস্ট</h2>
   <p lang="en" style="color:var(--muted);font-size:.9rem">Your ticks are saved in this browser.</p>
@@ -358,10 +349,10 @@
     <li><label><input type="checkbox"> <span lang="en">Sticky traps in place</span><span lang="bn">আঠালো ফাঁদ বসানো</span></label></li>
     <li><label><input type="checkbox"> <span lang="en">Buyer or market identified for the harvest</span><span lang="bn">ফসল বিক্রির ক্রেতা বা বাজার ঠিক করা</span></label></li>
   </ul>
-</section>
+</div></section>
 
 <!-- FAQ -->
-<section id="faq">
+<section id="faq" class="chapter side-wide"><div class="panel"><span class="kicker">[11]</span>
   <h2 lang="en">Common questions</h2>
   <h2 lang="bn">সাধারণ প্রশ্ন</h2>
   <details><summary><span lang="en">How long does the plastic last?</span><span lang="bn">পলিথিন কতদিন টেকে?</span></summary>
@@ -376,10 +367,10 @@
   <details><summary><span lang="en">When will I get my money back?</span><span lang="bn">কবে টাকা উঠে আসবে?</span></summary>
     <p lang="en">It depends on crop, prices and skill. Many growers aim to cover a bamboo house's cost within 1–2 seasons by selling seedlings and off-season vegetables. Treat this as a rough goal, not a promise.</p>
     <p lang="bn">ফসল, দাম ও দক্ষতার উপর নির্ভর করে। অনেকে চারা ও অমৌসুমি সবজি বিক্রি করে ১–২ মৌসুমে বাঁশের ঘরের খরচ তুলতে চান। এটি একটি আনুমানিক লক্ষ্য, নিশ্চয়তা নয়।</p></details>
-</section>
+</div></section>
 
 <!-- RESOURCES -->
-<section id="resources">
+<section id="resources" class="chapter side-wide"><div class="panel"><span class="kicker">[12]</span>
   <h2 lang="en">Useful links</h2>
   <h2 lang="bn">দরকারি লিংক</h2>
   <ul>
@@ -388,7 +379,7 @@
     <li><a href="http://www.bmd.gov.bd/" target="_blank" rel="noopener">Bangladesh Meteorological Department (BMD) / আবহাওয়া অধিদপ্তর</a></li>
     <li><a href="http://www.srdi.gov.bd/" target="_blank" rel="noopener">Soil Resource Development Institute (SRDI) / মৃত্তিকা সম্পদ উন্নয়ন ইনস্টিটিউট</a></li>
   </ul>
-</section>
+</div></section>
 
 </main>
 
@@ -397,6 +388,8 @@
   <p lang="bn">বিনামূল্যের গাইড। দাম ও সংখ্যাগুলো আনুমানিক; বিনিয়োগের আগে স্থানীয়ভাবে যাচাই করুন। 🌱</p>
 </footer>
 
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script src="script.js"></script>
+<script type="module" src="scene.js"></script>
 </body>
 </html>

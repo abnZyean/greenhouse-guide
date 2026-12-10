@@ -47,3 +47,46 @@
     });
   });
 })();
+
+// ---------- scroll UI: chapter reveal, dots, progress, active menu ----------
+(function () {
+  var chapters = Array.prototype.slice.call(document.querySelectorAll('.chapter'));
+  var dots = document.getElementById('dots');
+  chapters.forEach(function (c, i) {
+    var a = document.createElement('a');
+    a.href = '#' + c.id;
+    var h = c.querySelector('h1[lang="en"], h2[lang="en"]');
+    var hb = c.querySelector('h1[lang="bn"], h2[lang="bn"]');
+    a.innerHTML = '<span><span lang="en">' + (h ? h.textContent : c.id) + '</span><span lang="bn">' + (hb ? hb.textContent : c.id) + '</span></span>';
+    dots.appendChild(a);
+  });
+  var dotLinks = dots.querySelectorAll('a');
+  var menuLinks = document.querySelectorAll('nav.menu a');
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) e.target.classList.add('in'); });
+    }, { threshold: 0.18 });
+    chapters.forEach(function (c) { io.observe(c); });
+  } else { chapters.forEach(function (c) { c.classList.add('in'); }); }
+
+  var bar = document.querySelector('#progress span');
+  function onScroll() {
+    var max = document.documentElement.scrollHeight - window.innerHeight;
+    bar.style.width = (max > 0 ? (window.scrollY / max) * 100 : 0) + '%';
+    var mid = window.scrollY + window.innerHeight / 2, cur = 0;
+    chapters.forEach(function (c, i) { if (c.offsetTop <= mid) cur = i; });
+    dotLinks.forEach(function (d, i) { d.classList.toggle('active', i === cur); });
+    var id = chapters[cur].id;
+    menuLinks.forEach(function (m) { m.classList.toggle('active', m.getAttribute('href') === '#' + id); });
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  // If the 3D scene cannot load (old browser, blocked CDN), fall back to a flat background.
+  setTimeout(function () {
+    if (!window.__sceneReady) {
+      document.body.classList.add('no-webgl');
+      document.getElementById('loader').classList.add('done');
+    }
+  }, 7000);
+})();
