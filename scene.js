@@ -250,8 +250,8 @@ const traps = [];
 const S = (o) => Object.assign({ posts: 1, rafters: 1, roof: 1, vent: .3, net: 1, beds: 1, drip: 1, plants: 1, fruit: 1, shade: 0, heat: 0, bugs: 0, sun: 0, north: 0, traps: 1, orbit: 0 }, o);
 const EMPTY = { posts: 0, rafters: 0, roof: 0, vent: 0, net: 0, beds: 0, drip: 0, plants: 0, fruit: 0, traps: 0 };
 const KEYS = {
-  hero:      { cam: [17, 7.5, 19], tgt: [0, 1.6, 0], st: S({}) },
-  why:       { cam: [-9, 4.5, 11], tgt: [0, 1.6, 0], st: S({ vent: .6 }) },
+  hero:      { cam: [17, 8.5, 19], tgt: [0, 4.2, 0], st: S({}) },
+  why:       { cam: [9, 4.2, 10.5], tgt: [0, 1.4, 0], st: S({ vent: .6 }) },
   plan:      { cam: [6, 17, 13], tgt: [0, 0, -1], st: S({ ...EMPTY, north: 1, sun: .2 }) },
   structure: { cam: [11, 5.5, 9], tgt: [0, 2, 0], st: S({ net: .0, beds: 0, drip: 0, plants: 0, fruit: 0, traps: 0, vent: .2, sun: .4 }) },
   climate:   { cam: [-11, 7, -6], tgt: [0, 2.6, 0], st: S({ beds: 0, drip: 0, plants: 0, fruit: 0, traps: 0, vent: 1, shade: 1, heat: 1, sun: 1 }) },
@@ -278,15 +278,15 @@ function currentBlend() {
 
 // ---------- hotspots ----------
 const HS = [
-  { p: V(0, RIDGE + .5, -2), en: 'Ridge vent', bn: 'চূড়ার ভেন্ট', ten: 'Hot air escapes here. The single most important feature in Bangladesh heat.', tbn: 'গরম বাতাস এখান দিয়ে বের হয়। বাংলাদেশের গরমে সবচেয়ে গুরুত্বপূর্ণ অংশ।', when: s => s.roof > .8 },
-  { p: V(-1.6, 3.3, 3), en: 'UV film 150–200 µ', bn: 'ইউভি পলিথিন ১৫০–২০০ মা.', ten: 'UV-stabilised greenhouse film lasts 2–3 years. Plain polythene tears within one summer.', tbn: 'ইউভি-স্ট্যাবিলাইজড ফিল্ম ২–৩ বছর টেকে। সাধারণ পলিথিন এক গরমেই ছিঁড়ে যায়।', when: s => s.roof > .8 },
-  { p: V(W, 1.2, 5), en: 'Bamboo post', bn: 'বাঁশের খুঁটি', ten: '2–3 ft deep, ends treated with coal tar and set on brick. Every 6–8 ft.', tbn: '২–৩ ফুট গভীরে, গোড়ায় আলকাতরা ও নিচে ইট। প্রতি ৬–৮ ফুটে।', when: s => s.posts > .8 },
-  { p: V(W, 1.4, -2), en: 'Insect net 40–50 mesh', bn: 'পোকা-রোধী নেট', ten: 'Keeps out whitefly, fruit fly and aphids. Bury the bottom edge 6 in into the soil.', tbn: 'সাদা মাছি, ফলের মাছি, জাবপোকা ঠেকায়। নিচের কিনারা ৬ ইঞ্চি মাটিতে পুঁতুন।', when: s => s.net > .8 },
-  { p: V(-4.6, 2.7, 5.4), en: 'Gravity drip tank', bn: 'ড্রিপ ট্যাংক', ten: '200–500 L tank, 4–6 ft high, with a screen filter. Enough pressure for a small house.', tbn: '২০০–৫০০ লিটার ট্যাংক, ৪–৬ ফুট উঁচুতে, ছাঁকনি সহ। ছোট ঘরের জন্য যথেষ্ট চাপ।', when: s => s.drip > .6 },
-  { p: V(1.9, 0.55, -3.9), en: 'Raised bed', bn: 'উঁচু বেড', ten: '3–4 ft wide, 6–9 in high, compost mixed in, solarised for 3–4 weeks.', tbn: '৩–৪ ফুট চওড়া, ৬–৯ ইঞ্চি উঁচু, কম্পোস্ট মেশানো, ৩–৪ সপ্তাহ সোলারাইজ করা।', when: s => s.beds > .8 },
-  { p: V(0, 1.6, 0), en: 'Summer tomato', bn: 'গ্রীষ্মকালীন টমেটো', ten: 'Plant April–July with heat-tolerant varieties. First harvest in about 60–75 days.', tbn: 'এপ্রিল–জুলাইয়ে তাপসহিষ্ণু জাত রোপণ করুন। ৬০–৭৫ দিনে প্রথম ফসল।', when: s => s.plants > .8 },
-  { p: V(-1, 1.8, -2), en: 'Yellow sticky trap', bn: 'হলুদ আঠালো ফাঁদ', ten: 'One per 50–100 ft². Catches whitefly and aphids and warns you early.', tbn: 'প্রতি ৫০–১০০ বর্গফুটে ১টি। সাদা মাছি ও জাবপোকা ধরে, আগেভাগে সতর্ক করে।', when: s => s.traps > .8 && s.bugs > .3 },
-  { p: V(0, 0.3, -9.2), en: 'North', bn: 'উত্তর', ten: 'Run the long side north–south so both sides get even light all day.', tbn: 'লম্বা দিক উত্তর–দক্ষিণে রাখুন, যাতে সারাদিন দুই পাশে সমান আলো পড়ে।', when: s => s.north > .5 },
+  { p: V(0, RIDGE + .5, -2), ch: ['why','structure','climate'], en: 'Ridge vent', bn: 'চূড়ার ভেন্ট', ten: 'Hot air escapes here. The single most important feature in Bangladesh heat.', tbn: 'গরম বাতাস এখান দিয়ে বের হয়। বাংলাদেশের গরমে সবচেয়ে গুরুত্বপূর্ণ অংশ।', when: s => s.roof > .8 },
+  { p: V(-1.6, 3.3, 3), ch: ['why','structure'], en: 'UV film 150–200 µ', bn: 'ইউভি পলিথিন ১৫০–২০০ মা.', ten: 'UV-stabilised greenhouse film lasts 2–3 years. Plain polythene tears within one summer.', tbn: 'ইউভি-স্ট্যাবিলাইজড ফিল্ম ২–৩ বছর টেকে। সাধারণ পলিথিন এক গরমেই ছিঁড়ে যায়।', when: s => s.roof > .8 },
+  { p: V(W, 1.2, 5), ch: ['structure'], en: 'Bamboo post', bn: 'বাঁশের খুঁটি', ten: '2–3 ft deep, ends treated with coal tar and set on brick. Every 6–8 ft.', tbn: '২–৩ ফুট গভীরে, গোড়ায় আলকাতরা ও নিচে ইট। প্রতি ৬–৮ ফুটে।', when: s => s.posts > .8 },
+  { p: V(W, 1.4, -2), ch: ['why','pests'], en: 'Insect net 40–50 mesh', bn: 'পোকা-রোধী নেট', ten: 'Keeps out whitefly, fruit fly and aphids. Bury the bottom edge 6 in into the soil.', tbn: 'সাদা মাছি, ফলের মাছি, জাবপোকা ঠেকায়। নিচের কিনারা ৬ ইঞ্চি মাটিতে পুঁতুন।', when: s => s.net > .8 },
+  { p: V(-4.6, 2.7, 5.4), ch: ['soil'], en: 'Gravity drip tank', bn: 'ড্রিপ ট্যাংক', ten: '200–500 L tank, 4–6 ft high, with a screen filter. Enough pressure for a small house.', tbn: '২০০–৫০০ লিটার ট্যাংক, ৪–৬ ফুট উঁচুতে, ছাঁকনি সহ। ছোট ঘরের জন্য যথেষ্ট চাপ।', when: s => s.drip > .6 },
+  { p: V(1.9, 0.55, -3.9), ch: ['soil','crops'], en: 'Raised bed', bn: 'উঁচু বেড', ten: '3–4 ft wide, 6–9 in high, compost mixed in, solarised for 3–4 weeks.', tbn: '৩–৪ ফুট চওড়া, ৬–৯ ইঞ্চি উঁচু, কম্পোস্ট মেশানো, ৩–৪ সপ্তাহ সোলারাইজ করা।', when: s => s.beds > .8 },
+  { p: V(0, 1.6, 0), ch: ['crops'], en: 'Summer tomato', bn: 'গ্রীষ্মকালীন টমেটো', ten: 'Plant April–July with heat-tolerant varieties. First harvest in about 60–75 days.', tbn: 'এপ্রিল–জুলাইয়ে তাপসহিষ্ণু জাত রোপণ করুন। ৬০–৭৫ দিনে প্রথম ফসল।', when: s => s.plants > .8 },
+  { p: V(-1, 1.8, -2), ch: ['pests'], en: 'Yellow sticky trap', bn: 'হলুদ আঠালো ফাঁদ', ten: 'One per 50–100 ft². Catches whitefly and aphids and warns you early.', tbn: 'প্রতি ৫০–১০০ বর্গফুটে ১টি। সাদা মাছি ও জাবপোকা ধরে, আগেভাগে সতর্ক করে।', when: s => s.traps > .8 && s.bugs > .3 },
+  { p: V(0, 0.3, -9.2), ch: ['plan'], en: 'North', bn: 'উত্তর', ten: 'Run the long side north–south so both sides get even light all day.', tbn: 'লম্বা দিক উত্তর–দক্ষিণে রাখুন, যাতে সারাদিন দুই পাশে সমান আলো পড়ে।', when: s => s.north > .5 },
 ];
 const hsLayer = document.getElementById('hotspots');
 const pop = document.getElementById('popover');
@@ -341,6 +341,7 @@ window.addEventListener('resize', resize); resize();
 const st = S({}); const curCam = new THREE.Vector3(...KEYS.hero.cam), curTgt = new THREE.Vector3(...KEYS.hero.tgt);
 const goalCam = new THREE.Vector3(), goalTgt = new THREE.Vector3(), tmp = new THREE.Vector3();
 const clock = new THREE.Clock();
+let shift = 0;
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 function apply(s, t) {
@@ -397,15 +398,18 @@ function apply(s, t) {
 
 function lerpState(a, b, k) { for (const key in st) st[key] = a[key] + (b[key] - a[key]) * k; }
 
+let activeId = 'hero', panelRect = null;
 function updateHotspots() {
   const w = window.innerWidth, h = window.innerHeight;
   HS.forEach(hs => {
-    const on = hs.when(st);
+    const on = hs.when(st) && (exploring || hs.ch.includes(activeId));
     tmp.copy(hs.p).project(camera);
-    const vis = on && tmp.z < 1 && Math.abs(tmp.x) < 0.95 && Math.abs(tmp.y) < 0.92;
+    const sx = (tmp.x * .5 + .5) * w, sy = (-tmp.y * .5 + .5) * h;
+    const under = !exploring && panelRect && sx > panelRect.left - 150 && sx < panelRect.right + 10 && sy > panelRect.top - 20 && sy < panelRect.bottom + 20;
+    const vis = on && !under && tmp.z < 1 && Math.abs(tmp.x) < 0.95 && Math.abs(tmp.y) < 0.92;
     hs.el.classList.toggle('show', vis);
     hs.el.style.pointerEvents = vis ? 'auto' : 'none';
-    if (vis) hs.el.style.transform = `translate(${(tmp.x * .5 + .5) * w - 9}px, ${(-tmp.y * .5 + .5) * h - 9}px)`;
+    if (vis) hs.el.style.transform = `translate(${sx - 9}px, ${sy - 9}px)`;
   });
 }
 
@@ -414,6 +418,14 @@ function frame() {
   const [i, j, k] = currentBlend();
   const A = KEYS[chapters[i].id], B = KEYS[chapters[j].id];
   lerpState(A.st, B.st, k);
+  const near = k < 0.5 ? chapters[i] : chapters[j];
+  if (near.id !== activeId) { activeId = near.id; }
+  const pnl = near.querySelector('.panel');
+  panelRect = (near.classList.contains('in') && activeId !== 'hero') ? pnl.getBoundingClientRect() : null;
+  const sideOf = c => (window.innerWidth < 860 || exploring) ? 0 : c.classList.contains('side-right') ? 1 : c.classList.contains('side-left') ? -1 : 0;
+  const goalShift = sideOf(chapters[i]) + (sideOf(chapters[j]) - sideOf(chapters[i])) * k;
+  shift += (goalShift - shift) * (reduced ? 1 : 0.08);
+  camera.setViewOffset(window.innerWidth, window.innerHeight, shift * window.innerWidth * 0.2, 0, window.innerWidth, window.innerHeight);
   apply(st, t);
 
   if (!exploring) {
