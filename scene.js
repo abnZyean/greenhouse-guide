@@ -277,9 +277,56 @@ function building(w, h, d, x, topY, z, base, win) {
 }
 // our building: roof slab top at y = 0
 city.add(building(18, ROOF_DROP, 22, 0, -0.05, 0, '#cfc6b6', '#41505a'));
-const slab = new THREE.Mesh(new THREE.BoxGeometry(18, 0.3, 22), M('#a9a39a')); slab.position.y = -0.1; slab.receiveShadow = true; city.add(slab);
-const paraMat = M('#d8d0c2');
-[[0, 11, 18, .25], [0, -11, 18, .25], [9, 0, .25, 22], [-9, 0, .25, 22]].forEach(([x, z, w, d]) => { const p = new THREE.Mesh(new THREE.BoxGeometry(w, 1.0, d), paraMat); p.position.set(x, 0.5, z); p.castShadow = p.receiveShadow = true; city.add(p); });
+// roof surface: terracotta heat tiles with grout lines and weather stains (common on Dhaka roofs)
+function roofTex(kind) {
+  const c = document.createElement('canvas'); c.width = c.height = 256;
+  const x = c.getContext('2d');
+  if (kind === 'tile') {
+    x.fillStyle = '#8c8077'; x.fillRect(0, 0, 256, 256);
+    const cols = ['#b5654a', '#a95c43', '#bd6e52', '#9f5640', '#b86a4e'];
+    for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) { x.fillStyle = cols[(i * 3 + j * 7) % 5]; x.fillRect(i * 32 + 2, j * 32 + 2, 28, 28); }
+  } else {
+    x.fillStyle = '#b3aca2'; x.fillRect(0, 0, 256, 256);
+    x.strokeStyle = 'rgba(80,75,70,.25)'; x.lineWidth = 2;
+    for (let i = 0; i <= 256; i += 64) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i, 256); x.stroke(); x.beginPath(); x.moveTo(0, i); x.lineTo(256, i); x.stroke(); }
+  }
+  for (let k = 0; k < 40; k++) { // damp and dust stains
+    const r = 8 + Math.random() * 40, px = Math.random() * 256, py = Math.random() * 256;
+    const g = x.createRadialGradient(px, py, 0, px, py, r);
+    g.addColorStop(0, kind === 'tile' ? 'rgba(60,45,35,.22)' : 'rgba(70,70,65,.25)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    x.fillStyle = g; x.fillRect(px - r, py - r, r * 2, r * 2);
+  }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+const tileTex = roofTex('tile'); tileTex.repeat.set(4.5, 5.5);
+const slab = new THREE.Mesh(new THREE.BoxGeometry(18, 0.3, 22), new THREE.MeshStandardMaterial({ map: tileTex, roughness: 0.9 })); slab.position.y = -0.1; slab.receiveShadow = true; city.add(slab);
+const concTex = roofTex('conc');
+// parapet wall (about 1 m) with a coping on top and small pillars
+const paraMat = M('#e2d9c9'), copeMat = M('#c9c0b0');
+function parapet(grp, cx, cz, W2, D2, y0, h, t) {
+  [[cx, cz + D2 / 2 - t / 2, W2, t], [cx, cz - D2 / 2 + t / 2, W2, t], [cx + W2 / 2 - t / 2, cz, t, D2], [cx - W2 / 2 + t / 2, cz, t, D2]].forEach(([x, z, w, d]) => {
+    const p = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), paraMat); p.position.set(x, y0 + h / 2, z); p.castShadow = p.receiveShadow = true; grp.add(p);
+    const c = new THREE.Mesh(new THREE.BoxGeometry(w + .12, .12, d + .12), copeMat); c.position.set(x, y0 + h + .06, z); grp.add(c);
+  });
+}
+parapet(city, 0, 0, 18, 22, 0.05, 1.6, 0.3);
+for (let x = -9; x <= 9; x += 4.5) [-11, 11].forEach(z => { const pl = new THREE.Mesh(new THREE.BoxGeometry(.5, 1.9, .5), paraMat); pl.position.set(Math.max(-8.85, Math.min(8.85, x)), .95, z > 0 ? 10.85 : -10.85); pl.castShadow = true; city.add(pl); });
+for (let z = -11; z <= 11; z += 5.5) [-9, 9].forEach(x => { const pl = new THREE.Mesh(new THREE.BoxGeometry(.5, 1.9, .5), paraMat); pl.position.set(x > 0 ? 8.85 : -8.85, .95, Math.max(-10.85, Math.min(10.85, z))); pl.castShadow = true; city.add(pl); });
+// small sample greenhouse (net house) for neighbouring roofs
+const miniFrame = M('#9da6ab', { metalness: .5, roughness: .4 });
+const miniFilm = new THREE.MeshStandardMaterial({ color: '#f4fbf6', transparent: true, opacity: .7, side: THREE.DoubleSide, depthWrite: false });
+const miniNet = new THREE.MeshStandardMaterial({ color: '#b9dca8', transparent: true, opacity: .55, side: THREE.DoubleSide, depthWrite: false });
+function miniGH(w, d) {
+  const g = new THREE.Group(), h = 2.6, r = 3.7;
+  [[-w / 2, -d / 2], [w / 2, -d / 2], [-w / 2, d / 2], [w / 2, d / 2]].forEach(([x, z]) => g.add(rod(V(x, 0, z), V(x, h, z), .09, miniFrame)));
+  g.add(rod(V(0, r, -d / 2), V(0, r, d / 2), .09, miniFrame));
+  [-d / 2, 0, d / 2].forEach(z => g.add(rod(V(-w / 2, h, z), V(0, r, z), .07, miniFrame), rod(V(w / 2, h, z), V(0, r, z), .07, miniFrame)));
+  g.add(quad([V(-w / 2, h, -d / 2), V(-w / 2, h, d / 2), V(0, r, d / 2), V(0, r, -d / 2)], miniFilm), quad([V(w / 2, h, d / 2), V(w / 2, h, -d / 2), V(0, r, -d / 2), V(0, r, d / 2)], miniFilm));
+  g.add(quad([V(-w / 2, 0, -d / 2), V(-w / 2, 0, d / 2), V(-w / 2, h, d / 2), V(-w / 2, h, -d / 2)], miniNet), quad([V(w / 2, 0, d / 2), V(w / 2, 0, -d / 2), V(w / 2, h, -d / 2), V(w / 2, h, d / 2)], miniNet));
+  g.add(quad([V(w / 2, 0, -d / 2), V(-w / 2, 0, -d / 2), V(-w / 2, h, -d / 2), V(w / 2, h, -d / 2)], miniNet), quad([V(-w / 2, 0, d / 2), V(w / 2, 0, d / 2), V(w / 2, h, d / 2), V(-w / 2, h, d / 2)], miniNet));
+  for (let k = 0; k < 2; k++) { const bed = new THREE.Mesh(new THREE.BoxGeometry(w * .3, .5, d * .85), leafMats[k]); bed.position.set((k ? 1 : -1) * w * .22, .3, 0); g.add(bed); }
+  return g;
+}
 // stair room (chilekotha) with the black overhead tank on top
 const stair = new THREE.Mesh(new THREE.BoxGeometry(3.6, 2.8, 3.6), M('#d3c9b8')); stair.position.set(-6.5, 1.4, -8); stair.castShadow = true; city.add(stair);
 const sdoor = new THREE.Mesh(new THREE.BoxGeometry(0.9, 2, 0.05), M('#6c4a2c')); sdoor.position.set(-6.5, 1, -6.18); city.add(sdoor);
@@ -296,6 +343,9 @@ for (let i = 0; i < 46; i++) {
   const w = 8 + rand() * 10, d = 8 + rand() * 10, top = -14 + rand() * 22;
   const [b, wn] = palette[i % palette.length];
   const bl = building(w, top + ROOF_DROP + 2, d, x, top, z, b, wn); city.add(bl);
+  const rf = new THREE.Mesh(new THREE.BoxGeometry(w - .1, .06, d - .1), new THREE.MeshStandardMaterial({ map: rand() < .4 ? tileTex : concTex, roughness: .9 })); rf.position.set(x, top + .03, z); city.add(rf);
+  parapet(city, x, z, w, d, top, 1.2, .25);
+  if (i % 2 === 0 && r < 50) { const mg = miniGH(Math.min(5, w * .5), Math.min(7, d * .6)); mg.position.set(x - w * .12, top + .06, z + d * .08); mg.rotation.y = (i % 2) * Math.PI / 2; city.add(mg); }
   if (rand() < 0.6) { const tk = new THREE.Mesh(new THREE.CylinderGeometry(.7, .7, 1.3, 12), M(rand() < .5 ? '#1d1f21' : '#2f6aa8')); tk.position.set(x + (rand() - .5) * w * .5, top + .65, z + (rand() - .5) * d * .5); city.add(tk); }
 }
 // grow bags instead of beds on the roof
