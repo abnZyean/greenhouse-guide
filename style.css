@@ -242,3 +242,33 @@ header.top { gap: .7rem; }
 .track-pick button:hover { border-color: var(--leaf); }
 .track-pick button.on { border-color: var(--amber); background: rgba(242,195,107,.16); }
 @media (max-width: 860px) { #trackSwitch { margin-left: 0; } .track-pick button { min-width: 0; flex: 1 1 140px; } }
+/* ---------- Germany: area / yard / season ---------- */
+#deSwitch { display: none; gap: 2px; background: rgba(255,255,255,.08); border: 1px solid var(--glass-line); border-radius: 999px; padding: 2px; backdrop-filter: blur(8px); margin-left: auto; align-items: center; }
+body.lang-de #deSwitch { display: flex; }
+#deSwitch button { font-family: var(--mono); font-size: .7rem; background: none; border: 0; color: var(--muted); padding: .3rem .6rem; border-radius: 999px; cursor: pointer; white-space: nowrap; }
+#deSwitch button:hover { color: #fff; }
+#deSwitch button.on { background: var(--amber); color: #2a1a05; font-weight: 600; }
+#deSwitch .sep, .de-pick .sep { width: 1px; align-self: stretch; background: var(--glass-line); margin: 0 .2rem; }
+body.de-city .da-sub, body.de-city .da-vil, body.de-sub .da-city, body.de-sub .da-vil, body.de-vil .da-city, body.de-vil .da-sub { display: none !important; }
+body.yard-back .dy-front, body.yard-front .dy-back { display: none !important; }
+body.season-winter .ds-sum, body.season-summer .ds-win { display: none !important; }
+.ctx { margin-top: 1.2rem; padding: .9rem 1.1rem; border: 1px solid var(--glass-line); border-left: 3px solid var(--amber); border-radius: 10px; background: rgba(255,255,255,.04); }
+.ctx h3 { margin-top: 0; }
+p.ctx { border-left-color: var(--leaf); }
+.de-pick { margin-top: 1.6rem; }
+.de-pick p { margin: 0 0 .5rem; font-family: var(--mono); font-size: .72rem; letter-spacing: .15em; text-transform: uppercase; }
+.de-row { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; margin-bottom: .7rem; }
+.de-row button { background: rgba(255,255,255,.06); border: 1px solid var(--glass-line); color: #fff; border-radius: 12px; padding: .7rem 1rem; cursor: pointer; min-width: 150px; text-align: left; font: inherit; }
+.de-row button b { display: block; font-family: var(--serif); font-size: 1.05rem; font-weight: 600; }
+.de-row button small { color: var(--muted); font-size: .78rem; }
+.de-row.small button { min-width: 0; padding: .4rem .8rem; font-family: var(--mono); font-size: .72rem; border-radius: 999px; }
+.de-row button:hover { border-color: var(--leaf); }
+.de-row button.on { border-color: var(--amber); background: rgba(242,195,107,.16); }
+@media (max-width: 860px) {
+  body.lang-de #deSwitch { margin-left: 0; }
+  #deSwitch button { padding: .3rem .45rem; font-size: .64rem; }
+  .de-row button { min-width: 0; flex: 1 1 100px; }
+}
+body.lang-de.season-winter #veil { background: radial-gradient(ellipse at center, rgba(10,18,26,.55) 0%, rgba(10,18,26,.35) 60%, rgba(10,18,26,.55) 100%); }
+body.lang-de.season-winter .de-row button, body.lang-de.season-winter .stat { background: rgba(12,20,28,.62); }
+@media (max-width: 860px) { body.lang-de .chapter.hero { padding-top: 12rem; } }

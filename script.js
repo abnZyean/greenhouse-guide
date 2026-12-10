@@ -87,6 +87,31 @@
   });
   updateCalcDe();
 
+  // Germany: area (Stadt / Vorort / Dorf), yard (hinter dem Haus / Vorgarten), season (Winter / Sommer)
+  var DE_SIZE = { city: [2, 1.3, 'alu'], sub: [3, 2, 'alu'], vil: [6, 3, 'foil'] };
+  function setDe(kind, v, init) {
+    var opts = { area: ['city', 'sub', 'vil'], yard: ['back', 'front'], season: ['winter', 'summer'] }[kind];
+    var pre = { area: 'de-', yard: 'yard-', season: 'season-' }[kind];
+    if (opts.indexOf(v) < 0) v = { area: 'sub', yard: 'back', season: (new Date().getMonth() >= 9 || new Date().getMonth() <= 2) ? 'winter' : 'summer' }[kind];
+    opts.forEach(function (o) { body.classList.remove(pre + o); });
+    body.classList.add(pre + v);
+    document.querySelectorAll('[data-de' + kind + ']').forEach(function (b) {
+      var on = b.getAttribute('data-de' + kind) === v; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on);
+    });
+    if (kind === 'area' && !init) {
+      var L = document.getElementById('lenDe'), W = document.getElementById('widDe'), T = document.getElementById('typeDe');
+      if (L && W && T) { L.value = DE_SIZE[v][0]; W.value = DE_SIZE[v][1]; T.value = DE_SIZE[v][2]; updateCalcDe(); }
+    }
+    try { localStorage.setItem('gh-de-' + kind, v); } catch (e) {}
+  }
+  ['area', 'yard', 'season'].forEach(function (k) {
+    document.querySelectorAll('[data-de' + k + ']').forEach(function (b) { b.addEventListener('click', function () { setDe(k, b.getAttribute('data-de' + k)); }); });
+    var sv = null; try { sv = localStorage.getItem('gh-de-' + k); } catch (e) {}
+    setDe(k, sv, true);
+  });
+  var lsArea = null; try { lsArea = localStorage.getItem('gh-de-area'); } catch (e) {}
+  if (lsArea) { var Ls = DE_SIZE[lsArea]; if (Ls) { document.getElementById('lenDe').value = Ls[0]; document.getElementById('widDe').value = Ls[1]; document.getElementById('typeDe').value = Ls[2]; updateCalcDe(); } }
+
   // Checklist persistence (one saved list per checklist)
   document.querySelectorAll('ul.check').forEach(function (list) {
     var key = list.id === 'checkList' ? 'gh-check' : 'gh-check-' + list.id;

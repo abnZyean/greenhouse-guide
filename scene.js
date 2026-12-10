@@ -303,6 +303,139 @@ const bags = new THREE.Group(); gh.add(bags);
 const bagMats = [M('#1e1e1e', { roughness: .7 }), M('#f0efe9', { roughness: .8 })];
 [-1.9, 0, 1.9].forEach((x, bi) => { for (let k = 0; k < 7; k++) { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.27, 0.5, 12), bagMats[(bi + k) % 2]); b.geometry.translate(0, 0.25, 0); b.position.set(x, 0, -3.6 + k * 1.2); b.castShadow = true; bags.add(b); } });
 
+// ---------- Germany: City / Suburb / Village, back yard or front yard, winter or summer ----------
+const germany = new THREE.Group(); scene.add(germany);
+const deCity = new THREE.Group(), deSub = new THREE.Group(), deVil = new THREE.Group();
+const deFront = new THREE.Group(), deBack = new THREE.Group();
+germany.add(deCity, deSub, deVil, deFront, deBack);
+const snowMats = [], roofMats = [];
+const SNOW = new THREE.Color('#f2f5f7');
+function roofMat(c) { const m = M(c, { side: THREE.DoubleSide }); m.userData.base = new THREE.Color(c); roofMats.push(m); return m; }
+// pitched-roof house: w along x, d along z, eaves height h, ridge along x, front (door) facing +z
+function deHouse(w, d, h, wall, roofC, opts = {}) {
+  const g = new THREE.Group();
+  const wm = M(wall);
+  const body = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), wm); body.position.y = h / 2; body.castShadow = body.receiveShadow = true; g.add(body);
+  const rh = opts.roofH || d * 0.45, o = 0.5, rm = roofMat(roofC);
+  g.add(quad([V(-w / 2 - o, h - .2, d / 2 + o), V(w / 2 + o, h - .2, d / 2 + o), V(w / 2 + o, h + rh, 0), V(-w / 2 - o, h + rh, 0)], rm));
+  g.add(quad([V(w / 2 + o, h - .2, -d / 2 - o), V(-w / 2 - o, h - .2, -d / 2 - o), V(-w / 2 - o, h + rh, 0), V(w / 2 + o, h + rh, 0)], rm));
+  g.add(quad([V(-w / 2, h, d / 2), V(-w / 2, h, -d / 2), V(-w / 2, h + rh, 0)], wm), quad([V(w / 2, h, -d / 2), V(w / 2, h, d / 2), V(w / 2, h + rh, 0)], wm));
+  // windows on the +z face
+  const winM = M('#4a5a66', { roughness: .3 }), frameM = M('#f4f1ea');
+  const floors = Math.max(1, Math.floor(h / 3));
+  for (let f = 0; f < floors; f++) for (let x = -w / 2 + 1.4; x <= w / 2 - 1.2; x += 2.4) {
+    if (f === 0 && Math.abs(x - (opts.doorX || 0)) < 1.2) continue;
+    const wf = new THREE.Mesh(new THREE.BoxGeometry(1.2, 1.4, .08), frameM); wf.position.set(x, 1.6 + f * 3, d / 2 + .02); g.add(wf);
+    const wi = new THREE.Mesh(new THREE.BoxGeometry(1, 1.2, .1), winM); wi.position.set(x, 1.6 + f * 3, d / 2 + .03); g.add(wi);
+  }
+  const dr = new THREE.Mesh(new THREE.BoxGeometry(1.1, 2.2, .1), M(opts.doorC || '#5a3a24')); dr.position.set(opts.doorX || 0, 1.1, d / 2 + .04); g.add(dr);
+  if (opts.timber) { // half-timbered stripes (Fachwerk)
+    const tm = M('#4a3222');
+    for (let x = -w / 2; x <= w / 2 + .01; x += 2) { const b = new THREE.Mesh(new THREE.BoxGeometry(.18, h, .06), tm); b.position.set(x, h / 2, d / 2 + .05); g.add(b); }
+    [0.1, h / 2, h - .1].forEach(y => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, .18, .06), tm); b.position.set(0, y, d / 2 + .05); g.add(b); });
+  }
+  if (opts.chimney) { const c = new THREE.Mesh(new THREE.BoxGeometry(.7, 2, .7), M('#8a4b3a')); c.position.set(w * .25, h + rh * .7, -d * .15); c.castShadow = true; g.add(c); }
+  return g;
+}
+const leafDe = [M('#4f7d32'), M('#5f8f3a'), M('#3d6b2c')], coniferM = M('#2f5a36'), trunkM = M('#5b4532');
+const crowns = [], bareBranches = [];
+function decid(x, z, s = 1) {
+  const g = new THREE.Group();
+  g.add(rod(V(0, 0, 0), V(0, 2.4 * s, 0), 0.16 * s, trunkM));
+  const br = new THREE.Group();
+  for (let k = 0; k < 5; k++) { const a = k * 1.25; br.add(rod(V(0, 2 * s, 0), V(Math.cos(a) * 1.4 * s, 3.8 * s, Math.sin(a) * 1.4 * s), 0.06 * s, trunkM)); }
+  g.add(br); bareBranches.push(br);
+  const cr = new THREE.Mesh(new THREE.IcosahedronGeometry(1.9 * s, 0), leafDe[crowns.length % 3]); cr.position.y = 3.6 * s; cr.castShadow = true; g.add(cr); crowns.push(cr);
+  g.position.set(x, 0, z); return g;
+}
+function conifer(x, z, s = 1) {
+  const g = new THREE.Group();
+  g.add(rod(V(0, 0, 0), V(0, 1, 0), 0.15 * s, trunkM));
+  [0, 1, 2].forEach(k => { const c = new THREE.Mesh(new THREE.ConeGeometry((1.6 - k * .4) * s, 2.2 * s, 8), coniferM); c.position.y = (1.6 + k * 1.2) * s; c.castShadow = true; g.add(c);
+    const sn = new THREE.Mesh(new THREE.ConeGeometry((1.2 - k * .3) * s, .7 * s, 8), M('#f4f7f9')); sn.position.y = (2.35 + k * 1.2) * s; g.add(sn); snowMats.push(sn); });
+  g.position.set(x, 0, z); return g;
+}
+function hedge(x1, z1, x2, z2, h = 1.6) {
+  const len = Math.hypot(x2 - x1, z2 - z1);
+  const m = new THREE.Mesh(new THREE.BoxGeometry(len, h, .9), M('#355e2b')); m.position.set((x1 + x2) / 2, h / 2, (z1 + z2) / 2); m.rotation.y = -Math.atan2(z2 - z1, x2 - x1); m.castShadow = true; return m;
+}
+function fence(x1, z1, x2, z2, h = 1.0, c = '#b28a5a', step = .5) { // slatted wooden fence
+  const g = new THREE.Group(), fm = M(c), len = Math.hypot(x2 - x1, z2 - z1), n = Math.floor(len / step);
+  for (let i = 0; i <= n; i++) { const t = i / n; const s = new THREE.Mesh(new THREE.BoxGeometry(.12, h, .05), fm); s.position.set(x1 + (x2 - x1) * t, h / 2, z1 + (z2 - z1) * t); s.rotation.y = -Math.atan2(z2 - z1, x2 - x1); g.add(s); }
+  g.add(rod(V(x1, h * .7, z1), V(x2, h * .7, z2), .04, fm), rod(V(x1, h * .3, z1), V(x2, h * .3, z2), .04, fm));
+  return g;
+}
+// --- City: row of terraced houses (Reihenhäuser) + apartment blocks behind, narrow plots with fences
+for (let i = -3; i <= 3; i++) {
+  const c = ['#e9dfcf', '#d9c3a5', '#efe8dc', '#cfb6a0', '#e2d6c6', '#d6cbbb', '#ece2d2'][i + 3];
+  const h = deHouse(6, 9, 6.5, c, i % 2 ? '#8a3c2c' : '#6d3226', { doorX: 1.6, chimney: i % 3 === 0 });
+  h.position.set(i * 6, 0, -16); deCity.add(h);
+}
+for (let i = -3; i <= 4; i++) deCity.add(fence(i * 6 - 3, -11.5, i * 6 - 3, 9, 1.6, '#8f6b46', .35));
+[[-26, -36, 16], [0, -40, 22], [26, -36, 18], [-44, -14, 14], [44, -16, 16]].forEach(([x, z, h], k) => { deCity.add(building(14, h, 10, x, h, z, ['#e6ddd0', '#d8cdbd', '#efe7da'][k % 3], '#4a5560')); });
+[[-12, 3], [12, 5], [-18, -4], [18, -6]].forEach(([x, z]) => deCity.add(decid(x, z, .8)));
+// --- Suburb: detached family house, garage, hedges, neighbours
+const fam = deHouse(11, 9, 5.6, '#f1ece2', '#7c3528', { doorX: -2, chimney: true, roofH: 4.2 }); fam.position.set(0, 0, -16); deSub.add(fam);
+const garage = new THREE.Mesh(new THREE.BoxGeometry(4, 3, 7), M('#dcd5c8')); garage.position.set(9, 1.5, -15); garage.castShadow = true; deSub.add(garage);
+deSub.add(hedge(-10, -12, -10, 9), hedge(10, -11, 10, 9));
+[[-26, -18, '#e8e2d6', '#5c5f63'], [26, -18, '#efe6d3', '#7c3528'], [-30, 12, '#e4dccd', '#6d3226'], [30, 14, '#f1ece2', '#5c5f63']].forEach(([x, z, w, r]) => { const h = deHouse(10, 9, 5.4, w, r, { roofH: 4 }); h.position.set(x, 0, z); h.rotation.y = z > 0 ? Math.PI : 0; deSub.add(h); });
+[[-7, 4], [7, -6], [-16, 2], [16, 4], [-14, -26], [14, -28]].forEach(([x, z], k) => deSub.add(k % 3 === 2 ? conifer(x, z) : decid(x, z)));
+// --- Village: half-timbered farmhouse, barn, orchard, fields, church tower
+const farm = deHouse(12, 9, 5.4, '#f3eee4', '#8a3c2c', { doorX: 2, timber: true, roofH: 5 }); farm.position.set(-2, 0, -17); deVil.add(farm);
+const barn = deHouse(10, 12, 6, '#8c5a3a', '#6d3226', { roofH: 5.5, doorC: '#4a2e1c' }); barn.rotation.y = Math.PI / 2; barn.position.set(-18, 0, -8); deVil.add(barn);
+const fieldCols = ['#8f7a4e', '#b9a456', '#6f8f3e', '#a68d5c'];
+for (let i = 0; i < 8; i++) { const f = new THREE.Mesh(new THREE.PlaneGeometry(14, 40), M(fieldCols[i % 4])); f.rotation.x = -Math.PI / 2; f.position.set(14 + (i % 4) * 14.2, 0.02, -30 + Math.floor(i / 4) * 41); f.userData.field = true; f.userData.base = fieldCols[i % 4]; deVil.add(f); snowMats.push(f); }
+const church = new THREE.Group();
+const ct = new THREE.Mesh(new THREE.BoxGeometry(3, 12, 3), M('#efe9dc')); ct.position.y = 6; church.add(ct);
+const cs = new THREE.Mesh(new THREE.ConeGeometry(2.3, 6, 4), roofMat('#4b5a52')); cs.position.y = 15; cs.rotation.y = Math.PI / 4; church.add(cs);
+const nave = deHouse(6, 12, 6, '#efe9dc', '#7a3a2a', { roofH: 4 }); nave.rotation.y = Math.PI / 2; nave.position.set(0, 0, 8); church.add(nave);
+church.position.set(-38, 0, -48); deVil.add(church);
+for (let i = 0; i < 8; i++) deVil.add(decid(9 + (i % 4) * 4, -6 + Math.floor(i / 4) * 5, .7));
+[[-12, 6], [-26, 10], [24, 16], [-30, -26], [6, -32]].forEach(([x, z], k) => deVil.add(k % 2 ? conifer(x, z, 1.2) : decid(x, z, 1.1)));
+deVil.add(fence(-10, -11, -10, 9, .9, '#9b7a4e', .7), fence(10, -11, 10, -8, .9, '#9b7a4e', .7));
+// --- Front yard (Vorgarten): street, pavement, low fence with gate, letterbox, parked car
+const street = new THREE.Mesh(new THREE.BoxGeometry(140, .06, 6), M('#4a4d52', { roughness: .95 })); street.position.set(0, .03, 14); street.receiveShadow = true; deFront.add(street);
+for (let x = -60; x < 60; x += 5) { const m = new THREE.Mesh(new THREE.BoxGeometry(2.2, .02, .15), M('#e9e9e3')); m.position.set(x, .07, 14); deFront.add(m); }
+const walk = new THREE.Mesh(new THREE.BoxGeometry(140, .12, 2.4), M('#a6a39c')); walk.position.set(0, .06, 9.9); walk.receiveShadow = true; deFront.add(walk); snowMats.push(walk);
+deFront.add(fence(-12, 8.4, -1.2, 8.4, .9, '#f2efe8', .3), fence(1.2, 8.4, 12, 8.4, .9, '#f2efe8', .3));
+const mb = new THREE.Mesh(new THREE.BoxGeometry(.45, .55, .35), M('#d9b43a')); mb.position.set(1.7, 1.1, 8.4); deFront.add(mb, rod(V(1.7, 0, 8.4), V(1.7, .85, 8.4), .04, M('#555')));
+const car = new THREE.Group();
+const cb = new THREE.Mesh(new THREE.BoxGeometry(4.2, .9, 1.8), M('#3d6fa3', { roughness: .4 })); cb.position.y = .75; car.add(cb);
+const cc = new THREE.Mesh(new THREE.BoxGeometry(2.2, .7, 1.6), M('#9fb4c4', { roughness: .2 })); cc.position.set(-.2, 1.5, 0); car.add(cc);
+[[-1.3, .9], [1.3, .9], [-1.3, -.9], [1.3, -.9]].forEach(([x, z]) => { const w = new THREE.Mesh(new THREE.CylinderGeometry(.35, .35, .25, 12), M('#1b1b1b')); w.rotation.x = Math.PI / 2; w.position.set(x, .35, z); car.add(w); });
+car.position.set(7, 0, 12.4); car.castShadow = true; deFront.add(car);
+const lamp = new THREE.Group(); lamp.add(rod(V(0, 0, 0), V(0, 4.5, 0), .07, M('#3b3f44'))); const lh = new THREE.Mesh(new THREE.BoxGeometry(.5, .25, .5), M('#f3e9c6', { emissive: '#3b3420' })); lh.position.y = 4.6; lamp.add(lh); lamp.position.set(-8, 0, 11.3); deFront.add(lamp);
+// --- Back yard (Hinterhof / Garten): terrace, rotary washing line, shed, compost, rear fence
+const terr = new THREE.Mesh(new THREE.BoxGeometry(8, .14, 3.5), M('#b8ada0')); terr.position.set(0, .07, -10); terr.receiveShadow = true; deBack.add(terr); snowMats.push(terr);
+const shed = deHouse(3, 2.6, 2.2, '#7d5b3d', '#5a5f58', { roofH: 1 }); shed.rotation.y = -Math.PI / 2; shed.position.set(-8.5, 0, -3); deBack.add(shed);
+const spin = new THREE.Group(); spin.add(rod(V(0, 0, 0), V(0, 1.9, 0), .04, M('#cfd3d6')));
+for (let k = 0; k < 4; k++) spin.add(rod(V(0, 1.8, 0), V(Math.cos(k * Math.PI / 2) * 1.3, 1.95, Math.sin(k * Math.PI / 2) * 1.3), .02, M('#cfd3d6')));
+spin.position.set(-7, 0, 4); deBack.add(spin);
+const comp = new THREE.Mesh(new THREE.BoxGeometry(1.2, .9, 1.2), M('#4c6b3a')); comp.position.set(-7.5, .45, -6); deBack.add(comp);
+deBack.add(fence(-12, 9.5, 12, 9.5, 1.7, '#8f6b46', .3));
+// flower bed (summer) and snowman (winter)
+const flowers = new THREE.Group();
+const flowerCols = ['#e94c6f', '#f2c14e', '#a46be0', '#ffffff', '#ef7b3b'];
+for (let i = 0; i < 40; i++) { const f = new THREE.Mesh(new THREE.SphereGeometry(.13, 6, 5), M(flowerCols[i % 5])); f.position.set(-8 + (i % 20) * .8, .35, i < 20 ? 7.6 : -8.4); flowers.add(f); }
+germany.add(flowers);
+const snowman = new THREE.Group();
+[[.6, .6], [.42, 1.45], [.3, 2.05]].forEach(([r, y]) => { const s = new THREE.Mesh(new THREE.SphereGeometry(r, 14, 10), M('#f7f9fb', { flatShading: false })); s.position.y = y; snowman.add(s); });
+const nose = new THREE.Mesh(new THREE.ConeGeometry(.06, .35, 8), M('#e8782a')); nose.rotation.x = Math.PI / 2; nose.position.set(0, 2.05, .4); snowman.add(nose);
+snowman.position.set(8.5, 0, 2.5); germany.add(snowman);
+// snow on the greenhouse roof (winter)
+const snowRoofMat = new THREE.MeshStandardMaterial({ color: '#f6f9fb', roughness: .9, transparent: true, opacity: .85, side: THREE.DoubleSide });
+const snowRoof = new THREE.Group();
+snowRoof.add(quad([V(-W - .1, SIDE + .02, -L - .1), V(-W - .1, SIDE + .02, L + .1), V(-1.2, RIDGE - .3, L + .1), V(-1.2, RIDGE - .3, -L - .1)], snowRoofMat));
+snowRoof.add(quad([V(W + .1, SIDE + .02, L + .1), V(W + .1, SIDE + .02, -L - .1), V(1.2, RIDGE - .3, -L - .1), V(1.2, RIDGE - .3, L + .1)], snowRoofMat));
+gh.add(snowRoof);
+// falling snow
+const SNOW_N = 900, snowGeo = new THREE.BufferGeometry(), snowPos = new Float32Array(SNOW_N * 3);
+for (let i = 0; i < SNOW_N; i++) { snowPos[i * 3] = (rand() - .5) * 60; snowPos[i * 3 + 1] = rand() * 25; snowPos[i * 3 + 2] = (rand() - .5) * 60; }
+snowGeo.setAttribute('position', new THREE.BufferAttribute(snowPos, 3));
+const snowFall = new THREE.Points(snowGeo, new THREE.PointsMaterial({ color: '#ffffff', size: .12, transparent: true, opacity: .9 }));
+scene.add(snowFall);
+let deArea = 'sub', deYard = 'back', deSeason = 'summer';
+
 // north arrow on the ground
 const arrowMat = new THREE.MeshBasicMaterial({ color: '#f2c36b', transparent: true, opacity: 0 });
 const arrowShape = new THREE.Shape(); arrowShape.moveTo(0, 1.4); arrowShape.lineTo(0.6, -0.4); arrowShape.lineTo(0, 0); arrowShape.lineTo(-0.6, -0.4); arrowShape.closePath();
@@ -381,6 +514,8 @@ const HS = [
   { p: V(1.9, 0.55, -3.9), ch: ['soil','crops'], de: 'Beet mit Kompost', tde: '3–5 L Kompost pro m², Fruchtwechsel, alle 3–4 Jahre die obere Erde tauschen.', en: 'Raised bed', bn: 'উঁচু বেড', ten: '3–4 ft wide, 6–9 in high, compost mixed in, solarised for 3–4 weeks.', tbn: '৩–৪ ফুট চওড়া, ৬–৯ ইঞ্চি উঁচু, কম্পোস্ট মেশানো, ৩–৪ সপ্তাহ সোলারাইজ করা।', when: s => s.beds > .8 },
   { p: V(0, 1.6, 0), ch: ['crops'], de: 'Tomaten', tde: 'Ab Mitte April/Mai pflanzen, Ernte Juli–Oktober. Das Dach schützt vor Braunfäule.', en: 'Summer tomato', bn: 'গ্রীষ্মকালীন টমেটো', ten: 'Plant April–July with heat-tolerant varieties. First harvest in about 60–75 days.', tbn: 'এপ্রিল–জুলাইয়ে তাপসহিষ্ণু জাত রোপণ করুন। ৬০–৭৫ দিনে প্রথম ফসল।', when: s => s.plants > .8 },
   { p: V(-1, 1.8, -2), ch: ['pests'], de: 'Gelbtafel', tde: 'Zeigt Weiße Fliege früh an; dann Schlupfwespen als Nützlinge einsetzen.', en: 'Yellow sticky trap', bn: 'হলুদ আঠালো ফাঁদ', ten: 'One per 50–100 ft². Catches whitefly and aphids and warns you early.', tbn: 'প্রতি ৫০–১০০ বর্গফুটে ১টি। সাদা মাছি ও জাবপোকা ধরে, আগেভাগে সতর্ক করে।', when: s => s.traps > .8 && s.bugs > .3 },
+  { p: V(0, 1.2, 8.4), ch: ['plan','why'], de: 'Vorgarten', tde: 'Zur Straße hin gilt oft der Bebauungsplan („nicht überbaubare Fläche“) oder eine Vorgartensatzung. Ein Frühbeet oder Hochbeet mit Haube ist meist unproblematisch; ein Gewächshaus vorher beim Bauamt klären.', en: '', bn: '', ten: '', tbn: '', when: s => isDe && deYard === 'front' },
+  { p: V(0, 1.2, -10), ch: ['plan','why'], de: 'Garten hinter dem Haus', tde: 'Hier stehen Gewächshäuser meist ohne Genehmigung, wenn Größe und Grenzabstand passen. Schatten des Hauses im März prüfen.', en: '', bn: '', ten: '', tbn: '', when: s => isDe && deYard === 'back' },
   { p: V(0, 0.3, -9.2), pde: V(9.2, 0.3, 0), ch: ['plan'], de: 'Norden', tde: 'In Deutschland den First Ost–West ausrichten, damit die lange Seite nach Süden zeigt.', en: 'North', bn: 'উত্তর', ten: 'Run the long side north–south so both sides get even light all day.', tbn: 'লম্বা দিক উত্তর–দক্ষিণে রাখুন, যাতে সারাদিন দুই পাশে সমান আলো পড়ে।', when: s => s.north > .5 },
 ];
 const hsLayer = document.getElementById('hotspots');
@@ -438,14 +573,30 @@ const goalCam = new THREE.Vector3(), goalTgt = new THREE.Vector3(), tmp = new TH
 const clock = new THREE.Clock();
 let shift = 0;
 // Germany theme: aluminium frame, polycarbonate walls, green rain barrel, north arrow turned for an east–west ridge
-let isDe = null, mode = null;
+let isDe = null, mode = null, themeKey = null;
 const BAMBOO = new THREE.Color('#c9a15f'), ALU = new THREE.Color('#c3c9ce');
 const GI = new THREE.Color('#9da6ab');
-function applyTheme(m) {
+const GROUND_BD = new THREE.Color('#56703a'), GROUND_SUM = new THREE.Color('#6f9a48'), GROUND_WIN = new THREE.Color('#e9eef1');
+const SKY_W_WARM = new THREE.Color('#c9cfd6'), SKY_W_NOON = new THREE.Color('#dfe7ee');
+let skyA = SKY_WARM, skyB = SKY_NOON, winter = false;
+function applyTheme(key) {
+  const m = key.startsWith('de') ? 'de' : key;
   mode = m; const de = m === 'de', cityM = m === 'city';
   isDe = de;
+  winter = de && deSeason === 'winter';
+  germany.visible = de;
+  deCity.visible = de && deArea === 'city'; deSub.visible = de && deArea === 'sub'; deVil.visible = de && deArea === 'vil';
+  deFront.visible = de && deYard === 'front'; deBack.visible = de && deYard === 'back';
+  flowers.visible = de && !winter; snowman.visible = winter; snowRoof.visible = winter; snowFall.visible = winter;
+  crowns.forEach(c => { c.visible = !winter; }); bareBranches.forEach(b => { b.visible = winter; });
+  snowMats.forEach(o => { if (o.geometry.type === 'ConeGeometry') { o.visible = winter; return; } if (!o.userData.base) o.userData.base = '#' + o.material.color.getHexString(); o.material.color.set(winter ? (o.userData.field ? '#eef2f4' : '#e6ebee') : o.userData.base); });
+  roofMats.forEach(r => r.color.copy(winter ? SNOW : r.userData.base));
+  ground.material.color.copy(de ? (winter ? GROUND_WIN : GROUND_SUM) : GROUND_BD);
+  skyA = winter ? SKY_W_WARM : SKY_WARM; skyB = winter ? SKY_W_NOON : SKY_NOON;
+  hemi.intensity = winter ? 1.15 : 0.9;
+  pad.material.color.set(de ? '#9b968c' : '#8a6544');
   bambooMat.color.copy(de ? ALU : cityM ? GI : BAMBOO); bambooMat.metalness = de || cityM ? 0.55 : 0; bambooMat.roughness = de || cityM ? 0.35 : 0.6;
-  trees.visible = !cityM; trees.children.forEach(g => { g.visible = !(de && g.userData.bamboo); });
+  trees.visible = !cityM && !de; trees.children.forEach(g => { g.visible = !(de && g.userData.bamboo); });
   village.visible = m === 'rural'; city.visible = cityM;
   ground.position.y = cityM ? -ROOF_DROP : 0;
   path.visible = !cityM;
@@ -474,7 +625,10 @@ function apply(s, t) {
   drips.forEach(d => { d.scale.y = Math.max(0.001, s.drip); d.visible = s.drip > 0.01; });
   tank.scale.setScalar(Math.max(0.001, ease(s.drip))); tank.visible = s.drip > 0.01 && mode !== 'city';
   plants.forEach((p, i) => { const k = stagger(s.plants, i % 7, 7); p.scale.setScalar(Math.max(0.001, k)); p.visible = s.plants > 0.01; p.rotation.y = Math.sin(t * 0.8 + i) * 0.05; });
-  fruits.forEach((f, i) => { f.scale.setScalar(Math.max(0.001, stagger(s.fruit, i % 7, 7))); f.visible = s.fruit > 0.01; });
+  fruits.forEach((f, i) => { f.scale.setScalar(Math.max(0.001, stagger(s.fruit, i % 7, 7))); f.visible = s.fruit > 0.01 && !winter; });
+  if (winter) plants.forEach(p => { p.scale.multiplyScalar(0.45); });
+  if (isDe && !winter && s.shade < 0.6) { shadeMat.opacity = 0.55 * Math.max(s.shade, 0.5 * s.roof); shade.visible = s.roof > 0.5; }
+  if (snowFall.visible) { const a = snowGeo.attributes.position.array; for (let i = 0; i < SNOW_N; i++) { a[i * 3 + 1] -= reduced ? 0 : 0.03; a[i * 3] += Math.sin(t + i) * 0.004; if (a[i * 3 + 1] < 0) a[i * 3 + 1] = 25; } snowGeo.attributes.position.needsUpdate = true; }
   strings.forEach(sg => { sg.visible = s.plants > 0.5; });
   traps.forEach(tp => { tp.visible = s.traps > 0.5; tp.scale.setScalar(Math.max(.001, s.traps)); });
   arrowMat.opacity = s.north; arrow.visible = nsLine.visible = s.north > 0.01;
@@ -484,8 +638,8 @@ function apply(s, t) {
   sun.position.set(Math.cos(sa) * 30 + 10, Math.sin(sa) * 32 + 4, -18 + s.sun * 4);
   sunBall.position.copy(sun.position).multiplyScalar(1.9);
   sun.color.set('#ffc98a').lerp(new THREE.Color('#fffaf0'), s.sun);
-  sun.intensity = 2.1 + s.sun * 0.9;
-  scene.background.copy(SKY_WARM).lerp(SKY_NOON, s.sun);
+  sun.intensity = (2.1 + s.sun * 0.9) * (winter ? 0.6 : 1);
+  scene.background.copy(skyA).lerp(skyB, s.sun);
   scene.fog.color.copy(scene.background);
 
   // heat shimmer
@@ -533,8 +687,14 @@ function updateHotspots() {
 function frame() {
   const t = clock.getElapsedTime();
   const bc = document.body.classList;
-  const m = bc.contains('lang-de') ? 'de' : bc.contains('track-city') ? 'city' : 'rural';
-  if (m !== mode) applyTheme(m);
+  let m = bc.contains('lang-de') ? 'de' : bc.contains('track-city') ? 'city' : 'rural';
+  if (m === 'de') {
+    deArea = bc.contains('de-city') ? 'city' : bc.contains('de-vil') ? 'vil' : 'sub';
+    deYard = bc.contains('yard-front') ? 'front' : 'back';
+    deSeason = bc.contains('season-winter') ? 'winter' : 'summer';
+    m = 'de-' + deArea + '-' + deYard + '-' + deSeason;
+  }
+  if (m !== themeKey) { themeKey = m; applyTheme(m); }
   const [i, j, k] = currentBlend();
   const A = KEYS[chapters[i].id], B = KEYS[chapters[j].id];
   lerpState(A.st, B.st, k);
