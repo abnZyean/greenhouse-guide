@@ -7,7 +7,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { MOBILE, HQ, FORCED, T, rep, blob, crown as leafCrown, makeSky } from './gfx.js?v=11';
+import { MOBILE, HQ, FORCED, T, rep, blob, crown as leafCrown, makeSky } from './gfx.js?v=12';
 
 const __t0 = performance.now();
 const canvas = document.getElementById('scene');
@@ -333,19 +333,21 @@ function building(w, h, d, x, topY, z, base) {
 city.add(building(18, ROOF_DROP, 22, 0, -0.05, 0, '#cfc6b6', '#41505a'));
 // roof surface: terracotta heat tiles with grout lines and weather stains (common on Dhaka roofs)
 const tileTex = rep(T.terracotta(), 4.5, 5.5), tileN = rep(T.terracotta(), 3, 3), concN = rep(T.concrete(), 2, 2);
-const slab = new THREE.Mesh(new THREE.BoxGeometry(18, 0.3, 22), MT('#ffffff', tileTex, { roughness: 0.8 })); slab.position.y = -0.1; slab.receiveShadow = true; city.add(slab);
+// slab sits inside the parapet ring (sides must not share a plane with the facade or the parapet, or they flicker)
+const slab = new THREE.Mesh(new THREE.BoxGeometry(17.38, 0.3, 21.38), MT('#ffffff', tileTex, { roughness: 0.8 })); slab.position.y = -0.1; slab.receiveShadow = true; city.add(slab);
 const tileRoofMat = MT('#ffffff', tileN, { roughness: 0.85 }), concRoofMat = MT('#c9c4ba', concN, { roughness: 0.92 });
 // parapet wall (about 1 m) with a coping on top and small pillars
 const paraMat = MT('#e6dccb', rep(T.plaster(), 5, 1)), copeMat = MT('#cfc6b6', rep(T.concrete(), 5, 1));
+// the side walls and copings fit between the front and back ones, so no two faces overlap in the same plane (that flickers)
 function parapet(grp, cx, cz, W2, D2, y0, h, t) {
-  [[cx, cz + D2 / 2 - t / 2, W2, t], [cx, cz - D2 / 2 + t / 2, W2, t], [cx + W2 / 2 - t / 2, cz, t, D2], [cx - W2 / 2 + t / 2, cz, t, D2]].forEach(([x, z, w, d]) => {
+  [[cx, cz + D2 / 2 - t / 2, W2, t, 0], [cx, cz - D2 / 2 + t / 2, W2, t, 0], [cx + W2 / 2 - t / 2, cz, t, D2 - 2 * t, 1], [cx - W2 / 2 + t / 2, cz, t, D2 - 2 * t, 1]].forEach(([x, z, w, d, side]) => {
     const p = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), paraMat); p.position.set(x, y0 + h / 2, z); p.castShadow = p.receiveShadow = true; grp.add(p);
-    const c = new THREE.Mesh(new THREE.BoxGeometry(w + .12, .12, d + .12), copeMat); c.position.set(x, y0 + h + .06, z); grp.add(c);
+    const c = new THREE.Mesh(new THREE.BoxGeometry(w + .12, .12, side ? d - .12 : d + .12), copeMat); c.position.set(x, y0 + h + .06, z); grp.add(c);
   });
 }
-parapet(city, 0, 0, 18, 22, 0.05, 1.6, 0.3);
+parapet(city, 0, 0, 18, 22, -0.05, 1.7, 0.3);
 for (let x = -9; x <= 9; x += 4.5) [-11, 11].forEach(z => { const pl = new THREE.Mesh(new THREE.BoxGeometry(.5, 1.9, .5), paraMat); pl.position.set(Math.max(-8.85, Math.min(8.85, x)), .95, z > 0 ? 10.85 : -10.85); pl.castShadow = true; city.add(pl); });
-for (let z = -11; z <= 11; z += 5.5) [-9, 9].forEach(x => { const pl = new THREE.Mesh(new THREE.BoxGeometry(.5, 1.9, .5), paraMat); pl.position.set(x > 0 ? 8.85 : -8.85, .95, Math.max(-10.85, Math.min(10.85, z))); pl.castShadow = true; city.add(pl); });
+for (let z = -5.5; z <= 5.5; z += 5.5) [-9, 9].forEach(x => { const pl = new THREE.Mesh(new THREE.BoxGeometry(.5, 1.9, .5), paraMat); pl.position.set(x > 0 ? 8.85 : -8.85, .95, Math.max(-10.85, Math.min(10.85, z))); pl.castShadow = true; city.add(pl); });
 // small sample greenhouse (net house) for neighbouring roofs
 const miniFrame = M('#9da6ab', { metalness: .5, roughness: .4 });
 const miniFilm = new THREE.MeshStandardMaterial({ color: '#f4fbf6', transparent: true, opacity: .6, roughness: .1, envMapIntensity: 2, side: THREE.DoubleSide, depthWrite: false });
@@ -402,9 +404,10 @@ function deHouse(w, d, h, wall, roofC, opts = {}) {
   const wm = opts.wood ? MT(wall, rep(T.wood(), Math.round(w / 1.4), 1)) : MT(wall, rep(T.plaster(), Math.max(1, Math.round(w / 3)), Math.max(1, Math.round(h / 3))));
   if (opts.wood) wm.color.lerp(new THREE.Color('#ffffff'), 0.3);
   const body = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), wm); body.position.y = h / 2; body.castShadow = body.receiveShadow = true; g.add(body);
-  const rh = opts.roofH || d * 0.45, o = 0.5, rm = roofMat(roofC);
-  g.add(quad([V(-w / 2 - o, h - .2, d / 2 + o), V(w / 2 + o, h - .2, d / 2 + o), V(w / 2 + o, h + rh, 0), V(-w / 2 - o, h + rh, 0)], rm));
-  g.add(quad([V(w / 2 + o, h - .2, -d / 2 - o), V(-w / 2 - o, h - .2, -d / 2 - o), V(-w / 2 - o, h + rh, 0), V(w / 2 + o, h + rh, 0)], rm));
+  // oL, oR: roof overhang at the left and right gable; terraced houses use 0 where they meet a neighbour, so roofs never overlap in one plane
+  const rh = opts.roofH || d * 0.45, o = 0.5, oL = opts.oL ?? o, oR = opts.oR ?? o, rm = roofMat(roofC);
+  g.add(quad([V(-w / 2 - oL, h - .2, d / 2 + o), V(w / 2 + oR, h - .2, d / 2 + o), V(w / 2 + oR, h + rh, 0), V(-w / 2 - oL, h + rh, 0)], rm));
+  g.add(quad([V(w / 2 + oR, h - .2, -d / 2 - o), V(-w / 2 - oL, h - .2, -d / 2 - o), V(-w / 2 - oL, h + rh, 0), V(w / 2 + oR, h + rh, 0)], rm));
   g.add(quad([V(-w / 2, h, d / 2), V(-w / 2, h, -d / 2), V(-w / 2, h + rh, 0)], wm), quad([V(w / 2, h, -d / 2), V(w / 2, h, d / 2), V(w / 2, h + rh, 0)], wm));
   // windows on the +z face
   const winM = M('#34444f', { roughness: .05, metalness: .7, envMapIntensity: 1.3 }), frameM = M('#f4f1ea');
@@ -415,10 +418,11 @@ function deHouse(w, d, h, wall, roofC, opts = {}) {
     const wi = new THREE.Mesh(new THREE.BoxGeometry(1, 1.2, .1), winM); wi.position.set(x, 1.6 + f * 3, d / 2 + .03); g.add(wi);
   }
   const dr = new THREE.Mesh(new THREE.BoxGeometry(1.1, 2.2, .1), M(opts.doorC || '#5a3a24')); dr.position.set(opts.doorX || 0, 1.1, d / 2 + .04); g.add(dr);
+  // timber sits just behind the window glass and door, so their front faces never share a plane
   if (opts.timber) { // half-timbered stripes (Fachwerk)
     const tm = M('#4a3222');
-    for (let x = -w / 2; x <= w / 2 + .01; x += 2) { const b = new THREE.Mesh(new THREE.BoxGeometry(.18, h, .06), tm); b.position.set(x, h / 2, d / 2 + .05); g.add(b); }
-    [0.1, h / 2, h - .1].forEach(y => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, .18, .06), tm); b.position.set(0, y, d / 2 + .05); g.add(b); });
+    for (let x = -w / 2; x <= w / 2 + .01; x += 2) { const b = new THREE.Mesh(new THREE.BoxGeometry(.18, h, .06), tm); b.position.set(x, h / 2, d / 2 + .035); g.add(b); }
+    [0.1, h / 2, h - .1].forEach(y => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, .18, .06), tm); b.position.set(0, y, d / 2 + .035); g.add(b); });
   }
   if (opts.chimney) { const c = new THREE.Mesh(new THREE.BoxGeometry(.7, 2, .7), M('#8a4b3a')); c.position.set(w * .25, h + rh * .7, -d * .15); c.castShadow = true; g.add(c); }
   return g;
@@ -455,7 +459,7 @@ function fence(x1, z1, x2, z2, h = 1.0, c = '#b28a5a', step = .5) { // slatted w
 // --- City: row of terraced houses (Reihenhäuser) + apartment blocks behind, narrow plots with fences
 for (let i = -3; i <= 3; i++) {
   const c = ['#e9dfcf', '#d9c3a5', '#efe8dc', '#cfb6a0', '#e2d6c6', '#d6cbbb', '#ece2d2'][i + 3];
-  const h = deHouse(6, 9, 6.5, c, i % 2 ? '#8a3c2c' : '#6d3226', { doorX: 1.6, chimney: i % 3 === 0 });
+  const h = deHouse(6, 9, 6.5, c, i % 2 ? '#8a3c2c' : '#6d3226', { doorX: 1.6, chimney: i % 3 === 0, oL: i === -3 ? 0.5 : 0, oR: i === 3 ? 0.5 : 0 });
   h.position.set(i * 6, 0, -16); deCity.add(h);
 }
 for (let i = -3; i <= 4; i++) deCity.add(fence(i * 6 - 3, -11.5, i * 6 - 3, 9, 1.6, '#8f6b46', .35));
