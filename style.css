@@ -269,6 +269,7 @@ p.ctx { border-left-color: var(--leaf); }
   #deSwitch button { padding: .3rem .45rem; font-size: .64rem; }
   .de-row button { min-width: 0; flex: 1 1 100px; }
 }
-body.lang-de.season-winter #veil { background: radial-gradient(ellipse at center, rgba(10,18,26,.55) 0%, rgba(10,18,26,.35) 60%, rgba(10,18,26,.55) 100%); }
+body.lang-de.season-winter #veil { background: radial-gradient(ellipse at center, rgba(10,18,26,.3) 0%, rgba(10,18,26,.12) 60%, rgba(10,18,26,.4) 100%); }
 body.lang-de.season-winter .de-row button, body.lang-de.season-winter .stat { background: rgba(12,20,28,.62); }
 @media (max-width: 860px) { body.lang-de .chapter.hero { padding-top: 12rem; } }
+body.lang-de.season-winter .hero h1, body.lang-de.season-winter .hero p { text-shadow: 0 2px 6px rgba(8,14,22,.75), 0 0 28px rgba(8,14,22,.55); }
