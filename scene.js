@@ -86,12 +86,14 @@ path.position.set(0, 0.04, 11); path.receiveShadow = true; scene.add(path);
 
 const rand = (() => { let s = 7; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
 const treeLeaf = [M('#3f6b2f'), M('#4d7d35'), M('#2f5a2a')];
+const trees = new THREE.Group(); scene.add(trees);
 for (let i = 0; i < 70; i++) {
   const a = rand() * Math.PI * 2, r = 16 + rand() * 40;
   const x = Math.cos(a) * r, z = Math.sin(a) * r;
   if (z > 6 && Math.abs(x) < 6) continue;
   const g = new THREE.Group();
-  if (rand() < 0.45) { // bamboo clump
+  const isBamboo = rand() < 0.45; g.userData.bamboo = isBamboo;
+  if (isBamboo) { // bamboo clump
     for (let k = 0; k < 6; k++) {
       const h = 5 + rand() * 5;
       const c = rod(V((rand() - .5) * 1.2, 0, (rand() - .5) * 1.2), V((rand() - .5) * 1.5, h, (rand() - .5) * 1.5), 0.07, M('#7fa04a'));
@@ -106,7 +108,7 @@ for (let i = 0; i < 70; i++) {
     crown.position.y = h + 1.2; crown.castShadow = true; g.add(crown);
   }
   g.position.set(x, 0, z);
-  scene.add(g);
+  trees.add(g);
 }
 
 // ---------- greenhouse ----------
@@ -209,6 +211,98 @@ tank.add(rod(V(0, 1.6, 0), V(2.6, 0.55, -.4), 0.03, dripMat));
 tank.position.set(-4.6, 0, 5.4);
 scene.add(tank);
 
+// ---------- Bangladesh village homestead (rural track) ----------
+const village = new THREE.Group(); scene.add(village);
+function palm(x, z, h) {
+  const g = new THREE.Group();
+  const lean = (rand() - .5) * 1.2;
+  g.add(rod(V(0, 0, 0), V(lean, h, lean * .5), 0.16, M('#7a6248')));
+  const fronds = M('#4f8a34', { side: THREE.DoubleSide });
+  for (let k = 0; k < 8; k++) {
+    const f = new THREE.Mesh(new THREE.ConeGeometry(0.35, 3.2, 3), fronds);
+    f.geometry.translate(0, 1.6, 0);
+    f.position.set(lean, h, lean * .5);
+    f.rotation.set(Math.PI / 2.4, k * Math.PI / 4, 0, 'YXZ');
+    f.scale.z = 0.25; f.castShadow = true; g.add(f);
+  }
+  for (let k = 0; k < 4; k++) { const c = new THREE.Mesh(new THREE.SphereGeometry(0.22, 8, 6), M('#6b8a2e')); c.position.set(lean + Math.cos(k * 1.6) * .3, h - .25, lean * .5 + Math.sin(k * 1.6) * .3); g.add(c); }
+  g.position.set(x, 0, z); return g;
+}
+function banana(x, z) {
+  const g = new THREE.Group();
+  g.add(rod(V(0, 0, 0), V(0, 1.6, 0), 0.14, M('#7f9a45')));
+  const lm = M('#5fa83c', { side: THREE.DoubleSide });
+  for (let k = 0; k < 6; k++) {
+    const l = new THREE.Mesh(new THREE.PlaneGeometry(0.55, 2.2), lm);
+    l.geometry.translate(0, 1.1, 0);
+    l.position.y = 1.5; l.rotation.set(0.9 + rand() * .4, k * 1.05, 0, 'YXZ'); l.castShadow = true; g.add(l);
+  }
+  g.position.set(x, 0, z); return g;
+}
+// tin-roof homestead house
+const house = new THREE.Group();
+const wallMat = M('#b88d5e');
+const hw = new THREE.Mesh(new THREE.BoxGeometry(6, 2.4, 4), wallMat); hw.position.y = 1.2; hw.castShadow = hw.receiveShadow = true; house.add(hw);
+const plinth = new THREE.Mesh(new THREE.BoxGeometry(6.6, 0.5, 4.6), M('#9b8a76')); plinth.position.y = 0.25; house.add(plinth);
+const tinMat = M('#8e9aa4', { metalness: 0.5, roughness: 0.45, side: THREE.DoubleSide });
+house.add(quad([V(-3.4, 2.3, -2.5), V(3.4, 2.3, -2.5), V(3.4, 3.6, 0), V(-3.4, 3.6, 0)], tinMat));
+house.add(quad([V(3.4, 2.3, 2.5), V(-3.4, 2.3, 2.5), V(-3.4, 3.6, 0), V(3.4, 3.6, 0)], tinMat));
+house.add(quad([V(-3, 2.4, 2), V(3, 2.4, 2), V(0, 3.6, 2.01)], wallMat), quad([V(3, 2.4, -2), V(-3, 2.4, -2), V(0, 3.6, -2.01)], wallMat));
+const door2 = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.8, 0.05), M('#5b3b22')); door2.position.set(0, 0.9 + .25, 2.02); house.add(door2);
+house.position.set(-14, 0, -9); house.rotation.y = 0.5; village.add(house);
+// pond with a ghat
+const pond = new THREE.Mesh(new THREE.CircleGeometry(4.5, 32), new THREE.MeshStandardMaterial({ color: '#3f6f73', roughness: 0.15, metalness: 0.1 }));
+pond.rotation.x = -Math.PI / 2; pond.position.set(14, 0.03, -12); pond.scale.set(1.4, 1, 1); village.add(pond);
+// haystack and bamboo fence
+const hay = new THREE.Mesh(new THREE.ConeGeometry(1.2, 2.6, 10), M('#d9b45a')); hay.position.set(-9, 1.3, -14); hay.castShadow = true; village.add(hay);
+for (let i = 0; i < 26; i++) village.add(rod(V(-9 + i * .7, 0, 15), V(-9 + i * .7, 1.1, 15), 0.04, M('#b8955a')));
+village.add(rod(V(-9, .8, 15), V(9, .8, 15), 0.03, M('#b8955a')), rod(V(-9, .4, 15), V(9, .4, 15), 0.03, M('#b8955a')));
+[[-11, 4], [-12, -2], [-17, -4], [11, 3], [16, -4], [9, -18], [-6, -17], [19, 8], [-19, 9], [4, -20]].forEach(([x, z]) => village.add(palm(x, z, 6 + rand() * 3)));
+[[-10, -5], [-8.5, -6.5], [-16.5, -12.5], [-11, -13], [8, 6], [9.5, 7.5]].forEach(([x, z]) => village.add(banana(x, z)));
+
+// ---------- Dhaka rooftop (city track) ----------
+const city = new THREE.Group(); scene.add(city);
+const ROOF_DROP = 28;
+function windowTex(base, win) {
+  const c = document.createElement('canvas'); c.width = 64; c.height = 64;
+  const x = c.getContext('2d'); x.fillStyle = base; x.fillRect(0, 0, 64, 64);
+  x.fillStyle = win; x.fillRect(10, 14, 18, 22); x.fillRect(36, 14, 18, 22);
+  x.fillStyle = 'rgba(0,0,0,.25)'; x.fillRect(0, 44, 64, 4);
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+function building(w, h, d, x, topY, z, base, win) {
+  const t = windowTex(base, win); t.repeat.set(Math.max(1, Math.round(w / 3)), Math.max(1, Math.round(h / 3)));
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshStandardMaterial({ map: t, roughness: 0.9 }));
+  m.position.set(x, topY - h / 2, z); m.castShadow = m.receiveShadow = true; return m;
+}
+// our building: roof slab top at y = 0
+city.add(building(18, ROOF_DROP, 22, 0, -0.05, 0, '#cfc6b6', '#41505a'));
+const slab = new THREE.Mesh(new THREE.BoxGeometry(18, 0.3, 22), M('#a9a39a')); slab.position.y = -0.1; slab.receiveShadow = true; city.add(slab);
+const paraMat = M('#d8d0c2');
+[[0, 11, 18, .25], [0, -11, 18, .25], [9, 0, .25, 22], [-9, 0, .25, 22]].forEach(([x, z, w, d]) => { const p = new THREE.Mesh(new THREE.BoxGeometry(w, 1.0, d), paraMat); p.position.set(x, 0.5, z); p.castShadow = p.receiveShadow = true; city.add(p); });
+// stair room (chilekotha) with the black overhead tank on top
+const stair = new THREE.Mesh(new THREE.BoxGeometry(3.6, 2.8, 3.6), M('#d3c9b8')); stair.position.set(-6.5, 1.4, -8); stair.castShadow = true; city.add(stair);
+const sdoor = new THREE.Mesh(new THREE.BoxGeometry(0.9, 2, 0.05), M('#6c4a2c')); sdoor.position.set(-6.5, 1, -6.18); city.add(sdoor);
+const roofTank = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.85, 1.6, 20), M('#1d1f21', { roughness: 0.5, flatShading: false })); roofTank.position.set(-6.5, 3.6, -8); roofTank.castShadow = true; city.add(roofTank);
+city.add(rod(V(-6.5, 2.8, -6.4), V(-4.2, 0.6, 3.5), 0.03, M('#e6e6e6')));
+// clothes line and a few potted plants by the parapet
+city.add(rod(V(5, 1.6, -10.5), V(5, 1.6, -4), 0.01, M('#dddddd')));
+for (let i = 0; i < 7; i++) { const pot = new THREE.Mesh(new THREE.CylinderGeometry(.28, .22, .45, 10), M('#a8532f')); pot.position.set(8.3, .22, -9 + i * 1.6); city.add(pot); const lf = new THREE.Mesh(new THREE.IcosahedronGeometry(.35, 0), leafMats[i % 3]); lf.position.set(8.3, .7, -9 + i * 1.6); city.add(lf); }
+// neighbouring Dhaka buildings
+const palette = [['#d9cbb2', '#3b4650'], ['#e3d9c8', '#2f3a44'], ['#c7b9a6', '#35424c'], ['#e6c9a8', '#3a3f45'], ['#b9c4c9', '#2c3640'], ['#e8e0d0', '#45515a']];
+for (let i = 0; i < 46; i++) {
+  const a = rand() * Math.PI * 2, r = 17 + rand() * 45;
+  const x = Math.cos(a) * r, z = Math.sin(a) * r;
+  const w = 8 + rand() * 10, d = 8 + rand() * 10, top = -14 + rand() * 22;
+  const [b, wn] = palette[i % palette.length];
+  const bl = building(w, top + ROOF_DROP + 2, d, x, top, z, b, wn); city.add(bl);
+  if (rand() < 0.6) { const tk = new THREE.Mesh(new THREE.CylinderGeometry(.7, .7, 1.3, 12), M(rand() < .5 ? '#1d1f21' : '#2f6aa8')); tk.position.set(x + (rand() - .5) * w * .5, top + .65, z + (rand() - .5) * d * .5); city.add(tk); }
+}
+// grow bags instead of beds on the roof
+const bags = new THREE.Group(); gh.add(bags);
+const bagMats = [M('#1e1e1e', { roughness: .7 }), M('#f0efe9', { roughness: .8 })];
+[-1.9, 0, 1.9].forEach((x, bi) => { for (let k = 0; k < 7; k++) { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.27, 0.5, 12), bagMats[(bi + k) % 2]); b.geometry.translate(0, 0.25, 0); b.position.set(x, 0, -3.6 + k * 1.2); b.castShadow = true; bags.add(b); } });
+
 // north arrow on the ground
 const arrowMat = new THREE.MeshBasicMaterial({ color: '#f2c36b', transparent: true, opacity: 0 });
 const arrowShape = new THREE.Shape(); arrowShape.moveTo(0, 1.4); arrowShape.lineTo(0.6, -0.4); arrowShape.lineTo(0, 0); arrowShape.lineTo(-0.6, -0.4); arrowShape.closePath();
@@ -283,7 +377,7 @@ const HS = [
   { p: V(-1.6, 3.3, 3), ch: ['why','structure'], de: 'Stegplatten 4–6 mm', tde: 'Polycarbonat isoliert besser als Glas und ist bruchsicher. UV-Schutzseite nach außen einbauen.', en: 'UV film 150–200 µ', bn: 'ইউভি পলিথিন ১৫০–২০০ মা.', ten: 'UV-stabilised greenhouse film lasts 2–3 years. Plain polythene tears within one summer.', tbn: 'ইউভি-স্ট্যাবিলাইজড ফিল্ম ২–৩ বছর টেকে। সাধারণ পলিথিন এক গরমেই ছিঁড়ে যায়।', when: s => s.roof > .8 },
   { p: V(W, 1.2, 5), ch: ['structure'], de: 'Alu-Profil & Fundament', tde: 'Auf Stahlrahmen oder Punktfundamenten verankern, damit Herbststürme das Haus nicht anheben.', en: 'Bamboo post', bn: 'বাঁশের খুঁটি', ten: '2–3 ft deep, ends treated with coal tar and set on brick. Every 6–8 ft.', tbn: '২–৩ ফুট গভীরে, গোড়ায় আলকাতরা ও নিচে ইট। প্রতি ৬–৮ ফুটে।', when: s => s.posts > .8 },
   { p: V(W, 1.4, -2), ch: ['why','pests'], de: 'Seitenwand', tde: 'Wände ebenfalls aus Stegplatten. An warmen Tagen Tür und Fenster öffnen.', en: 'Insect net 40–50 mesh', bn: 'পোকা-রোধী নেট', ten: 'Keeps out whitefly, fruit fly and aphids. Bury the bottom edge 6 in into the soil.', tbn: 'সাদা মাছি, ফলের মাছি, জাবপোকা ঠেকায়। নিচের কিনারা ৬ ইঞ্চি মাটিতে পুঁতুন।', when: s => s.net > .8 },
-  { p: V(-4.6, 2.7, 5.4), ch: ['soil'], de: 'Regentonne', tde: '200–300 L am Fallrohr: weiches, temperiertes Gießwasser zum Nulltarif.', en: 'Gravity drip tank', bn: 'ড্রিপ ট্যাংক', ten: '200–500 L tank, 4–6 ft high, with a screen filter. Enough pressure for a small house.', tbn: '২০০–৫০০ লিটার ট্যাংক, ৪–৬ ফুট উঁচুতে, ছাঁকনি সহ। ছোট ঘরের জন্য যথেষ্ট চাপ।', when: s => s.drip > .6 },
+  { p: V(-4.6, 2.7, 5.4), pcity: V(-6.5, 4.6, -8), ch: ['soil'], de: 'Regentonne', tde: '200–300 L am Fallrohr: weiches, temperiertes Gießwasser zum Nulltarif.', en: 'Gravity drip tank', bn: 'ড্রিপ ট্যাংক', ten: '200–500 L tank, 4–6 ft high, with a screen filter. Enough pressure for a small house.', tbn: '২০০–৫০০ লিটার ট্যাংক, ৪–৬ ফুট উঁচুতে, ছাঁকনি সহ। ছোট ঘরের জন্য যথেষ্ট চাপ।', when: s => s.drip > .6 },
   { p: V(1.9, 0.55, -3.9), ch: ['soil','crops'], de: 'Beet mit Kompost', tde: '3–5 L Kompost pro m², Fruchtwechsel, alle 3–4 Jahre die obere Erde tauschen.', en: 'Raised bed', bn: 'উঁচু বেড', ten: '3–4 ft wide, 6–9 in high, compost mixed in, solarised for 3–4 weeks.', tbn: '৩–৪ ফুট চওড়া, ৬–৯ ইঞ্চি উঁচু, কম্পোস্ট মেশানো, ৩–৪ সপ্তাহ সোলারাইজ করা।', when: s => s.beds > .8 },
   { p: V(0, 1.6, 0), ch: ['crops'], de: 'Tomaten', tde: 'Ab Mitte April/Mai pflanzen, Ernte Juli–Oktober. Das Dach schützt vor Braunfäule.', en: 'Summer tomato', bn: 'গ্রীষ্মকালীন টমেটো', ten: 'Plant April–July with heat-tolerant varieties. First harvest in about 60–75 days.', tbn: 'এপ্রিল–জুলাইয়ে তাপসহিষ্ণু জাত রোপণ করুন। ৬০–৭৫ দিনে প্রথম ফসল।', when: s => s.plants > .8 },
   { p: V(-1, 1.8, -2), ch: ['pests'], de: 'Gelbtafel', tde: 'Zeigt Weiße Fliege früh an; dann Schlupfwespen als Nützlinge einsetzen.', en: 'Yellow sticky trap', bn: 'হলুদ আঠালো ফাঁদ', ten: 'One per 50–100 ft². Catches whitefly and aphids and warns you early.', tbn: 'প্রতি ৫০–১০০ বর্গফুটে ১টি। সাদা মাছি ও জাবপোকা ধরে, আগেভাগে সতর্ক করে।', when: s => s.traps > .8 && s.bugs > .3 },
@@ -344,11 +438,19 @@ const goalCam = new THREE.Vector3(), goalTgt = new THREE.Vector3(), tmp = new TH
 const clock = new THREE.Clock();
 let shift = 0;
 // Germany theme: aluminium frame, polycarbonate walls, green rain barrel, north arrow turned for an east–west ridge
-let isDe = null;
+let isDe = null, mode = null;
 const BAMBOO = new THREE.Color('#c9a15f'), ALU = new THREE.Color('#c3c9ce');
-function applyTheme(de) {
+const GI = new THREE.Color('#9da6ab');
+function applyTheme(m) {
+  mode = m; const de = m === 'de', cityM = m === 'city';
   isDe = de;
-  bambooMat.color.copy(de ? ALU : BAMBOO); bambooMat.metalness = de ? 0.55 : 0; bambooMat.roughness = de ? 0.35 : 0.6;
+  bambooMat.color.copy(de ? ALU : cityM ? GI : BAMBOO); bambooMat.metalness = de || cityM ? 0.55 : 0; bambooMat.roughness = de || cityM ? 0.35 : 0.6;
+  trees.visible = !cityM; trees.children.forEach(g => { g.visible = !(de && g.userData.bamboo); });
+  village.visible = m === 'rural'; city.visible = cityM;
+  ground.position.y = cityM ? -ROOF_DROP : 0;
+  path.visible = !cityM;
+  bedMat.color.set(cityM ? '#a14d31' : '#5a3b26');
+  scene.fog.near = cityM ? 25 : 30; scene.fog.far = cityM ? 95 : 85;
   net.children.forEach(m => { m.material.map = de ? null : m.userData.map || m.material.map; if (!m.userData.map && !de) {} m.material.color.set(de ? '#eef6ff' : '#cfe9c0'); m.material.needsUpdate = true; });
   tankBody.material.color.set(de ? '#2f5a35' : '#2a6fb0');
   arrow.rotation.z = de ? -Math.PI / 2 : 0;
@@ -365,10 +467,12 @@ function apply(s, t) {
   shadeMat.opacity = 0.55 * s.shade; shade.visible = s.shade > 0.01;
   net.children.forEach(m => { m.material.opacity = (isDe ? 0.22 : 0.38) * s.net; }); net.visible = s.net > 0.01;
   door.visible = s.posts > 0.6;
-  beds.forEach((b, i) => { b.scale.y = Math.max(0.001, stagger(s.beds, i, 3)); b.visible = s.beds > 0.01; });
-  pad.scale.y = 0.2 + 0.8 * s.posts;
+  beds.forEach((b, i) => { b.scale.y = Math.max(0.001, stagger(s.beds, i, 3)); b.visible = s.beds > 0.01 && mode !== 'city'; });
+  bags.visible = s.beds > 0.01 && mode === 'city';
+  bags.children.forEach((b, i) => { b.scale.y = Math.max(0.001, stagger(s.beds, i % 7, 7)); });
+  pad.scale.y = 0.2 + 0.8 * s.posts; pad.visible = mode !== 'city';
   drips.forEach(d => { d.scale.y = Math.max(0.001, s.drip); d.visible = s.drip > 0.01; });
-  tank.scale.setScalar(Math.max(0.001, ease(s.drip))); tank.visible = s.drip > 0.01;
+  tank.scale.setScalar(Math.max(0.001, ease(s.drip))); tank.visible = s.drip > 0.01 && mode !== 'city';
   plants.forEach((p, i) => { const k = stagger(s.plants, i % 7, 7); p.scale.setScalar(Math.max(0.001, k)); p.visible = s.plants > 0.01; p.rotation.y = Math.sin(t * 0.8 + i) * 0.05; });
   fruits.forEach((f, i) => { f.scale.setScalar(Math.max(0.001, stagger(s.fruit, i % 7, 7))); f.visible = s.fruit > 0.01; });
   strings.forEach(sg => { sg.visible = s.plants > 0.5; });
@@ -416,7 +520,7 @@ function updateHotspots() {
   const w = window.innerWidth, h = window.innerHeight;
   HS.forEach(hs => {
     const on = hs.when(st) && (exploring || hs.ch.includes(activeId));
-    tmp.copy(isDe && hs.pde ? hs.pde : hs.p).project(camera);
+    tmp.copy(isDe && hs.pde ? hs.pde : (mode === 'city' && hs.pcity) ? hs.pcity : hs.p).project(camera);
     const sx = (tmp.x * .5 + .5) * w, sy = (-tmp.y * .5 + .5) * h;
     const under = !exploring && panelRect && sx > panelRect.left - 150 && sx < panelRect.right + 10 && sy > panelRect.top - 20 && sy < panelRect.bottom + 20;
     const vis = on && !under && tmp.z < 1 && Math.abs(tmp.x) < 0.95 && Math.abs(tmp.y) < 0.92;
@@ -428,8 +532,9 @@ function updateHotspots() {
 
 function frame() {
   const t = clock.getElapsedTime();
-  const de = document.body.classList.contains('lang-de');
-  if (de !== isDe) applyTheme(de);
+  const bc = document.body.classList;
+  const m = bc.contains('lang-de') ? 'de' : bc.contains('track-city') ? 'city' : 'rural';
+  if (m !== mode) applyTheme(m);
   const [i, j, k] = currentBlend();
   const A = KEYS[chapters[i].id], B = KEYS[chapters[j].id];
   lerpState(A.st, B.st, k);

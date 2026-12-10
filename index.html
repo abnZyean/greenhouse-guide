@@ -8,7 +8,7 @@
 <meta content="Practical, step-by-step guide to preparing a low-budget, small-scale greenhouse (polyhouse) farm in Bangladesh. English, Bangla and German." name="description"/>
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&amp;family=Hind+Siliguri:wght@400;600;700&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap" rel="stylesheet"/>
-<link href="style.css?v=7" rel="stylesheet"/>
+<link href="style.css?v=8" rel="stylesheet"/>
 <link href="data:image/svg+xml,&lt;svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'&gt;&lt;text y='.9em' font-size='90'&gt;🌱&lt;/text&gt;&lt;/svg&gt;" rel="icon"/>
 </head>
 <body class="lang-en">
@@ -32,7 +32,7 @@
 <a href="#budget"><span lang="en">Budget</span><span lang="de">Budget</span><span lang="bn">বাজেট</span></a>
 <a href="#checklist"><span lang="en">Checklist</span><span lang="de">Checkliste</span><span lang="bn">চেকলিস্ট</span></a>
 </nav>
-<div aria-label="Language" id="langSwitch" role="group"><button data-lang="en" type="button">EN</button><button data-lang="bn" type="button">বাংলা</button><button data-lang="de" type="button">DE</button></div>
+<div aria-label="Location" id="trackSwitch" role="group"><button data-track="city" type="button"><span lang="en">🏙 City roof</span><span lang="bn">🏙 শহরের ছাদ</span></button><button data-track="rural" type="button"><span lang="en">🌾 Rural</span><span lang="bn">🌾 গ্রাম</span></button></div><div aria-label="Language" id="langSwitch" role="group"><button data-lang="en" type="button">EN</button><button data-lang="bn" type="button">বাংলা</button><button data-lang="de" type="button">DE</button></div>
 </header>
 <main>
 <section class="chapter hero" id="hero"><div class="panel"><div lang="de">
@@ -53,7 +53,7 @@
 <div class="stat"><b>৳ 60–130 / ft²</b><span lang="en">rough build cost*</span><span lang="de">grobe Baukosten*</span><span lang="bn">আনুমানিক খরচ*</span></div>
 <div class="stat"><b>2–4 <span lang="en">weeks</span><span lang="de">Wochen</span><span lang="bn">সপ্তাহ</span></b><span lang="en">to set up</span><span lang="de">Aufbauzeit</span><span lang="bn">তৈরি করতে</span></div>
 </div>
-<p class="scroll-hint"><span lang="en">Scroll to build the greenhouse</span><span lang="de">Scrollen, um das Gewächshaus zu bauen</span><span lang="bn">স্ক্রল করুন, গ্রিনহাউস তৈরি হবে</span> ↓</p></div></section>
+<div class="track-pick not-de"><p><span lang="en">Where will you build?</span><span lang="bn">কোথায় বানাবেন?</span></p><button data-track="city" type="button"><b><span lang="en">🏙 City rooftop</span><span lang="bn">🏙 শহরের ছাদে</span></b><small><span lang="en">Dhaka-style flat roof, 100–300 ft²</span><span lang="bn">ঢাকার মতো সমতল ছাদ, ১০০–৩০০ বর্গফুট</span></small></button><button data-track="rural" type="button"><b><span lang="en">🌾 Rural homestead</span><span lang="bn">🌾 গ্রামের বসতভিটা</span></b><small><span lang="en">Village plot, 200–1,000 ft²</span><span lang="bn">গ্রামের জমি, ২০০–১,০০০ বর্গফুট</span></small></button></div><p class="scroll-hint"><span lang="en">Scroll to build the greenhouse</span><span lang="de">Scrollen, um das Gewächshaus zu bauen</span><span lang="bn">স্ক্রল করুন, গ্রিনহাউস তৈরি হবে</span> ↓</p></div></section>
 <!-- WHY -->
 <section class="chapter side-right" id="why"><div class="panel"><span class="kicker">[01]</span><div lang="de">
 <h2>Warum ein Gewächshaus im Garten?</h2>
@@ -94,22 +94,37 @@
 </div>
 <h2 lang="en">Step 1: Plan the site and size</h2>
 <h2 lang="bn">ধাপ ১: জায়গা ও আকার ঠিক করুন</h2>
-<ol class="steps" lang="en">
+<div class="trk-rural"><ol class="steps" lang="en">
 <li><b>Sunlight:</b> at least 6 hours of direct sun. Avoid shade from buildings and big trees.</li>
 <li><b>Orientation:</b> run the long side <b>north–south</b> so both sides get even light through the day.</li>
 <li><b>High ground:</b> pick a spot that never floods. If needed, raise the floor 15–30 cm (6–12 in) with soil.</li>
 <li><b>Water nearby:</b> a tube-well, tap or tank within easy reach. Plan for roughly 2–5 litres per plant per day in hot months (estimate; varies by crop).</li>
 <li><b>Start small:</b> 200–500 ft² (e.g. 10 × 30 ft or 20 × 25 ft) is enough to learn on. Rooftops work too if the roof can take the load and wind.</li>
 <li><b>Wind:</b> anchor well. Pre-monsoon storms (Kalbaishakhi) and cyclones tear loose plastic. Leave space for storm ropes.</li>
-</ol>
-<ol class="steps" lang="bn">
+</ol><ol class="steps" lang="bn">
 <li><b>রোদ:</b> দিনে অন্তত ৬ ঘণ্টা সরাসরি রোদ। দালান ও বড় গাছের ছায়া এড়িয়ে চলুন।</li>
 <li><b>দিক:</b> লম্বা দিকটা <b>উত্তর–দক্ষিণে</b> রাখুন, যাতে দুই পাশে সারাদিন সমান আলো পড়ে।</li>
 <li><b>উঁচু জমি:</b> যেখানে পানি জমে না এমন জায়গা বেছে নিন। দরকার হলে মাটি ফেলে মেঝে ১৫–৩০ সেমি উঁচু করুন।</li>
 <li><b>পানির উৎস কাছে:</b> নলকূপ, কল বা ট্যাংক হাতের কাছে রাখুন। গরমে প্রতি গাছে দিনে প্রায় ২–৫ লিটার পানি লাগতে পারে (আনুমানিক; ফসলভেদে ভিন্ন)।</li>
 <li><b>ছোট দিয়ে শুরু:</b> ২০০–৫০০ বর্গফুট (যেমন ১০ × ৩০ ফুট বা ২০ × ২৫ ফুট) শেখার জন্য যথেষ্ট। ছাদও চলবে, যদি ছাদ ভার ও বাতাস সহ্য করতে পারে।</li>
 <li><b>বাতাস:</b> শক্ত করে খুঁটি গাড়ুন। কালবৈশাখী ও ঘূর্ণিঝড়ে ঢিলা পলিথিন ছিঁড়ে যায়। ঝড়ের দড়ি বাঁধার ব্যবস্থা রাখুন।</li>
+</ol></div><div class="trk-city"><ol class="steps" lang="en">
+<li><b>Roof strength first:</b> wet soil is heavy (roughly 80–100 kg per ft³ of wet soil; estimate). Ask the building owner or an engineer before you start, keep heavy pots near columns and parapet walls, and use a light potting mix.</li>
+<li><b>Protect the waterproofing:</b> never put soil straight on the roof slab and never drill into it. Put grow bags and planters on stands or trays, and keep every roof drain clear.</li>
+<li><b>Permission:</b> get written OK from the owner or flat owners' association. Some city corporations have offered holding-tax rebates for rooftop gardens; ask your ward office (not verified).</li>
+<li><b>Sun and shade:</b> choose the side that is not shaded by the water tank, stair room or the next building. Rooftops are hotter than the ground, so plan shade net from the start.</li>
+<li><b>Size:</b> 100–300 ft² (for example 10 × 15 ft) is plenty for a family and for selling seedlings or greens to neighbours.</li>
+<li><b>Wind:</b> roofs are windier. Keep the house low (7–8 ft) and tie it to columns or parapet hooks before Kalbaishakhi season.</li>
 </ol>
+<ol class="steps" lang="bn">
+<li><b>আগে ছাদের শক্তি:</b> ভেজা মাটি অনেক ভারী (প্রতি ঘনফুটে প্রায় ৮০–১০০ কেজি; আনুমানিক)। শুরু করার আগে বাড়ির মালিক বা প্রকৌশলীকে জিজ্ঞেস করুন। ভারী টব কলাম ও প্যারাপেট দেয়ালের কাছে রাখুন, হালকা মাটির মিশ্রণ ব্যবহার করুন।</li>
+<li><b>ছাদের ঢালাই বাঁচান:</b> ছাদের উপর সরাসরি মাটি দেবেন না, ছাদে ড্রিল করবেন না। গ্রো ব্যাগ ও টব স্ট্যান্ড বা ট্রের উপর রাখুন, পানি নামার পাইপ সবসময় পরিষ্কার রাখুন।</li>
+<li><b>অনুমতি:</b> বাড়ির মালিক বা ফ্ল্যাট মালিক সমিতির লিখিত সম্মতি নিন। কিছু সিটি করপোরেশন ছাদবাগানে হোল্ডিং ট্যাক্সে ছাড় দিয়েছে; আপনার ওয়ার্ড অফিসে জেনে নিন (যাচাই করা হয়নি)।</li>
+<li><b>রোদ ও ছায়া:</b> পানির ট্যাংক, সিঁড়িঘর বা পাশের বাড়ির ছায়া পড়ে না এমন দিক বেছে নিন। ছাদ মাটির চেয়ে গরম, তাই শুরু থেকেই শেড নেট রাখুন।</li>
+<li><b>আকার:</b> ১০০–৩০০ বর্গফুট (যেমন ১০ × ১৫ ফুট) একটি পরিবারের জন্য এবং প্রতিবেশীদের কাছে চারা বা শাক বিক্রির জন্য যথেষ্ট।</li>
+<li><b>বাতাস:</b> ছাদে বাতাস বেশি। ঘর নিচু (৭–৮ ফুট) রাখুন, কালবৈশাখীর আগে কলাম বা প্যারাপেটের হুকে বেঁধে দিন।</li>
+</ol></div>
+
 </div></section>
 <!-- STRUCTURE -->
 <section class="chapter side-right" id="structure"><div class="panel"><span class="kicker">[03]</span><div lang="de">
@@ -131,7 +146,7 @@
 </div>
 <h2 lang="en">Step 2: Choose a low-cost structure</h2>
 <h2 lang="bn">ধাপ ২: কম খরচের কাঠামো বেছে নিন</h2>
-<div class="grid not-de">
+<div class="trk-rural"><div class="grid not-de">
 <div class="card">
 <span class="tag" lang="en">Cheapest</span><span class="tag" lang="de">Am günstigsten</span><span class="tag" lang="bn">সবচেয়ে সস্তা</span>
 <h3 lang="en">Bamboo frame</h3><h3 lang="de">Bambusgerüst</h3><h3 lang="bn">বাঁশের কাঠামো</h3>
@@ -150,27 +165,40 @@
 <p lang="en">Bent GI or MS pipe hoops, 8–10+ years life. Costs 2–3× bamboo. Worth it once you know the crop pays.</p><p lang="de">Gebogene Stahlrohrbögen, 8–10+ Jahre Lebensdauer. Kostet das 2–3-Fache von Bambus. Lohnt sich, sobald klar ist, dass sich der Anbau rechnet.</p>
 <p lang="bn">বাঁকানো জিআই/এমএস পাইপের হুপ, ৮–১০+ বছর টেকে। খরচ বাঁশের ২–৩ গুণ। ফসলে লাভ নিশ্চিত হলে তখন করুন।</p>
 </div>
-</div>
-<h3 lang="en">Recommended shape for hot, humid weather</h3>
-<h3 lang="bn">গরম ও আর্দ্র আবহাওয়ার জন্য উপযুক্ত আকৃতি</h3>
-<ul lang="en">
+</div><h3 lang="en">Recommended shape for hot, humid weather</h3><h3 lang="bn">গরম ও আর্দ্র আবহাওয়ার জন্য উপযুক্ত আকৃতি</h3><ul lang="en">
 <li><b>Tall sides:</b> 8–10 ft (2.5–3 m) side height, 12–14 ft at the ridge. Hot air rises away from plants.</li>
 <li><b>Roof:</b> UV-stabilised polythene (150–200 micron). Gable or curved roof so rain runs off.</li>
 <li><b>Ridge vent:</b> a gap or flap at the top lets hot air escape. This one feature makes the biggest difference.</li>
 <li><b>Sides:</b> insect net (40–50 mesh) instead of plastic, with roll-down plastic curtains for storms or cold nights.</li>
 <li><b>Double door:</b> a small entry "airlock" (two doors) keeps insects out.</li>
 <li><b>Spacing:</b> posts every 6–8 ft; rafters every 3–4 ft so the plastic does not sag and pool water.</li>
-</ul>
-<ul lang="bn">
+</ul><ul lang="bn">
 <li><b>উঁচু পাশ:</b> পাশের উচ্চতা ৮–১০ ফুট, মাঝখানে ১২–১৪ ফুট। গরম বাতাস গাছ থেকে দূরে উপরে উঠে যায়।</li>
 <li><b>ছাদ:</b> ইউভি-স্ট্যাবিলাইজড পলিথিন (১৫০–২০০ মাইক্রন)। ঢালু বা বাঁকা ছাদ, যাতে বৃষ্টির পানি গড়িয়ে যায়।</li>
 <li><b>চূড়ায় ভেন্ট:</b> উপরে ফাঁকা বা ঢাকনা রাখুন, যাতে গরম বাতাস বেরিয়ে যায়। এটিই সবচেয়ে বড় পার্থক্য গড়ে।</li>
 <li><b>পাশের দেয়াল:</b> পলিথিনের বদলে পোকা-রোধী নেট (৪০–৫০ মেশ), ঝড় বা ঠান্ডা রাতে নামানোর জন্য গুটানো পলিথিন পর্দা।</li>
 <li><b>দুই দরজা:</b> ঢোকার মুখে ছোট দুই-দরজার ঘর রাখলে পোকা ঢোকে না।</li>
 <li><b>দূরত্ব:</b> খুঁটি প্রতি ৬–৮ ফুটে; ছাউনির বাঁশ প্রতি ৩–৪ ফুটে, যাতে পলিথিন ঝুলে পানি না জমে।</li>
-</ul>
-<p class="tip" lang="en"><b>Tip:</b> Never use plain (non-UV) polythene for the roof. It turns brittle and tears within one summer. Ask the seller for "UV-stabilised greenhouse film" and the micron number.</p>
-<p class="tip" lang="bn"><b>পরামর্শ:</b> ছাদে কখনো সাধারণ (ইউভি ছাড়া) পলিথিন দেবেন না। এক গরমেই ভঙ্গুর হয়ে ছিঁড়ে যায়। বিক্রেতার কাছে "ইউভি-স্ট্যাবিলাইজড গ্রিনহাউস ফিল্ম" ও মাইক্রন জেনে কিনুন।</p>
+</ul><p class="tip" lang="en"><b>Tip:</b> Never use plain (non-UV) polythene for the roof. It turns brittle and tears within one summer. Ask the seller for "UV-stabilised greenhouse film" and the micron number.</p><p class="tip" lang="bn"><b>পরামর্শ:</b> ছাদে কখনো সাধারণ (ইউভি ছাড়া) পলিথিন দেবেন না। এক গরমেই ভঙ্গুর হয়ে ছিঁড়ে যায়। বিক্রেতার কাছে "ইউভি-স্ট্যাবিলাইজড গ্রিনহাউস ফিল্ম" ও মাইক্রন জেনে কিনুন।</p></div><div class="trk-city"><div class="grid">
+<div class="card"><span class="tag" lang="en">Best for rooftops</span><span class="tag" lang="bn">ছাদের জন্য সেরা</span>
+<h3 lang="en">Net house (shade-net house)</h3><h3 lang="bn">নেট হাউস (শেড নেট ঘর)</h3>
+<p lang="en">A light GI pipe frame with 35–50% shade net on top and insect net on the sides. Cooler than a full plastic house on a hot roof. Add a strip of UV film only over crops that need rain cover.</p>
+<p lang="bn">হালকা জিআই পাইপের কাঠামো, উপরে ৩৫–৫০% শেড নেট, পাশে পোকা-রোধী নেট। গরম ছাদে পুরো পলিথিনের ঘরের চেয়ে ঠান্ডা থাকে। যে ফসলে বৃষ্টি থেকে আড়াল দরকার, শুধু তার উপর এক ফালি ইউভি পলিথিন দিন।</p></div>
+<div class="card"><span class="tag" lang="en">No drilling</span><span class="tag" lang="bn">ড্রিল ছাড়া</span>
+<h3 lang="en">Light GI or UPVC frame on bases</h3><h3 lang="bn">বেসের উপর হালকা জিআই বা ইউপিভিসি কাঠামো</h3>
+<p lang="en">¾" GI pipe or UPVC pipe set into sand-filled drums or bolted to steel base plates, then tied to columns or parapet hooks. Nothing goes through the waterproofing.</p>
+<p lang="bn">¾" জিআই বা ইউপিভিসি পাইপ বালুভর্তি ড্রামে বসান বা স্টিলের বেস প্লেটে নাট-বল্টু দিন, তারপর কলাম বা প্যারাপেটের হুকে বাঁধুন। ছাদের ঢালাইয়ে কোনো ছিদ্র নয়।</p></div>
+<div class="card"><span class="tag" lang="en">Smallest budget</span><span class="tag" lang="bn">সবচেয়ে কম বাজেট</span>
+<h3 lang="en">Bamboo pergola + net</h3><h3 lang="bn">বাঁশের মাচা + নেট</h3>
+<p lang="en">A bamboo pergola tied to the parapet with shade net over it. Cheapest start, but replace bamboo every 2–3 years and check ties after every storm.</p>
+<p lang="bn">প্যারাপেটে বাঁধা বাঁশের মাচা, উপরে শেড নেট। সবচেয়ে সস্তা শুরু, তবে ২–৩ বছর পরপর বাঁশ বদলান এবং প্রতিটি ঝড়ের পর বাঁধন দেখুন।</p></div>
+</div></div>
+
+
+
+
+
+
 </div></section>
 <!-- CLIMATE -->
 <section class="chapter side-left" id="climate"><div class="panel"><span class="kicker">[04]</span><div lang="de">
@@ -209,7 +237,8 @@
 </div>
 <p class="tip" lang="en"><b>Buy a ৳300–600 digital thermometer–hygrometer</b> (estimate) and hang it at plant height. Check it at 1–2 pm daily. It is the cheapest tool that prevents the most losses.</p>
 <p class="tip" lang="bn"><b>৩০০–৬০০ টাকার একটি ডিজিটাল থার্মোমিটার-হাইগ্রোমিটার কিনুন</b> (আনুমানিক) এবং গাছের উচ্চতায় ঝুলিয়ে রাখুন। প্রতিদিন দুপুর ১–২টায় দেখুন। সবচেয়ে সস্তা যন্ত্র, কিন্তু সবচেয়ে বেশি ক্ষতি ঠেকায়।</p>
-</div></section>
+<div class="trk-city"><p class="tip" lang="en"><b>Rooftop heat:</b> the concrete slab gets very hot and radiates heat at night too. Keep pots off the slab on stands, lay jute sacks or a thin layer of straw on the floor and wet it in the afternoon, and use 50% shade net from March to June.</p>
+<p class="tip" lang="bn"><b>ছাদের গরম:</b> কংক্রিটের ছাদ খুব গরম হয় এবং রাতেও তাপ ছাড়ে। টব স্ট্যান্ডের উপর রাখুন, মেঝেতে চটের বস্তা বা পাতলা খড় বিছিয়ে বিকেলে ভিজিয়ে দিন, মার্চ–জুনে ৫০% শেড নেট ব্যবহার করুন।</p></div></div></section>
 <!-- SOIL & WATER -->
 <section class="chapter side-right" id="soil"><div class="panel"><span class="kicker">[05]</span><div lang="de">
 <h2>Schritt 4: Boden, Beete und Bewässerung</h2>
@@ -233,7 +262,7 @@
 </div>
 <h2 lang="en">Step 4: Prepare soil, beds and irrigation</h2>
 <h2 lang="bn">ধাপ ৪: মাটি, বেড ও সেচ প্রস্তুত করুন</h2>
-<div class="grid not-de">
+<div class="trk-rural"><div class="grid not-de">
 <div class="card">
 <h3 lang="en">Raised beds</h3><h3 lang="de">Hochbeete</h3><h3 lang="bn">উঁচু বেড</h3>
 <ul lang="en">
@@ -291,7 +320,14 @@
 <li>টমেটো, শসা ও ক্যাপসিকাম বেয়ে ওঠার জন্য ছাদের কাঠামো থেকে প্লাস্টিকের সুতলি ঝুলিয়ে দিন (কাঠামো যেন ভার নিতে পারে)।</li>
 </ul>
 </div>
-</div>
+</div></div><div class="trk-city"><div class="grid">
+<div class="card"><h3 lang="en">Containers, not beds</h3><h3 lang="bn">বেড নয়, পাত্র</h3>
+<ul lang="en"><li>Grow bags (15–30 L), cut half drums or plastic crates, all on stands or trays.</li><li>Light mix: about 40% soil, 30% cocopeat, 30% compost or vermicompost.</li><li>Tomato, capsicum, eggplant: one plant per 25–30 L bag. Greens: wide shallow trays.</li></ul>
+<ul lang="bn"><li>গ্রো ব্যাগ (১৫–৩০ লিটার), কাটা হাফ ড্রাম বা প্লাস্টিকের ক্রেট, সব স্ট্যান্ড বা ট্রের উপর।</li><li>হালকা মিশ্রণ: প্রায় ৪০% মাটি, ৩০% কোকোপিট, ৩০% কম্পোস্ট বা ভার্মিকম্পোস্ট।</li><li>টমেটো, ক্যাপসিকাম, বেগুন: প্রতি ২৫–৩০ লিটার ব্যাগে একটি গাছ। শাক: চওড়া অগভীর ট্রেতে।</li></ul></div>
+<div class="card"><h3 lang="en">Water from the roof tank</h3><h3 lang="bn">ছাদের ট্যাংক থেকে পানি</h3>
+<ul lang="en"><li>A tap from the overhead tank feeds a simple drip line by gravity. Add a screen filter.</li><li>Collect rainwater from the roof outlet into a covered drum (cover it against mosquitoes).</li><li>Put drip trays under pots so water does not stain the roof or leak to the flat below.</li></ul>
+<ul lang="bn"><li>ছাদের ট্যাংকের একটি কল থেকে মাধ্যাকর্ষণে সহজ ড্রিপ লাইন চলে। ছাঁকনি লাগান।</li><li>ছাদের পানির মুখ থেকে বৃষ্টির পানি ঢাকনাওয়ালা ড্রামে ধরুন (মশা ঠেকাতে ঢেকে রাখুন)।</li><li>টবের নিচে ট্রে দিন, যাতে পানি ছাদে দাগ না ফেলে বা নিচের ফ্ল্যাটে চুইয়ে না পড়ে।</li></ul></div>
+</div></div>
 </div></section>
 <!-- CROPS -->
 <section class="chapter side-left" id="crops"><div class="panel"><span class="kicker">[06]</span><div lang="de">
@@ -331,7 +367,8 @@
 </div>
 <p class="note" lang="en">Days and seasons are general guides. Check local varieties and timing with your Upazila Agriculture Officer or BARI publications.</p>
 <p class="note" lang="bn">দিন ও মৌসুম সাধারণ নির্দেশিকা। স্থানীয় জাত ও সময়ের জন্য উপজেলা কৃষি কর্মকর্তা বা বারি-এর প্রকাশনা দেখুন।</p>
-</div></section>
+<div class="trk-city"><p class="tip" lang="en"><b>Rooftop favourites:</b> leafy greens (red amaranth, lettuce, spinach), herbs (mint, coriander, basil), chilli, tomato and capsicum in bags, and strawberries in winter. Healthy seedlings sell well to other rooftop gardeners.</p>
+<p class="tip" lang="bn"><b>ছাদে জনপ্রিয়:</b> শাক (লালশাক, লেটুস, পালং), ভেষজ (পুদিনা, ধনেপাতা, তুলসী), মরিচ, ব্যাগে টমেটো ও ক্যাপসিকাম, শীতে স্ট্রবেরি। অন্য ছাদবাগানিদের কাছে সুস্থ চারা ভালো বিক্রি হয়।</p></div></div></section>
 <!-- PESTS -->
 <section class="chapter side-right" id="pests"><div class="panel"><span class="kicker">[07]</span><div lang="de">
 <h2>Schritt 6: Schädlinge und Krankheiten natürlich vermeiden</h2>
@@ -402,9 +439,7 @@
 </div>
 <h2 lang="en">Step 7: Budget (sample 20 × 25 ft = 500 ft²)</h2>
 <h2 lang="bn">ধাপ ৭: বাজেট (নমুনা ২০ × ২৫ ফুট = ৫০০ বর্গফুট)</h2>
-<p class="note" lang="en"><b>* All prices are rough estimates</b> for a bamboo-frame house in Bangladesh and change by district and season. Get 2–3 local quotes before buying.</p>
-<p class="note" lang="bn"><b>* সব দাম আনুমানিক</b>, বাংলাদেশে বাঁশের কাঠামোর ঘরের জন্য; জেলা ও মৌসুমভেদে বদলায়। কেনার আগে ২–৩টি স্থানীয় দোকানে দাম যাচাই করুন।</p>
-<div class="table-wrap not-de">
+<div class="trk-rural"><p class="note" lang="en"><b>* All prices are rough estimates</b> for a bamboo-frame house in Bangladesh and change by district and season. Get 2–3 local quotes before buying.</p><p class="note" lang="bn"><b>* সব দাম আনুমানিক</b>, বাংলাদেশে বাঁশের কাঠামোর ঘরের জন্য; জেলা ও মৌসুমভেদে বদলায়। কেনার আগে ২–৩টি স্থানীয় দোকানে দাম যাচাই করুন।</p><div class="table-wrap not-de">
 <table>
 <thead><tr>
 <th><span lang="en">Item</span><span lang="de">Posten</span><span lang="bn">উপকরণ</span></th>
@@ -424,10 +459,30 @@
 <tr><th><span lang="en">Total (estimate)</span><span lang="de">Summe (Schätzung)</span><span lang="bn">মোট (আনুমানিক)</span></th><th></th><th class="num">34,000–64,500</th></tr>
 </tbody>
 </table>
-</div>
-<h3 lang="en">Quick cost estimator</h3>
-<h3 lang="bn">দ্রুত খরচ হিসাব</h3>
-<div class="calc not-de">
+</div></div><div class="trk-city"><p class="note" lang="en"><b>* Rooftop sample: 10 × 15 ft = 150 ft² net house.</b> All prices are rough estimates; get 2–3 local quotes.</p>
+<p class="note" lang="bn"><b>* ছাদের নমুনা: ১০ × ১৫ ফুট = ১৫০ বর্গফুট নেট হাউস।</b> সব দাম আনুমানিক; ২–৩টি দোকানে দাম যাচাই করুন।</p>
+<div class="table-wrap"><table>
+<thead><tr><th><span lang="en">Item</span><span lang="bn">উপকরণ</span></th><th class="num"><span lang="en">Cost (৳)</span><span lang="bn">খরচ (৳)</span></th></tr></thead>
+<tbody>
+<tr><td><span lang="en">Light GI pipe frame, base plates or sand drums</span><span lang="bn">হালকা জিআই পাইপের কাঠামো, বেস প্লেট বা বালুর ড্রাম</span></td><td class="num">9,000–16,000</td></tr>
+<tr><td><span lang="en">Shade net roof + insect net sides</span><span lang="bn">শেড নেটের ছাদ + পোকা-রোধী নেটের পাশ</span></td><td class="num">3,000–6,000</td></tr>
+<tr><td><span lang="en">UV film strip for rain cover</span><span lang="bn">বৃষ্টি ঢাকার জন্য ইউভি পলিথিনের ফালি</span></td><td class="num">1,500–3,000</td></tr>
+<tr><td><span lang="en">Grow bags / half drums (20–30) + stands</span><span lang="bn">গ্রো ব্যাগ / হাফ ড্রাম (২০–৩০টি) + স্ট্যান্ড</span></td><td class="num">3,500–7,000</td></tr>
+<tr><td><span lang="en">Soil, cocopeat, compost</span><span lang="bn">মাটি, কোকোপিট, কম্পোস্ট</span></td><td class="num">3,000–6,000</td></tr>
+<tr><td><span lang="en">Drip line from roof tank, filter, trays</span><span lang="bn">ট্যাংক থেকে ড্রিপ লাইন, ছাঁকনি, ট্রে</span></td><td class="num">2,000–4,000</td></tr>
+<tr><td><span lang="en">Ropes, clamps, jute sacks</span><span lang="bn">দড়ি, ক্ল্যাম্প, চটের বস্তা</span></td><td class="num">1,000–2,500</td></tr>
+<tr><td><span lang="en">Seeds/seedlings, traps, neem oil, thermometer</span><span lang="bn">বীজ/চারা, ফাঁদ, নিম তেল, থার্মোমিটার</span></td><td class="num">1,500–3,500</td></tr>
+<tr><td><span lang="en">Labour (if hired)</span><span lang="bn">শ্রমিক (ভাড়া করলে)</span></td><td class="num">2,000–4,000</td></tr>
+<tr><th><span lang="en">Total (estimate)</span><span lang="bn">মোট (আনুমানিক)</span></th><th class="num">26,500–52,000</th></tr>
+</tbody>
+</table></div></div>
+
+
+
+
+
+
+<h3 lang="en">Quick cost estimator</h3><h3 lang="bn">দ্রুত খরচ হিসাব</h3><div class="calc not-de">
 <div><label for="len"><span lang="en">Length (ft)</span><span lang="de">Länge (ft)</span><span lang="bn">দৈর্ঘ্য (ফুট)</span></label><input id="len" min="5" type="number" value="25"/></div>
 <div><label for="wid"><span lang="en">Width (ft)</span><span lang="de">Breite (ft)</span><span lang="bn">প্রস্থ (ফুট)</span></label><input id="wid" min="5" type="number" value="20"/></div>
 <div><label for="type"><span lang="en">Frame</span><span lang="de">Gerüst</span><span lang="bn">কাঠামো</span></label>
@@ -435,11 +490,9 @@
 <option value="bamboo">Bamboo / বাঁশ</option>
 <option value="mix">Bamboo + GI / বাঁশ + জিআই</option>
 <option value="gi">Full GI pipe / পুরো জিআই</option>
-</select></div>
+<option value="roof">Rooftop net house</option></select></div>
 <div><label><input checked="" id="labour" type="checkbox"/> <span lang="en">Include hired labour</span><span lang="de">Angestellte Arbeitskraft einrechnen</span><span lang="bn">শ্রমিক খরচ সহ</span></label></div>
-</div>
-<div aria-live="polite" class="calc-out not-de" id="calcOut"></div>
-</div></section>
+</div><div aria-live="polite" class="calc-out not-de" id="calcOut"></div></div></section>
 <!-- TIMELINE -->
 <section class="chapter side-left" id="timeline"><div class="panel"><span class="kicker">[09]</span><div lang="de">
 <h2>Zeitplan (Planung im Winter, Aufbau im März)</h2>
@@ -452,18 +505,27 @@
 </div>
 <h2 lang="en">Setup timeline (about 4 weeks)</h2>
 <h2 lang="bn">তৈরির সময়সূচি (প্রায় ৪ সপ্তাহ)</h2>
-<ol class="steps" lang="en">
+<div class="trk-rural"><ol class="steps" lang="en">
 <li><b>Week 1:</b> choose site, level and raise ground, get soil test, buy materials, treat bamboo.</li>
 <li><b>Week 2:</b> dig post holes 2–3 ft deep, set posts (in concrete or brick for GI), fix rafters and ridge vent.</li>
 <li><b>Week 3:</b> stretch plastic on a calm, warm afternoon (it tightens when cool), fix nets, doors and storm ropes. Make beds and start solarising.</li>
 <li><b>Week 4:</b> install drip, mulch and traps; raise seedlings in trays; transplant.</li>
-</ol>
-<ol class="steps" lang="bn">
+</ol><ol class="steps" lang="bn">
 <li><b>সপ্তাহ ১:</b> জায়গা বাছাই, মাটি সমান ও উঁচু করা, মাটি পরীক্ষা, উপকরণ কেনা, বাঁশ প্রক্রিয়াজাত করা।</li>
 <li><b>সপ্তাহ ২:</b> ২–৩ ফুট গভীর গর্ত করে খুঁটি বসানো (জিআই হলে ঢালাই বা ইটে), ছাউনি ও চূড়ার ভেন্ট লাগানো।</li>
 <li><b>সপ্তাহ ৩:</b> শান্ত, উষ্ণ বিকেলে পলিথিন টানানো (ঠান্ডায় টান টান হয়), নেট, দরজা ও ঝড়ের দড়ি লাগানো। বেড তৈরি ও সোলারাইজেশন শুরু।</li>
 <li><b>সপ্তাহ ৪:</b> ড্রিপ, মালচ ও ফাঁদ বসানো; ট্রেতে চারা তৈরি; রোপণ।</li>
+</ol></div><div class="trk-city"><ol class="steps" lang="en">
+<li><b>Week 1:</b> owner permission, check roof load and drains, measure sun and shade, buy frame, nets and containers.</li>
+<li><b>Week 2:</b> set base plates or sand drums, assemble frame, tie to columns, fit shade net and insect net, then the UV strip.</li>
+<li><b>Week 3:</b> stands and trays, fill bags with the light mix, fit the drip line from the tank, sow seedlings in trays, transplant.</li>
 </ol>
+<ol class="steps" lang="bn">
+<li><b>সপ্তাহ ১:</b> মালিকের অনুমতি, ছাদের ভার ও পানি নামার পথ দেখা, রোদ-ছায়া মাপা, কাঠামো, নেট ও পাত্র কেনা।</li>
+<li><b>সপ্তাহ ২:</b> বেস প্লেট বা বালুর ড্রাম বসানো, কাঠামো জোড়া, কলামে বাঁধা, শেড নেট ও পোকা-রোধী নেট, তারপর ইউভি ফালি লাগানো।</li>
+<li><b>সপ্তাহ ৩:</b> স্ট্যান্ড ও ট্রে, ব্যাগে হালকা মিশ্রণ ভরা, ট্যাংক থেকে ড্রিপ লাইন, ট্রেতে চারা তৈরি, রোপণ।</li>
+</ol></div>
+
 </div></section>
 <!-- CHECKLIST -->
 <section class="chapter side-right" id="checklist"><div class="panel"><span class="kicker">[10]</span><div lang="de">
@@ -486,9 +548,7 @@
 </div>
 <h2 lang="en">Before-you-plant checklist</h2>
 <h2 lang="bn">রোপণের আগে চেকলিস্ট</h2>
-<p lang="en" style="color:var(--muted);font-size:.9rem">Your ticks are saved in this browser.</p>
-<p lang="bn" style="color:var(--muted);font-size:.9rem">আপনার টিক এই ব্রাউজারে সংরক্ষিত থাকবে।</p>
-<ul class="check not-de" id="checkList">
+<div class="trk-rural"><p lang="en" style="color:var(--muted);font-size:.9rem">Your ticks are saved in this browser.</p><p lang="bn" style="color:var(--muted);font-size:.9rem">আপনার টিক এই ব্রাউজারে সংরক্ষিত থাকবে।</p><ul class="check not-de" id="checkList">
 <li><label><input type="checkbox"/> <span lang="en">Site gets 6+ hours of sun and never floods</span><span lang="de">Standort hat 6+ Stunden Sonne und wird nie überflutet</span><span lang="bn">জায়গায় ৬+ ঘণ্টা রোদ পড়ে এবং পানি জমে না</span></label></li>
 <li><label><input type="checkbox"/> <span lang="en">Long side runs north–south</span><span lang="de">Längsseite verläuft Nord–Süd</span><span lang="bn">লম্বা দিক উত্তর–দক্ষিণে</span></label></li>
 <li><label><input type="checkbox"/> <span lang="en">Posts 2–3 ft deep, ends treated</span><span lang="de">Pfosten 60–90 cm tief, Enden behandelt</span><span lang="bn">খুঁটি ২–৩ ফুট গভীরে, গোড়া প্রক্রিয়াজাত</span></label></li>
@@ -502,7 +562,21 @@
 <li><label><input type="checkbox"/> <span lang="en">Thermometer–hygrometer hung</span><span lang="de">Thermo-Hygrometer aufgehängt</span><span lang="bn">থার্মোমিটার-হাইগ্রোমিটার ঝোলানো</span></label></li>
 <li><label><input type="checkbox"/> <span lang="en">Sticky traps in place</span><span lang="de">Gelbtafeln aufgestellt</span><span lang="bn">আঠালো ফাঁদ বসানো</span></label></li>
 <li><label><input type="checkbox"/> <span lang="en">Buyer or market identified for the harvest</span><span lang="de">Käufer oder Markt für die Ernte gefunden</span><span lang="bn">ফসল বিক্রির ক্রেতা বা বাজার ঠিক করা</span></label></li>
+</ul></div><div class="trk-city"><ul class="check" id="checkListCity">
+<li><label><input type="checkbox"/> <span lang="en">Owner / association permission in writing</span><span lang="bn">মালিক / সমিতির লিখিত অনুমতি</span></label></li>
+<li><label><input type="checkbox"/> <span lang="en">Roof load checked, heavy pots near columns</span><span lang="bn">ছাদের ভার যাচাই, ভারী টব কলামের কাছে</span></label></li>
+<li><label><input type="checkbox"/> <span lang="en">No soil on the slab, no drilling, drains clear</span><span lang="bn">ছাদে সরাসরি মাটি নেই, ড্রিল নেই, পানি নামার পথ পরিষ্কার</span></label></li>
+<li><label><input type="checkbox"/> <span lang="en">Frame on bases and tied to columns or parapet</span><span lang="bn">কাঠামো বেসে বসানো ও কলাম বা প্যারাপেটে বাঁধা</span></label></li>
+<li><label><input type="checkbox"/> <span lang="en">Shade net on top, insect net sealed on the sides</span><span lang="bn">উপরে শেড নেট, পাশে পোকা-রোধী নেট বন্ধ</span></label></li>
+<li><label><input type="checkbox"/> <span lang="en">Containers on stands with drip trays</span><span lang="bn">পাত্র স্ট্যান্ডে, নিচে ট্রে</span></label></li>
+<li><label><input type="checkbox"/> <span lang="en">Drip line from the tank tested, filter fitted</span><span lang="bn">ট্যাংক থেকে ড্রিপ লাইন পরীক্ষিত, ছাঁকনি লাগানো</span></label></li>
+<li><label><input type="checkbox"/> <span lang="en">Rain drum covered against mosquitoes</span><span lang="bn">বৃষ্টির পানির ড্রাম মশার জন্য ঢাকা</span></label></li>
+<li><label><input type="checkbox"/> <span lang="en">Thermometer and sticky traps in place</span><span lang="bn">থার্মোমিটার ও আঠালো ফাঁদ বসানো</span></label></li>
+<li><label><input type="checkbox"/> <span lang="en">Storm plan: who closes up before Kalbaishakhi</span><span lang="bn">ঝড়ের পরিকল্পনা: কালবৈশাখীর আগে কে সব বন্ধ করবে</span></label></li>
 </ul>
+</div>
+
+
 </div></section>
 <!-- FAQ -->
 <section class="chapter side-wide" id="faq"><div class="panel"><span class="kicker">[11]</span><div lang="de">
@@ -554,7 +628,7 @@
 <p lang="de">Kostenloser Leitfaden. Preise und Regeln sind Schätzungen ohne Gewähr; vor Kauf und Bau vor Ort prüfen. Mit 🌱 gemacht.</p>
 </footer>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-<script src="script.js?v=7"></script>
-<script src="scene.js?v=7" type="module"></script>
+<script src="script.js?v=8"></script>
+<script src="scene.js?v=8" type="module"></script>
 </body>
 </html>

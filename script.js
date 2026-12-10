@@ -2,9 +2,9 @@
   var body = document.body, btns = document.querySelectorAll('#langSwitch button');
   var LANGS = ['en', 'bn', 'de'];
   var OPTS = {
-    en: ['Bamboo', 'Bamboo + GI pipe', 'Full GI pipe'],
-    bn: ['বাঁশ', 'বাঁশ + জিআই পাইপ', 'পুরো জিআই পাইপ'],
-    de: ['Bambus', 'Bambus + verzinktes Rohr', 'Nur verzinktes Rohr']
+    en: ['Bamboo', 'Bamboo + GI pipe', 'Full GI pipe', 'Rooftop net house (GI)'],
+    bn: ['বাঁশ', 'বাঁশ + জিআই পাইপ', 'পুরো জিআই পাইপ', 'ছাদের নেট হাউস (জিআই)'],
+    de: ['Bambus', 'Bambus + verzinktes Rohr', 'Nur verzinktes Rohr', 'Dach-Netzhaus']
   };
   function setLang(l) {
     if (LANGS.indexOf(l) < 0) l = 'en';
@@ -22,8 +22,26 @@
   var nav = (navigator.language || '').slice(0, 2);
   btns.forEach(function (b) { b.addEventListener('click', function () { setLang(b.getAttribute('data-lang')); }); });
 
+  // City rooftop / Rural track (English and Bangla)
+  function setTrack(t) {
+    if (t !== 'city' && t !== 'rural') t = 'rural';
+    body.classList.remove('track-city', 'track-rural');
+    body.classList.add('track-' + t);
+    document.querySelectorAll('[data-track]').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-track') === t); });
+    var sel = document.getElementById('type');
+    if (sel) { sel.value = t === 'city' ? 'roof' : (sel.value === 'roof' ? 'bamboo' : sel.value); }
+    var L = document.getElementById('len'), W = document.getElementById('wid');
+    if (L && W && t === 'city' && L.value === '25' && W.value === '20') { L.value = 15; W.value = 10; }
+    if (L && W && t === 'rural' && L.value === '15' && W.value === '10') { L.value = 25; W.value = 20; }
+    try { localStorage.setItem('gh-track', t); } catch (e) {}
+    if (typeof updateCalc === 'function') updateCalc();
+  }
+  document.querySelectorAll('[data-track]').forEach(function (b) { b.addEventListener('click', function () { setTrack(b.getAttribute('data-track')); }); });
+  var savedTrack = null;
+  try { savedTrack = localStorage.getItem('gh-track'); } catch (e) {}
+
   // Cost estimator: rough BDT per ft2 ranges (materials), from the sample budget table.
-  var rates = { bamboo: [62, 117], mix: [80, 150], gi: [110, 210] };
+  var rates = { bamboo: [62, 117], mix: [80, 150], gi: [110, 210], roof: [163, 320] };
   var labour = [6, 12];
   function fmt(n) { return Math.round(n / 500) * 500; }
   function updateCalc() {
@@ -48,6 +66,7 @@
     el.addEventListener('input', updateCalc); el.addEventListener('change', updateCalc);
   });
   setLang(saved || (nav === 'bn' ? 'bn' : nav === 'de' ? 'de' : 'en'));
+  setTrack(savedTrack || 'rural');
 
   // Germany calculator (m², €). Rough € per m² ranges incl. kit; extras = foundation, openers, barrel, drip, soil etc.
   var deRates = { foil: [20, 45], alu: [75, 150], glass: [130, 260] };

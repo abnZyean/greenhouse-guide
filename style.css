@@ -221,3 +221,24 @@ body.lang-de [lang="en"], body.lang-de [lang="bn"] { display: none !important; }
 
 /* German version is Germany-specific content, not a translation: hide shared EN/BN blocks */
 body.lang-de .not-de { display: none !important; }
+
+/* City (rooftop) / Rural tracks for EN and BN */
+body.track-city .trk-rural, body.track-rural .trk-city { display: none !important; }
+body.lang-de .trk-city, body.lang-de .trk-rural, body.lang-de #trackSwitch { display: none !important; }
+#trackSwitch { display: flex; gap: 2px; background: rgba(255,255,255,.08); border: 1px solid var(--glass-line); border-radius: 999px; padding: 2px; backdrop-filter: blur(8px); margin-left: auto; }
+#trackSwitch button { font-family: var(--mono); font-size: .7rem; background: none; border: 0; color: var(--muted); padding: .3rem .7rem; border-radius: 999px; cursor: pointer; white-space: nowrap; }
+#trackSwitch button:hover { color: #fff; }
+#trackSwitch button.on { background: var(--amber); color: #2a1a05; font-weight: 600; }
+header.top { gap: .7rem; }
+.track-pick { margin-top: 1.8rem; display: flex; flex-wrap: wrap; justify-content: center; gap: .8rem; align-items: stretch; }
+.track-pick p { width: 100%; margin: 0 0 .2rem; font-family: var(--mono); font-size: .72rem; letter-spacing: .15em; text-transform: uppercase; }
+.track-pick button {
+  pointer-events: auto; cursor: pointer; text-align: left; min-width: 220px;
+  background: rgba(10,16,12,.55); color: #fff; border: 1px solid var(--glass-line); border-radius: 14px; padding: .8rem 1.1rem; backdrop-filter: blur(10px);
+  transition: border-color .2s, background .2s;
+}
+.track-pick button b { display: block; font-family: var(--serif); font-size: 1.1rem; font-weight: 600; }
+.track-pick button small { color: var(--muted); font-size: .8rem; }
+.track-pick button:hover { border-color: var(--leaf); }
+.track-pick button.on { border-color: var(--amber); background: rgba(242,195,107,.16); }
+@media (max-width: 860px) { #trackSwitch { margin-left: 0; } .track-pick button { min-width: 0; flex: 1 1 140px; } }
