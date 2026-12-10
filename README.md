@@ -1,4 +1,4 @@
-# Low-Budget Small-Scale Greenhouse Guide (English + বাংলা + Deutsch)
+# Low-Budget Small-Scale Greenhouse Guide (English + বাংলা for Bangladesh; Deutsch adapted for German backyard gardens)
 
 A static, single-page website with practical steps for preparing a low-cost greenhouse (polyhouse) in Bangladesh: site planning, bamboo/GI structures, cooling, soil and drip irrigation, crops, pest control, a sample budget, a cost estimator and a saved checklist.
 

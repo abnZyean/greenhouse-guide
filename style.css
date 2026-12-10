@@ -218,3 +218,6 @@ body.lang-de [lang="en"], body.lang-de [lang="bn"] { display: none !important; }
   .chapter .panel { opacity: 1; transform: none; background: none; box-shadow: none; border: 0; color: #000; width: 100%; }
   p, li, td, th, h2, h3 { color: #000 !important; }
 }
+
+/* German version is Germany-specific content, not a translation: hide shared EN/BN blocks */
+body.lang-de .not-de { display: none !important; }

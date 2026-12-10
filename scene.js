@@ -160,6 +160,7 @@ net.add(sideNet([V(W, 0, L), V(W, 0, -L), V(W, SIDE, -L), V(W, SIDE, L)], 12));
 net.add(sideNet([V(W, 0, -L), V(-W, 0, -L), V(-W, SIDE, -L), V(W, SIDE, -L)], 7));
 net.add(sideNet([V(-W, 0, L), V(-1, 0, L), V(-1, SIDE, L), V(-W, SIDE, L)], 3));
 net.add(sideNet([V(1, 0, L), V(W, 0, L), V(W, SIDE, L), V(1, SIDE, L)], 3));
+net.children.forEach(m => { m.userData.map = m.material.map; });
 gh.add(net);
 // door frame
 const door = new THREE.Group();
@@ -278,15 +279,15 @@ function currentBlend() {
 
 // ---------- hotspots ----------
 const HS = [
-  { p: V(0, RIDGE + .5, -2), ch: ['why','structure','climate'], de: 'Firstlüftung', tde: 'Hier entweicht die heiße Luft. Bei der Hitze in Bangladesch das wichtigste Bauteil.', en: 'Ridge vent', bn: 'চূড়ার ভেন্ট', ten: 'Hot air escapes here. The single most important feature in Bangladesh heat.', tbn: 'গরম বাতাস এখান দিয়ে বের হয়। বাংলাদেশের গরমে সবচেয়ে গুরুত্বপূর্ণ অংশ।', when: s => s.roof > .8 },
-  { p: V(-1.6, 3.3, 3), ch: ['why','structure'], de: 'UV-Folie 150–200 µ', tde: 'UV-stabilisierte Gewächshausfolie hält 2–3 Jahre. Normale Folie reißt innerhalb eines Sommers.', en: 'UV film 150–200 µ', bn: 'ইউভি পলিথিন ১৫০–২০০ মা.', ten: 'UV-stabilised greenhouse film lasts 2–3 years. Plain polythene tears within one summer.', tbn: 'ইউভি-স্ট্যাবিলাইজড ফিল্ম ২–৩ বছর টেকে। সাধারণ পলিথিন এক গরমেই ছিঁড়ে যায়।', when: s => s.roof > .8 },
-  { p: V(W, 1.2, 5), ch: ['structure'], de: 'Bambuspfosten', tde: '60–90 cm tief, Enden mit Teer behandelt und auf Ziegel gesetzt. Alle 1,8–2,4 m.', en: 'Bamboo post', bn: 'বাঁশের খুঁটি', ten: '2–3 ft deep, ends treated with coal tar and set on brick. Every 6–8 ft.', tbn: '২–৩ ফুট গভীরে, গোড়ায় আলকাতরা ও নিচে ইট। প্রতি ৬–৮ ফুটে।', when: s => s.posts > .8 },
-  { p: V(W, 1.4, -2), ch: ['why','pests'], de: 'Insektennetz 40–50 Mesh', tde: 'Hält Weiße Fliege, Fruchtfliege und Blattläuse fern. Unterkante 15 cm tief eingraben.', en: 'Insect net 40–50 mesh', bn: 'পোকা-রোধী নেট', ten: 'Keeps out whitefly, fruit fly and aphids. Bury the bottom edge 6 in into the soil.', tbn: 'সাদা মাছি, ফলের মাছি, জাবপোকা ঠেকায়। নিচের কিনারা ৬ ইঞ্চি মাটিতে পুঁতুন।', when: s => s.net > .8 },
-  { p: V(-4.6, 2.7, 5.4), ch: ['soil'], de: 'Schwerkraft-Tropftank', tde: '200–500-L-Tank auf 1,2–1,8 m Höhe mit Siebfilter. Genug Druck für ein kleines Haus.', en: 'Gravity drip tank', bn: 'ড্রিপ ট্যাংক', ten: '200–500 L tank, 4–6 ft high, with a screen filter. Enough pressure for a small house.', tbn: '২০০–৫০০ লিটার ট্যাংক, ৪–৬ ফুট উঁচুতে, ছাঁকনি সহ। ছোট ঘরের জন্য যথেষ্ট চাপ।', when: s => s.drip > .6 },
-  { p: V(1.9, 0.55, -3.9), ch: ['soil','crops'], de: 'Hochbeet', tde: '0,9–1,2 m breit, 15–23 cm hoch, mit Kompost, 3–4 Wochen solarisiert.', en: 'Raised bed', bn: 'উঁচু বেড', ten: '3–4 ft wide, 6–9 in high, compost mixed in, solarised for 3–4 weeks.', tbn: '৩–৪ ফুট চওড়া, ৬–৯ ইঞ্চি উঁচু, কম্পোস্ট মেশানো, ৩–৪ সপ্তাহ সোলারাইজ করা।', when: s => s.beds > .8 },
-  { p: V(0, 1.6, 0), ch: ['crops'], de: 'Sommertomate', tde: 'Hitzetolerante Sorten von April bis Juli pflanzen. Erste Ernte nach etwa 60–75 Tagen.', en: 'Summer tomato', bn: 'গ্রীষ্মকালীন টমেটো', ten: 'Plant April–July with heat-tolerant varieties. First harvest in about 60–75 days.', tbn: 'এপ্রিল–জুলাইয়ে তাপসহিষ্ণু জাত রোপণ করুন। ৬০–৭৫ দিনে প্রথম ফসল।', when: s => s.plants > .8 },
-  { p: V(-1, 1.8, -2), ch: ['pests'], de: 'Gelbtafel', tde: 'Eine pro 5–10 m². Fängt Weiße Fliege und Blattläuse und warnt früh.', en: 'Yellow sticky trap', bn: 'হলুদ আঠালো ফাঁদ', ten: 'One per 50–100 ft². Catches whitefly and aphids and warns you early.', tbn: 'প্রতি ৫০–১০০ বর্গফুটে ১টি। সাদা মাছি ও জাবপোকা ধরে, আগেভাগে সতর্ক করে।', when: s => s.traps > .8 && s.bugs > .3 },
-  { p: V(0, 0.3, -9.2), ch: ['plan'], de: 'Norden', tde: 'Die Längsseite Nord–Süd ausrichten, damit beide Seiten den ganzen Tag gleich viel Licht bekommen.', en: 'North', bn: 'উত্তর', ten: 'Run the long side north–south so both sides get even light all day.', tbn: 'লম্বা দিক উত্তর–দক্ষিণে রাখুন, যাতে সারাদিন দুই পাশে সমান আলো পড়ে।', when: s => s.north > .5 },
+  { p: V(0, RIDGE + .5, -2), ch: ['why','structure','climate'], de: 'Dachfenster', tde: 'Automatische Fensteröffner öffnen bei Wärme von selbst. Lüftung ist im Sommer wichtiger als jede Heizung.', en: 'Ridge vent', bn: 'চূড়ার ভেন্ট', ten: 'Hot air escapes here. The single most important feature in Bangladesh heat.', tbn: 'গরম বাতাস এখান দিয়ে বের হয়। বাংলাদেশের গরমে সবচেয়ে গুরুত্বপূর্ণ অংশ।', when: s => s.roof > .8 },
+  { p: V(-1.6, 3.3, 3), ch: ['why','structure'], de: 'Stegplatten 4–6 mm', tde: 'Polycarbonat isoliert besser als Glas und ist bruchsicher. UV-Schutzseite nach außen einbauen.', en: 'UV film 150–200 µ', bn: 'ইউভি পলিথিন ১৫০–২০০ মা.', ten: 'UV-stabilised greenhouse film lasts 2–3 years. Plain polythene tears within one summer.', tbn: 'ইউভি-স্ট্যাবিলাইজড ফিল্ম ২–৩ বছর টেকে। সাধারণ পলিথিন এক গরমেই ছিঁড়ে যায়।', when: s => s.roof > .8 },
+  { p: V(W, 1.2, 5), ch: ['structure'], de: 'Alu-Profil & Fundament', tde: 'Auf Stahlrahmen oder Punktfundamenten verankern, damit Herbststürme das Haus nicht anheben.', en: 'Bamboo post', bn: 'বাঁশের খুঁটি', ten: '2–3 ft deep, ends treated with coal tar and set on brick. Every 6–8 ft.', tbn: '২–৩ ফুট গভীরে, গোড়ায় আলকাতরা ও নিচে ইট। প্রতি ৬–৮ ফুটে।', when: s => s.posts > .8 },
+  { p: V(W, 1.4, -2), ch: ['why','pests'], de: 'Seitenwand', tde: 'Wände ebenfalls aus Stegplatten. An warmen Tagen Tür und Fenster öffnen.', en: 'Insect net 40–50 mesh', bn: 'পোকা-রোধী নেট', ten: 'Keeps out whitefly, fruit fly and aphids. Bury the bottom edge 6 in into the soil.', tbn: 'সাদা মাছি, ফলের মাছি, জাবপোকা ঠেকায়। নিচের কিনারা ৬ ইঞ্চি মাটিতে পুঁতুন।', when: s => s.net > .8 },
+  { p: V(-4.6, 2.7, 5.4), ch: ['soil'], de: 'Regentonne', tde: '200–300 L am Fallrohr: weiches, temperiertes Gießwasser zum Nulltarif.', en: 'Gravity drip tank', bn: 'ড্রিপ ট্যাংক', ten: '200–500 L tank, 4–6 ft high, with a screen filter. Enough pressure for a small house.', tbn: '২০০–৫০০ লিটার ট্যাংক, ৪–৬ ফুট উঁচুতে, ছাঁকনি সহ। ছোট ঘরের জন্য যথেষ্ট চাপ।', when: s => s.drip > .6 },
+  { p: V(1.9, 0.55, -3.9), ch: ['soil','crops'], de: 'Beet mit Kompost', tde: '3–5 L Kompost pro m², Fruchtwechsel, alle 3–4 Jahre die obere Erde tauschen.', en: 'Raised bed', bn: 'উঁচু বেড', ten: '3–4 ft wide, 6–9 in high, compost mixed in, solarised for 3–4 weeks.', tbn: '৩–৪ ফুট চওড়া, ৬–৯ ইঞ্চি উঁচু, কম্পোস্ট মেশানো, ৩–৪ সপ্তাহ সোলারাইজ করা।', when: s => s.beds > .8 },
+  { p: V(0, 1.6, 0), ch: ['crops'], de: 'Tomaten', tde: 'Ab Mitte April/Mai pflanzen, Ernte Juli–Oktober. Das Dach schützt vor Braunfäule.', en: 'Summer tomato', bn: 'গ্রীষ্মকালীন টমেটো', ten: 'Plant April–July with heat-tolerant varieties. First harvest in about 60–75 days.', tbn: 'এপ্রিল–জুলাইয়ে তাপসহিষ্ণু জাত রোপণ করুন। ৬০–৭৫ দিনে প্রথম ফসল।', when: s => s.plants > .8 },
+  { p: V(-1, 1.8, -2), ch: ['pests'], de: 'Gelbtafel', tde: 'Zeigt Weiße Fliege früh an; dann Schlupfwespen als Nützlinge einsetzen.', en: 'Yellow sticky trap', bn: 'হলুদ আঠালো ফাঁদ', ten: 'One per 50–100 ft². Catches whitefly and aphids and warns you early.', tbn: 'প্রতি ৫০–১০০ বর্গফুটে ১টি। সাদা মাছি ও জাবপোকা ধরে, আগেভাগে সতর্ক করে।', when: s => s.traps > .8 && s.bugs > .3 },
+  { p: V(0, 0.3, -9.2), pde: V(9.2, 0.3, 0), ch: ['plan'], de: 'Norden', tde: 'In Deutschland den First Ost–West ausrichten, damit die lange Seite nach Süden zeigt.', en: 'North', bn: 'উত্তর', ten: 'Run the long side north–south so both sides get even light all day.', tbn: 'লম্বা দিক উত্তর–দক্ষিণে রাখুন, যাতে সারাদিন দুই পাশে সমান আলো পড়ে।', when: s => s.north > .5 },
 ];
 const hsLayer = document.getElementById('hotspots');
 const pop = document.getElementById('popover');
@@ -342,6 +343,18 @@ const st = S({}); const curCam = new THREE.Vector3(...KEYS.hero.cam), curTgt = n
 const goalCam = new THREE.Vector3(), goalTgt = new THREE.Vector3(), tmp = new THREE.Vector3();
 const clock = new THREE.Clock();
 let shift = 0;
+// Germany theme: aluminium frame, polycarbonate walls, green rain barrel, north arrow turned for an east–west ridge
+let isDe = null;
+const BAMBOO = new THREE.Color('#c9a15f'), ALU = new THREE.Color('#c3c9ce');
+function applyTheme(de) {
+  isDe = de;
+  bambooMat.color.copy(de ? ALU : BAMBOO); bambooMat.metalness = de ? 0.55 : 0; bambooMat.roughness = de ? 0.35 : 0.6;
+  net.children.forEach(m => { m.material.map = de ? null : m.userData.map || m.material.map; if (!m.userData.map && !de) {} m.material.color.set(de ? '#eef6ff' : '#cfe9c0'); m.material.needsUpdate = true; });
+  tankBody.material.color.set(de ? '#2f5a35' : '#2a6fb0');
+  arrow.rotation.z = de ? -Math.PI / 2 : 0;
+  arrow.position.set(de ? 8.2 : 0, 0.06, de ? 0 : -8.2);
+  nsLine.rotation.z = de ? Math.PI / 2 : 0;
+}
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 function apply(s, t) {
@@ -350,7 +363,7 @@ function apply(s, t) {
   roof.children.forEach(m => { m.material.opacity = 0.32 * s.roof; }); roof.visible = s.roof > 0.01;
   vent.position.y = RIDGE - 0.02 + 0.5 * s.vent; vent.visible = s.roof > 0.01;
   shadeMat.opacity = 0.55 * s.shade; shade.visible = s.shade > 0.01;
-  net.children.forEach(m => { m.material.opacity = 0.38 * s.net; }); net.visible = s.net > 0.01;
+  net.children.forEach(m => { m.material.opacity = (isDe ? 0.22 : 0.38) * s.net; }); net.visible = s.net > 0.01;
   door.visible = s.posts > 0.6;
   beds.forEach((b, i) => { b.scale.y = Math.max(0.001, stagger(s.beds, i, 3)); b.visible = s.beds > 0.01; });
   pad.scale.y = 0.2 + 0.8 * s.posts;
@@ -403,7 +416,7 @@ function updateHotspots() {
   const w = window.innerWidth, h = window.innerHeight;
   HS.forEach(hs => {
     const on = hs.when(st) && (exploring || hs.ch.includes(activeId));
-    tmp.copy(hs.p).project(camera);
+    tmp.copy(isDe && hs.pde ? hs.pde : hs.p).project(camera);
     const sx = (tmp.x * .5 + .5) * w, sy = (-tmp.y * .5 + .5) * h;
     const under = !exploring && panelRect && sx > panelRect.left - 150 && sx < panelRect.right + 10 && sy > panelRect.top - 20 && sy < panelRect.bottom + 20;
     const vis = on && !under && tmp.z < 1 && Math.abs(tmp.x) < 0.95 && Math.abs(tmp.y) < 0.92;
@@ -415,6 +428,8 @@ function updateHotspots() {
 
 function frame() {
   const t = clock.getElapsedTime();
+  const de = document.body.classList.contains('lang-de');
+  if (de !== isDe) applyTheme(de);
   const [i, j, k] = currentBlend();
   const A = KEYS[chapters[i].id], B = KEYS[chapters[j].id];
   lerpState(A.st, B.st, k);

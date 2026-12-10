@@ -49,15 +49,37 @@
   });
   setLang(saved || (nav === 'bn' ? 'bn' : nav === 'de' ? 'de' : 'en'));
 
-  // Checklist persistence
-  var boxes = document.querySelectorAll('#checkList input');
-  var state = [];
-  try { state = JSON.parse(localStorage.getItem('gh-check') || '[]'); } catch (e) {}
-  boxes.forEach(function (b, i) {
-    b.checked = !!state[i];
-    b.addEventListener('change', function () {
-      var s = []; boxes.forEach(function (x) { s.push(x.checked); });
-      try { localStorage.setItem('gh-check', JSON.stringify(s)); } catch (e) {}
+  // Germany calculator (m², €). Rough € per m² ranges incl. kit; extras = foundation, openers, barrel, drip, soil etc.
+  var deRates = { foil: [20, 45], alu: [75, 150], glass: [130, 260] };
+  var deExtras = [300, 700];
+  function updateCalcDe() {
+    var out = document.getElementById('calcOutDe'); if (!out) return;
+    var L = +document.getElementById('lenDe').value || 0, W = +document.getElementById('widDe').value || 0;
+    var t = document.getElementById('typeDe').value, ex = document.getElementById('extrasDe').checked;
+    var a = L * W, r = deRates[t];
+    var exLo = ex ? (t === 'foil' ? 80 : deExtras[0]) : 0, exHi = ex ? (t === 'foil' ? 250 : deExtras[1]) : 0;
+    var lo = Math.round((a * r[0] + exLo) / 10) * 10, hi = Math.round((a * r[1] + exHi) / 10) * 10;
+    var f = function (n) { return n.toLocaleString('de-DE'); };
+    out.innerHTML = 'Fläche ' + a.toLocaleString('de-DE', { maximumFractionDigits: 1 }) + ' m² → geschätzte Kosten <b>€ ' + f(lo) + ' – ' + f(hi) + '</b> (grobe Schätzung; Angebote vergleichen)';
+  }
+  ['lenDe', 'widDe', 'typeDe', 'extrasDe'].forEach(function (id) {
+    var el = document.getElementById(id); if (!el) return;
+    el.addEventListener('input', updateCalcDe); el.addEventListener('change', updateCalcDe);
+  });
+  updateCalcDe();
+
+  // Checklist persistence (one saved list per checklist)
+  document.querySelectorAll('ul.check').forEach(function (list) {
+    var key = list.id === 'checkList' ? 'gh-check' : 'gh-check-' + list.id;
+    var boxes = list.querySelectorAll('input');
+    var state = [];
+    try { state = JSON.parse(localStorage.getItem(key) || '[]'); } catch (e) {}
+    boxes.forEach(function (b, i) {
+      b.checked = !!state[i];
+      b.addEventListener('change', function () {
+        var s = []; boxes.forEach(function (x) { s.push(x.checked); });
+        try { localStorage.setItem(key, JSON.stringify(s)); } catch (e) {}
+      });
     });
   });
 })();
@@ -71,7 +93,7 @@
     a.href = '#' + c.id;
     var h = c.querySelector('h1[lang="en"], h2[lang="en"]');
     var hb = c.querySelector('h1[lang="bn"], h2[lang="bn"]');
-    var hd = c.querySelector('h1[lang="de"], h2[lang="de"]');
+    var hd = c.querySelector('h1[lang="de"], h2[lang="de"], [lang="de"] h1, [lang="de"] h2');
     a.innerHTML = '<span><span lang="en">' + (h ? h.textContent : c.id) + '</span><span lang="bn">' + (hb ? hb.textContent : c.id) + '</span><span lang="de">' + (hd ? hd.textContent : c.id) + '</span></span>';
     dots.appendChild(a);
   });
