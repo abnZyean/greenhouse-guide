@@ -1,15 +1,26 @@
 (function () {
-  var body = document.body, btn = document.getElementById('langBtn');
+  var body = document.body, btns = document.querySelectorAll('#langSwitch button');
+  var LANGS = ['en', 'bn', 'de'];
+  var OPTS = {
+    en: ['Bamboo', 'Bamboo + GI pipe', 'Full GI pipe'],
+    bn: ['বাঁশ', 'বাঁশ + জিআই পাইপ', 'পুরো জিআই পাইপ'],
+    de: ['Bambus', 'Bambus + verzinktes Rohr', 'Nur verzinktes Rohr']
+  };
   function setLang(l) {
-    body.className = 'lang-' + l;
+    if (LANGS.indexOf(l) < 0) l = 'en';
+    body.classList.remove('lang-en', 'lang-bn', 'lang-de');
+    body.classList.add('lang-' + l);
     document.documentElement.lang = l;
-    btn.textContent = l === 'en' ? 'বাংলা' : 'English';
+    btns.forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-lang') === l); });
+    var opts = document.querySelectorAll('#type option');
+    opts.forEach(function (o, i) { o.textContent = OPTS[l][i]; });
     try { localStorage.setItem('gh-lang', l); } catch (e) {}
+    if (typeof updateCalc === 'function') updateCalc();
   }
   var saved = null;
   try { saved = localStorage.getItem('gh-lang'); } catch (e) {}
-  setLang(saved || ((navigator.language || '').indexOf('bn') === 0 ? 'bn' : 'en'));
-  btn.addEventListener('click', function () { setLang(body.classList.contains('lang-en') ? 'bn' : 'en'); updateCalc(); });
+  var nav = (navigator.language || '').slice(0, 2);
+  btns.forEach(function (b) { b.addEventListener('click', function () { setLang(b.getAttribute('data-lang')); }); });
 
   // Cost estimator: rough BDT per ft2 ranges (materials), from the sample budget table.
   var rates = { bamboo: [62, 117], mix: [80, 150], gi: [110, 210] };
@@ -22,18 +33,21 @@
     var lab = document.getElementById('labour').checked;
     var a = L * W, r = rates[t];
     var lo = a * (r[0] + (lab ? labour[0] : 0)), hi = a * (r[1] + (lab ? labour[1] : 0));
-    var bn = body.classList.contains('lang-bn');
-    var loS = fmt(lo).toLocaleString(bn ? 'bn-BD' : 'en-US'), hiS = fmt(hi).toLocaleString(bn ? 'bn-BD' : 'en-US');
-    var aS = a.toLocaleString(bn ? 'bn-BD' : 'en-US');
-    document.getElementById('calcOut').innerHTML = bn
-      ? 'আয়তন ' + aS + ' বর্গফুট → আনুমানিক খরচ <b>৳ ' + loS + ' – ' + hiS + '</b> (মোটামুটি হিসাব, স্থানীয় দাম যাচাই করুন)'
-      : 'Area ' + aS + ' ft² → estimated cost <b>৳ ' + loS + ' – ' + hiS + '</b> (rough estimate; check local prices)';
+    var l = body.classList.contains('lang-bn') ? 'bn' : body.classList.contains('lang-de') ? 'de' : 'en';
+    var loc = { en: 'en-US', bn: 'bn-BD', de: 'de-DE' }[l];
+    var loS = fmt(lo).toLocaleString(loc), hiS = fmt(hi).toLocaleString(loc), aS = a.toLocaleString(loc);
+    var m2 = (a * 0.0929).toLocaleString(loc, { maximumFractionDigits: 0 });
+    document.getElementById('calcOut').innerHTML = {
+      bn: 'আয়তন ' + aS + ' বর্গফুট → আনুমানিক খরচ <b>৳ ' + loS + ' – ' + hiS + '</b> (মোটামুটি হিসাব, স্থানীয় দাম যাচাই করুন)',
+      de: 'Fläche ' + aS + ' ft² (≈ ' + m2 + ' m²) → geschätzte Kosten <b>৳ ' + loS + ' – ' + hiS + '</b> (grobe Schätzung; lokale Preise prüfen)',
+      en: 'Area ' + aS + ' ft² → estimated cost <b>৳ ' + loS + ' – ' + hiS + '</b> (rough estimate; check local prices)'
+    }[l];
   }
   ['len', 'wid', 'type', 'labour'].forEach(function (id) {
     var el = document.getElementById(id);
     el.addEventListener('input', updateCalc); el.addEventListener('change', updateCalc);
   });
-  updateCalc();
+  setLang(saved || (nav === 'bn' ? 'bn' : nav === 'de' ? 'de' : 'en'));
 
   // Checklist persistence
   var boxes = document.querySelectorAll('#checkList input');
@@ -57,7 +71,8 @@
     a.href = '#' + c.id;
     var h = c.querySelector('h1[lang="en"], h2[lang="en"]');
     var hb = c.querySelector('h1[lang="bn"], h2[lang="bn"]');
-    a.innerHTML = '<span><span lang="en">' + (h ? h.textContent : c.id) + '</span><span lang="bn">' + (hb ? hb.textContent : c.id) + '</span></span>';
+    var hd = c.querySelector('h1[lang="de"], h2[lang="de"]');
+    a.innerHTML = '<span><span lang="en">' + (h ? h.textContent : c.id) + '</span><span lang="bn">' + (hb ? hb.textContent : c.id) + '</span><span lang="de">' + (hd ? hd.textContent : c.id) + '</span></span>';
     dots.appendChild(a);
   });
   var dotLinks = dots.querySelectorAll('a');

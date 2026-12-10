@@ -278,15 +278,15 @@ function currentBlend() {
 
 // ---------- hotspots ----------
 const HS = [
-  { p: V(0, RIDGE + .5, -2), ch: ['why','structure','climate'], en: 'Ridge vent', bn: 'চূড়ার ভেন্ট', ten: 'Hot air escapes here. The single most important feature in Bangladesh heat.', tbn: 'গরম বাতাস এখান দিয়ে বের হয়। বাংলাদেশের গরমে সবচেয়ে গুরুত্বপূর্ণ অংশ।', when: s => s.roof > .8 },
-  { p: V(-1.6, 3.3, 3), ch: ['why','structure'], en: 'UV film 150–200 µ', bn: 'ইউভি পলিথিন ১৫০–২০০ মা.', ten: 'UV-stabilised greenhouse film lasts 2–3 years. Plain polythene tears within one summer.', tbn: 'ইউভি-স্ট্যাবিলাইজড ফিল্ম ২–৩ বছর টেকে। সাধারণ পলিথিন এক গরমেই ছিঁড়ে যায়।', when: s => s.roof > .8 },
-  { p: V(W, 1.2, 5), ch: ['structure'], en: 'Bamboo post', bn: 'বাঁশের খুঁটি', ten: '2–3 ft deep, ends treated with coal tar and set on brick. Every 6–8 ft.', tbn: '২–৩ ফুট গভীরে, গোড়ায় আলকাতরা ও নিচে ইট। প্রতি ৬–৮ ফুটে।', when: s => s.posts > .8 },
-  { p: V(W, 1.4, -2), ch: ['why','pests'], en: 'Insect net 40–50 mesh', bn: 'পোকা-রোধী নেট', ten: 'Keeps out whitefly, fruit fly and aphids. Bury the bottom edge 6 in into the soil.', tbn: 'সাদা মাছি, ফলের মাছি, জাবপোকা ঠেকায়। নিচের কিনারা ৬ ইঞ্চি মাটিতে পুঁতুন।', when: s => s.net > .8 },
-  { p: V(-4.6, 2.7, 5.4), ch: ['soil'], en: 'Gravity drip tank', bn: 'ড্রিপ ট্যাংক', ten: '200–500 L tank, 4–6 ft high, with a screen filter. Enough pressure for a small house.', tbn: '২০০–৫০০ লিটার ট্যাংক, ৪–৬ ফুট উঁচুতে, ছাঁকনি সহ। ছোট ঘরের জন্য যথেষ্ট চাপ।', when: s => s.drip > .6 },
-  { p: V(1.9, 0.55, -3.9), ch: ['soil','crops'], en: 'Raised bed', bn: 'উঁচু বেড', ten: '3–4 ft wide, 6–9 in high, compost mixed in, solarised for 3–4 weeks.', tbn: '৩–৪ ফুট চওড়া, ৬–৯ ইঞ্চি উঁচু, কম্পোস্ট মেশানো, ৩–৪ সপ্তাহ সোলারাইজ করা।', when: s => s.beds > .8 },
-  { p: V(0, 1.6, 0), ch: ['crops'], en: 'Summer tomato', bn: 'গ্রীষ্মকালীন টমেটো', ten: 'Plant April–July with heat-tolerant varieties. First harvest in about 60–75 days.', tbn: 'এপ্রিল–জুলাইয়ে তাপসহিষ্ণু জাত রোপণ করুন। ৬০–৭৫ দিনে প্রথম ফসল।', when: s => s.plants > .8 },
-  { p: V(-1, 1.8, -2), ch: ['pests'], en: 'Yellow sticky trap', bn: 'হলুদ আঠালো ফাঁদ', ten: 'One per 50–100 ft². Catches whitefly and aphids and warns you early.', tbn: 'প্রতি ৫০–১০০ বর্গফুটে ১টি। সাদা মাছি ও জাবপোকা ধরে, আগেভাগে সতর্ক করে।', when: s => s.traps > .8 && s.bugs > .3 },
-  { p: V(0, 0.3, -9.2), ch: ['plan'], en: 'North', bn: 'উত্তর', ten: 'Run the long side north–south so both sides get even light all day.', tbn: 'লম্বা দিক উত্তর–দক্ষিণে রাখুন, যাতে সারাদিন দুই পাশে সমান আলো পড়ে।', when: s => s.north > .5 },
+  { p: V(0, RIDGE + .5, -2), ch: ['why','structure','climate'], de: 'Firstlüftung', tde: 'Hier entweicht die heiße Luft. Bei der Hitze in Bangladesch das wichtigste Bauteil.', en: 'Ridge vent', bn: 'চূড়ার ভেন্ট', ten: 'Hot air escapes here. The single most important feature in Bangladesh heat.', tbn: 'গরম বাতাস এখান দিয়ে বের হয়। বাংলাদেশের গরমে সবচেয়ে গুরুত্বপূর্ণ অংশ।', when: s => s.roof > .8 },
+  { p: V(-1.6, 3.3, 3), ch: ['why','structure'], de: 'UV-Folie 150–200 µ', tde: 'UV-stabilisierte Gewächshausfolie hält 2–3 Jahre. Normale Folie reißt innerhalb eines Sommers.', en: 'UV film 150–200 µ', bn: 'ইউভি পলিথিন ১৫০–২০০ মা.', ten: 'UV-stabilised greenhouse film lasts 2–3 years. Plain polythene tears within one summer.', tbn: 'ইউভি-স্ট্যাবিলাইজড ফিল্ম ২–৩ বছর টেকে। সাধারণ পলিথিন এক গরমেই ছিঁড়ে যায়।', when: s => s.roof > .8 },
+  { p: V(W, 1.2, 5), ch: ['structure'], de: 'Bambuspfosten', tde: '60–90 cm tief, Enden mit Teer behandelt und auf Ziegel gesetzt. Alle 1,8–2,4 m.', en: 'Bamboo post', bn: 'বাঁশের খুঁটি', ten: '2–3 ft deep, ends treated with coal tar and set on brick. Every 6–8 ft.', tbn: '২–৩ ফুট গভীরে, গোড়ায় আলকাতরা ও নিচে ইট। প্রতি ৬–৮ ফুটে।', when: s => s.posts > .8 },
+  { p: V(W, 1.4, -2), ch: ['why','pests'], de: 'Insektennetz 40–50 Mesh', tde: 'Hält Weiße Fliege, Fruchtfliege und Blattläuse fern. Unterkante 15 cm tief eingraben.', en: 'Insect net 40–50 mesh', bn: 'পোকা-রোধী নেট', ten: 'Keeps out whitefly, fruit fly and aphids. Bury the bottom edge 6 in into the soil.', tbn: 'সাদা মাছি, ফলের মাছি, জাবপোকা ঠেকায়। নিচের কিনারা ৬ ইঞ্চি মাটিতে পুঁতুন।', when: s => s.net > .8 },
+  { p: V(-4.6, 2.7, 5.4), ch: ['soil'], de: 'Schwerkraft-Tropftank', tde: '200–500-L-Tank auf 1,2–1,8 m Höhe mit Siebfilter. Genug Druck für ein kleines Haus.', en: 'Gravity drip tank', bn: 'ড্রিপ ট্যাংক', ten: '200–500 L tank, 4–6 ft high, with a screen filter. Enough pressure for a small house.', tbn: '২০০–৫০০ লিটার ট্যাংক, ৪–৬ ফুট উঁচুতে, ছাঁকনি সহ। ছোট ঘরের জন্য যথেষ্ট চাপ।', when: s => s.drip > .6 },
+  { p: V(1.9, 0.55, -3.9), ch: ['soil','crops'], de: 'Hochbeet', tde: '0,9–1,2 m breit, 15–23 cm hoch, mit Kompost, 3–4 Wochen solarisiert.', en: 'Raised bed', bn: 'উঁচু বেড', ten: '3–4 ft wide, 6–9 in high, compost mixed in, solarised for 3–4 weeks.', tbn: '৩–৪ ফুট চওড়া, ৬–৯ ইঞ্চি উঁচু, কম্পোস্ট মেশানো, ৩–৪ সপ্তাহ সোলারাইজ করা।', when: s => s.beds > .8 },
+  { p: V(0, 1.6, 0), ch: ['crops'], de: 'Sommertomate', tde: 'Hitzetolerante Sorten von April bis Juli pflanzen. Erste Ernte nach etwa 60–75 Tagen.', en: 'Summer tomato', bn: 'গ্রীষ্মকালীন টমেটো', ten: 'Plant April–July with heat-tolerant varieties. First harvest in about 60–75 days.', tbn: 'এপ্রিল–জুলাইয়ে তাপসহিষ্ণু জাত রোপণ করুন। ৬০–৭৫ দিনে প্রথম ফসল।', when: s => s.plants > .8 },
+  { p: V(-1, 1.8, -2), ch: ['pests'], de: 'Gelbtafel', tde: 'Eine pro 5–10 m². Fängt Weiße Fliege und Blattläuse und warnt früh.', en: 'Yellow sticky trap', bn: 'হলুদ আঠালো ফাঁদ', ten: 'One per 50–100 ft². Catches whitefly and aphids and warns you early.', tbn: 'প্রতি ৫০–১০০ বর্গফুটে ১টি। সাদা মাছি ও জাবপোকা ধরে, আগেভাগে সতর্ক করে।', when: s => s.traps > .8 && s.bugs > .3 },
+  { p: V(0, 0.3, -9.2), ch: ['plan'], de: 'Norden', tde: 'Die Längsseite Nord–Süd ausrichten, damit beide Seiten den ganzen Tag gleich viel Licht bekommen.', en: 'North', bn: 'উত্তর', ten: 'Run the long side north–south so both sides get even light all day.', tbn: 'লম্বা দিক উত্তর–দক্ষিণে রাখুন, যাতে সারাদিন দুই পাশে সমান আলো পড়ে।', when: s => s.north > .5 },
 ];
 const hsLayer = document.getElementById('hotspots');
 const pop = document.getElementById('popover');
@@ -294,10 +294,10 @@ const popBody = pop.querySelector('.pop-body');
 HS.forEach((h, i) => {
   const b = document.createElement('button');
   b.className = 'hs'; b.type = 'button';
-  b.innerHTML = `<span class="dot"></span><span class="lbl"><span lang="en">${h.en}</span><span lang="bn">${h.bn}</span></span>`;
+  b.innerHTML = `<span class="dot"></span><span class="lbl"><span lang="en">${h.en}</span><span lang="bn">${h.bn}</span><span lang="de">${h.de}</span></span>`;
   b.addEventListener('click', (e) => {
     e.stopPropagation();
-    popBody.innerHTML = `<h4><span lang="en">${h.en}</span><span lang="bn">${h.bn}</span></h4><p lang="en">${h.ten}</p><p lang="bn">${h.tbn}</p>`;
+    popBody.innerHTML = `<h4><span lang="en">${h.en}</span><span lang="bn">${h.bn}</span><span lang="de">${h.de}</span></h4><p lang="en">${h.ten}</p><p lang="bn">${h.tbn}</p><p lang="de">${h.tde}</p>`;
     const r = b.getBoundingClientRect();
     pop.hidden = false;
     const x = Math.min(window.innerWidth - pop.offsetWidth - 12, Math.max(12, r.left));
@@ -319,8 +319,8 @@ exploreBtn.addEventListener('click', () => {
   controls.enabled = exploring;
   if (exploring) { controls.target.copy(curTgt); controls.update(); }
   exploreBtn.innerHTML = exploring
-    ? '<span lang="en">Back to guide</span><span lang="bn">গাইডে ফিরুন</span>'
-    : '<span lang="en">Explore 3D</span><span lang="bn">৩ডি ঘুরে দেখুন</span>';
+    ? '<span lang="en">Back to guide</span><span lang="bn">গাইডে ফিরুন</span><span lang="de">Zurück zum Leitfaden</span>'
+    : '<span lang="en">Explore 3D</span><span lang="bn">৩ডি ঘুরে দেখুন</span><span lang="de">3D erkunden</span>';
 });
 
 // ---------- mouse parallax ----------
