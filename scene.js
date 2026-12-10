@@ -257,7 +257,7 @@ const KEYS = {
   climate:   { cam: [-11, 7, -6], tgt: [0, 2.6, 0], st: S({ beds: 0, drip: 0, plants: 0, fruit: 0, traps: 0, vent: 1, shade: 1, heat: 1, sun: 1 }) },
   soil:      { cam: [4.5, 5.5, 9.5], tgt: [-0.5, 0.4, 0], st: S({ plants: 0, fruit: 0, traps: 0, vent: .6, sun: .7 }) },
   crops:     { cam: [2.2, 2.2, 6.2], tgt: [0, 1, -1], st: S({ fruit: 1, traps: 0, vent: .6, sun: .6 }) },
-  pests:     { cam: [-7.5, 2.8, 5], tgt: [0, 1.3, 0], st: S({ bugs: 1, vent: .4, sun: .5 }) },
+  pests:     { cam: [-12, 4.2, 10], tgt: [0, 1.3, 0], st: S({ bugs: 1, vent: .4, sun: .5 }) },
   budget:    { cam: [0.01, 24, 2], tgt: [0, 0, 0], st: S({ sun: .8 }) },
   timeline:  { cam: [13, 4, -8], tgt: [0, 1.6, 0], st: S({ sun: .4 }) },
   checklist: { cam: [-12, 6, 10], tgt: [0, 1.6, 0], st: S({ sun: .2, orbit: 1 }) },
