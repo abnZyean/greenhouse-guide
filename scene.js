@@ -8,7 +8,7 @@ import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { MOBILE, HQ, FORCED, T, rep, seamless, blob, makeSky, LEAF, leafMat, foliage, strip, cropGeo, rosetteGeo, uWind } from './gfx.js?v=22';
+import { MOBILE, HQ, FORCED, T, rep, seamless, blob, makeSky, LEAF, leafMat, foliage, strip, cropGeo, rosetteGeo, uWind } from './gfx.js?v=23';
 
 const __t0 = performance.now();
 const canvas = document.getElementById('scene');
@@ -951,8 +951,8 @@ const KEYS = {
   plan:      { cam: [6, 17, 13], tgt: [0, 0, -1], st: S({ ...EMPTY, north: 1, sun: .2 }) },
   structure: { cam: [11, 5.5, 9], tgt: [0, 2, 0], st: S({ net: .0, beds: 0, drip: 0, plants: 0, fruit: 0, traps: 0, vent: .2, sun: .4 }) },
   details:   { cam: [9.5, 3.4, 11], tgt: [0.6, 1.2, 0.6], st: S({ net: 0, beds: 0, drip: 0, plants: 0, fruit: 0, traps: 0, vent: .2, sun: .5 }) },
-  climate:   { cam: [-13, 8, -8], tgt: [0, 2.2, 0], st: S({ beds: 0, drip: 0, plants: 0, fruit: 0, traps: 0, vent: 1, shade: 1, heat: 1, sun: 1 }) },
-  soil:      { cam: [6, 6.5, 11.5], tgt: [-0.3, 0.8, 0], st: S({ plants: 0, fruit: 0, traps: 0, vent: .6, sun: .7 }) },
+  climate:   { cam: [-16, 10, 10], camR: [-12.5, 8, -7.5], tgt: [0, 1.8, 0], st: S({ beds: 0, drip: 0, plants: 0, fruit: 0, traps: 0, vent: 1, shade: 1, heat: 1, sun: 1 }) },
+  soil:      { cam: [7, 7.5, 13.5], tgt: [-0.3, 0.8, 0], st: S({ plants: 0, fruit: 0, traps: 0, vent: .6, sun: .7 }) },
   crops:     { cam: [3.2, 2.7, 7.8], tgt: [0, 1.1, -0.8], st: S({ fruit: 1, traps: 0, vent: .6, sun: .6 }) },
   pests:     { cam: [-12, 4.2, 10], tgt: [0, 1.3, 0], st: S({ bugs: 1, vent: .4, sun: .5 }) },
   budget:    { cam: [0.01, 24, 2], tgt: [0, 0, 0], st: S({ sun: .8 }) },
@@ -1218,7 +1218,7 @@ function updateHotspots() {
     const on = hs.when(st) && (exploring || hs.ch.includes(activeId));
     tmp.copy(isDe && hs.pde ? hs.pde : (mode === 'city' && hs.pcity) ? hs.pcity : hs.p).project(camera);
     const sx = (tmp.x * .5 + .5) * w, sy = (-tmp.y * .5 + .5) * h;
-    const under = !exploring && panelRect && sx > panelRect.left - 150 && sx < panelRect.right + 10 && sy > panelRect.top - 20 && sy < panelRect.bottom + 20;
+    const under = !exploring && panelRect && sx > panelRect.left - 230 && sx < panelRect.right + 16 && sy > panelRect.top - 20 && sy < panelRect.bottom + 20;
     const vis = on && !under && tmp.z < 1 && Math.abs(tmp.x) < 0.95 && Math.abs(tmp.y) < 0.92;
     hs.el.classList.toggle('show', vis);
     hs.el.style.pointerEvents = vis ? 'auto' : 'none';
@@ -1254,7 +1254,8 @@ function frame() {
   apply(st, t);
 
   if (!exploring) {
-    goalCam.set(...A.cam).lerp(tmp.set(...B.cam), k);
+    const camOf = K => (mode === 'rural' && K.camR) || K.cam; // rural: palms stand front-left
+    goalCam.set(...camOf(A)).lerp(tmp.set(...camOf(B)), k);
     goalTgt.set(...A.tgt).lerp(tmp.set(...B.tgt), k);
     if (st.orbit > 0 && !reduced) {
       const ang = t * 0.06 * st.orbit;
