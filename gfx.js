@@ -390,6 +390,10 @@ export const LEAF = {
     }));
     x.save(); x.translate(128 * k, 34 * k); paintLeaf(x, 30 * k, 15 * k, .22, col(), r, 3, .9); x.restore();
   })),
+  // one broad, slightly ruffled leaf (lettuce, spinach, lamb's lettuce, amaranth), base at the bottom, pale so the material colour tints it
+  broad: once('lf-broad', () => canvasTex(LS / 2, LS, (x, W, H) => {
+    const r = prng(61); x.save(); x.translate(W / 2, H - 2); paintLeaf(x, H * .96, W * .44, .06, [92, 30, 74], r, 5, .95); x.restore();
+  })),
   // pinnate palm frond, base at the bottom
   palm: once('lf-palm', () => canvasTex(LS / 4, LS, (x, W, H) => {
     const r = prng(41), k = H / 512;
@@ -461,6 +465,25 @@ export function strip(len, wid, droop, segs = 8, fold = .12) {
     const ny = 1, nz = 2 * droop * t / len; const l = Math.hypot(ny, nz);
     [[-1, 0], [0, 1], [1, 2]].forEach(([s]) => { P.push(s * wid / 2, y - Math.abs(s) * wid * fold, z); N.push(-s * .25, ny / l, nz / l); U.push((s + 1) / 2, t); });
     if (i < segs) { const o = i * 3; I.push(o, o + 4, o + 1, o, o + 3, o + 4, o + 1, o + 5, o + 2, o + 1, o + 4, o + 5); }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I); return g;
+}
+// rosette crop (salad, spinach, amaranth): n leaves fanning out from the soil, each a bent strip that rises and droops;
+// local origin at the soil, texture base at v = 0
+export function rosetteGeo(n, len, wid, rise, rnd, segs = 3) {
+  const P = [], N = [], U = [], I = [];
+  for (let i = 0; i < n; i++) {
+    const ang = i * 2.4 + rnd() * .4, L = len * (.7 + rnd() * .45), Wd = wid * (.8 + rnd() * .35), rs = rise * (.75 + rnd() * .5) * (i < n / 3 ? 1.35 : 1);
+    const dx = Math.cos(ang), dz = Math.sin(ang), wx = -dz * Wd / 2, wz = dx * Wd / 2, o0 = P.length / 3;
+    for (let k = 0; k <= segs; k++) {
+      const t = k / segs, h = L * (rs * t - t * t * .55), rr = L * t * (1 - rs * .35);
+      const px = dx * rr, pz = dz * rr, w = Math.sin(Math.min(1, t * 1.6 + .15) * Math.PI * .5);
+      P.push(px - wx * w, h, pz - wz * w, px + wx * w, h, pz + wz * w);
+      N.push(dx * .3, 1, dz * .3, dx * .3, 1, dz * .3); U.push(0, t, 1, t);
+    }
+    for (let k = 0; k < segs; k++) { const o = o0 + k * 2; I.push(o, o + 1, o + 3, o, o + 3, o + 2); }
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));

@@ -8,7 +8,7 @@ import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { MOBILE, HQ, FORCED, T, rep, seamless, blob, makeSky, LEAF, leafMat, foliage, strip, cropGeo, uWind } from './gfx.js?v=16';
+import { MOBILE, HQ, FORCED, T, rep, seamless, blob, makeSky, LEAF, leafMat, foliage, strip, cropGeo, rosetteGeo, uWind } from './gfx.js?v=17';
 
 const __t0 = performance.now();
 const canvas = document.getElementById('scene');
@@ -316,6 +316,7 @@ const footRural = new THREE.Group(), footCity = new THREE.Group(), footDe = new 
   });
 }
 // beds, drip, plants
+const cityBags = [], bagMatsSmall = [M('#e9e6dc', { roughness: .9 }), M('#2b2b2b', { roughness: .8 })];
 const beds = [], drips = [], plants = [], fruits = [];
 const bedMat = MT('#ffffff', rep(T.soil(), 1, 6)), dripMat = M('#1c1c1c', { roughness: 0.4 });
 const leafMats = [LM('#5fb046'), LM('#4c9c3f'), LM('#74c052')];
@@ -352,6 +353,58 @@ const cropGeos = [0, 1, 2].map(k => cropGeo(1.45 + k * .1, rand2, MOBILE ? 14 : 
   }
 });
 const strings = gh.children.filter(c => c.userData.string);
+// more crops: rows along both edges of each bed in summer and in Bangladesh, whole beds of winter salads in Germany,
+// and small grow bags between the big ones on the Dhaka roof. Each set is one instanced mesh that grows up from the soil.
+const cropSets = [];
+{
+  const broad = LEAF.broad(), dm = new THREE.Object3D();
+  const R = (n, len, wid, rise) => rosetteGeo(n, len, wid, rise, rand2, MOBILE ? 2 : 3);
+  const G = {
+    lettuce: R(MOBILE ? 10 : 14, .2, .17, .85), spinach: R(10, .2, .1, 1.1), lamb: R(9, .11, .07, .75),
+    amaranth: R(10, .22, .1, 1.45), basil: R(12, .12, .075, 1.7),
+    bush: cropGeo(.42, rand2, MOBILE ? 8 : 12, .26)
+  };
+  const fruitG = new THREE.SphereGeometry(.03, 8, 6); fruitG.scale(1, 2, 1);
+  const pepperG = new THREE.SphereGeometry(.045, 10, 8); pepperG.scale(1, 1.25, 1);
+  const set = (geo, mat, pts, y, when) => {
+    const im = new THREE.InstancedMesh(geo, mat, pts.length);
+    pts.forEach(([x, z, sc, ry, yy = 0], i) => { dm.position.set(x, yy, z); dm.rotation.set(0, ry, 0); dm.scale.setScalar(sc); dm.updateMatrix(); im.setMatrixAt(i, dm.matrix); });
+    im.position.y = y; im.castShadow = im.receiveShadow = true; im.userData.noAO = true; gh.add(im); cropSets.push({ m: im, when }); return im;
+  };
+  const leaf = c => leafMat(broad, { color: c, sway: .008 });
+  // plant positions: two rows along the bed edges, or a full grid across the bed
+  const edges = (x, step, z0 = -4.05, z1 = 4.05) => { const o = []; for (let z = z0; z <= z1 + 1e-6; z += step) [-1, 1].forEach(k => o.push([x + k * .37, z + k * step / 4, .85 + rand2() * .35, rand2() * 6.28])); return o; };
+  const grid = (x, cols, step) => { const o = []; for (let z = -4.1; z <= 4.1; z += step) for (let c = 0; c < cols; c++) o.push([x - .42 + (c + .5) * .84 / cols + (rand2() - .5) * .05, z + (c % 2) * step / 2, .8 + rand2() * .4, rand2() * 6.28]); return o; };
+  const alt = (pts, k) => pts.filter((_, i) => i % 2 === k);
+  // fruit hanging on small plants (chillies, sweet peppers)
+  const fruitsOn = (pts, n, h) => pts.flatMap(([x, z, sc]) => Array.from({ length: n }, () => { const a = rand2() * 6.28, r = .06 + rand2() * .08; return [x + Math.cos(a) * r * sc, z + Math.sin(a) * r * sc, sc * (.8 + rand2() * .4), 0, (h * (.35 + rand2() * .45)) * sc]; }));
+  const BD = () => mode === 'rural', DE_S = () => isDe && !winter, DE_W = () => isDe && winter, CITY = () => mode === 'city';
+
+  // Bangladesh village: red amaranth (lal shak), chillies and spinach (palong shak) beside the tomatoes
+  set(G.amaranth, leaf('#b04a66'), edges(-1.9, .34), .5, BD);
+  const chil = edges(0, .5); set(G.bush, cropMat, chil, .5, BD);
+  set(fruitG, M('#c4271c', { roughness: .3 }), alt(fruitsOn(chil, 3, .42), 0), .5, BD); set(fruitG, M('#3d7a22', { roughness: .4 }), alt(fruitsOn(chil, 3, .42), 1), .5, BD);
+  set(G.spinach, leaf('#4f9a3c'), edges(1.9, .3), .5, BD);
+  // Germany in summer: green and red lettuce, basil, sweet peppers
+  const let1 = edges(-1.9, .34); set(G.lettuce, leaf('#a8d873'), alt(let1, 0), .5, DE_S); set(G.lettuce, leaf('#b8616a'), alt(let1, 1), .5, DE_S);
+  set(G.basil, leaf('#5fae48'), edges(0, .3), .5, DE_S);
+  const pep = edges(1.9, .5); set(G.bush, cropMat, pep, .5, DE_S);
+  set(pepperG, M('#c8261a', { roughness: .18, envMapIntensity: 1.2 }), alt(fruitsOn(pep, 2, .42), 0), .5, DE_S); set(pepperG, M('#e9b41c', { roughness: .18, envMapIntensity: 1.2 }), alt(fruitsOn(pep, 2, .42), 1), .5, DE_S);
+  // Germany in winter: the tomatoes are gone and the beds are full of lamb's lettuce, winter spinach and winter lettuce
+  set(G.lamb, leaf('#4f8f3a'), grid(-1.9, 5, .17), .5, DE_W);
+  set(G.spinach, leaf('#3a7a30'), grid(0, 3, .24).map(p => (p[2] *= 1.25, p)), .5, DE_W);
+  const let2 = grid(1.9, 3, .3).map(p => (p[2] *= 1.2, p)); set(G.lettuce, leaf('#9ccc6a'), alt(let2, 0), .5, DE_W); set(G.lettuce, leaf('#a85a62'), alt(let2, 1), .5, DE_W);
+  // Dhaka roof: small grow bags between the big tomato bags, with chillies, red amaranth and spinach
+  const sbag = new THREE.CylinderGeometry(.2, .18, .34, 14); sbag.translate(0, .17, 0);
+  const smallBags = [];
+  [-1.9, 0, 1.9].forEach((x, bi) => { for (let k = 0; k < 6; k++) { const b = new THREE.Mesh(sbag, bagMatsSmall[(bi + k) % 2]); b.position.set(x, 0, -3 + k * 1.2); b.castShadow = true; smallBags.push(b); } });
+  cityBags.push(...smallBags);
+  const bagPts = x => [0, 1, 2, 3, 4, 5].map(k => [x, -3 + k * 1.2, 1.35, rand2() * 6.28]);
+  const cb = bagPts(-1.9); set(G.bush, cropMat, cb, .34, CITY);
+  set(fruitG, M('#c4271c', { roughness: .3 }), fruitsOn(cb, 4, .42), .34, CITY);
+  set(G.amaranth, leaf('#b04a66'), bagPts(0), .34, CITY);
+  set(G.spinach, leaf('#4f9a3c'), bagPts(1.9), .34, CITY);
+}
 
 // water tank on stand
 const tank = new THREE.Group();
@@ -596,6 +649,7 @@ for (let i = 0; i < 46; i++) {
 }
 // grow bags instead of beds on the roof
 const bags = new THREE.Group(); gh.add(bags);
+cityBags.forEach(b => bags.add(b));
 const bagMats = [M('#1e1e1e', { roughness: .7 }), M('#f0efe9', { roughness: .8 })];
 [-1.9, 0, 1.9].forEach((x, bi) => { for (let k = 0; k < 7; k++) { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.27, 0.5, 18), bagMats[(bi + k) % 2]); b.geometry.translate(0, 0.25, 0); b.position.set(x, 0, -3.6 + k * 1.2); b.castShadow = true; bags.add(b); } });
 
@@ -925,7 +979,8 @@ const HS = [
   { p: V(W, 1.4, -2), ch: ['why','pests'], de: 'Seitenwand', tde: 'Wände ebenfalls aus Stegplatten. An warmen Tagen Tür und Fenster öffnen.', en: 'Insect net 40–50 mesh', bn: 'পোকা-রোধী নেট', ten: 'Keeps out whitefly, fruit fly and aphids. Bury the bottom edge 6 in into the soil.', tbn: 'সাদা মাছি, ফলের মাছি, জাবপোকা ঠেকায়। নিচের কিনারা ৬ ইঞ্চি মাটিতে পুঁতুন।', when: s => s.net > .8 },
   { p: V(-4.6, 2.7, 5.4), pcity: V(-6.5, 4.6, -8), ch: ['soil'], de: 'Regentonne', tde: '200–300 L am Fallrohr: weiches, temperiertes Gießwasser zum Nulltarif.', en: 'Gravity drip tank', bn: 'ড্রিপ ট্যাংক', ten: '200–500 L tank, 4–6 ft high, with a screen filter. Enough pressure for a small house.', tbn: '২০০–৫০০ লিটার ট্যাংক, ৪–৬ ফুট উঁচুতে, ছাঁকনি সহ। ছোট ঘরের জন্য যথেষ্ট চাপ।', when: s => s.drip > .6 },
   { p: V(1.9, 0.55, -3.9), ch: ['soil','crops'], de: 'Beet mit Kompost', tde: 'Höchstens 3 L Kompost pro m² und Jahr, Fruchtwechsel, alle 3–4 Jahre die obere Erde tauschen.', en: 'Raised bed', bn: 'উঁচু বেড', ten: '3–4 ft wide, 6–9 in high, compost mixed in, solarised for 3–4 weeks.', tbn: '৩–৪ ফুট চওড়া, ৬–৯ ইঞ্চি উঁচু, কম্পোস্ট মেশানো, ৩–৪ সপ্তাহ সোলারাইজ করা।', when: s => s.beds > .8 },
-  { p: V(0, 1.6, 0), ch: ['crops'], de: 'Tomaten', tde: 'Ab Mitte April/Mai pflanzen, Ernte Juli–Oktober. Das Dach schützt vor Braunfäule.', en: 'Summer tomato', bn: 'গ্রীষ্মকালীন টমেটো', ten: 'Plant April–July with heat-tolerant varieties. First harvest in about 60–75 days.', tbn: 'এপ্রিল–জুলাইয়ে তাপসহিষ্ণু জাত রোপণ করুন। ৬০–৭৫ দিনে প্রথম ফসল।', when: s => s.plants > .8 },
+  { p: V(0, 1.6, 0), ch: ['crops'], de: 'Tomaten', tde: 'Ab Mitte April/Mai pflanzen, Ernte Juli–Oktober. Das Dach schützt vor Braunfäule.', en: 'Summer tomato', bn: 'গ্রীষ্মকালীন টমেটো', ten: 'Plant April–July with heat-tolerant varieties. First harvest in about 60–75 days.', tbn: 'এপ্রিল–জুলাইয়ে তাপসহিষ্ণু জাত রোপণ করুন। ৬০–৭৫ দিনে প্রথম ফসল।', when: s => s.plants > .8 && !winter },
+  { p: V(0, 0.9, 1.6), ch: ['crops'], de: 'Feldsalat & Winterspinat', tde: 'Im August/September säen, Ernte von Oktober bis März. Gefrorene Blätter erst nach dem Auftauen ernten.', en: '', bn: '', ten: '', tbn: '', when: s => winter && s.plants > .8 },
   { p: V(-1, 1.8, -2), ch: ['pests'], de: 'Gelbtafel', tde: 'Zeigt Weiße Fliege früh an. Nur wenige Tafeln, sie fangen auch Nützlinge; Schlupfwespen ab etwa 18 °C einsetzen.', en: 'Yellow sticky trap', bn: 'হলুদ আঠালো ফাঁদ', ten: 'One per 50–100 ft². Catches whitefly and aphids and warns you early.', tbn: 'প্রতি ৫০–১০০ বর্গফুটে ১টি। সাদা মাছি ও জাবপোকা ধরে, আগেভাগে সতর্ক করে।', when: s => s.traps > .8 && s.bugs > .3 },
   { p: V(0, 1.2, 8.4), ch: ['plan','why'], de: 'Vorgarten', tde: 'Zur Straße hin gilt oft der Bebauungsplan („nicht überbaubare Fläche“) oder eine Vorgartensatzung. Ein Frühbeet oder Hochbeet mit Haube ist meist unproblematisch; ein Gewächshaus vorher beim Bauamt klären.', en: '', bn: '', ten: '', tbn: '', when: s => isDe && deYard === 'front' },
   { p: V(0, 1.2, -10), ch: ['plan','why'], de: 'Garten hinter dem Haus', tde: 'Hier stehen Gewächshäuser meist ohne Genehmigung, wenn Größe und Grenzabstand passen. Schatten des Hauses im März prüfen.', en: '', bn: '', ten: '', tbn: '', when: s => isDe && deYard === 'back' },
@@ -1089,10 +1144,11 @@ function apply(s, t) {
   tank.scale.setScalar(Math.max(0.001, ease(s.drip))); tank.visible = s.drip > 0.01 && mode !== 'city';
   plants.forEach((p, i) => { const k = stagger(s.plants, i % 7, 7); p.scale.setScalar(Math.max(0.001, k)); p.visible = s.plants > 0.01; p.rotation.y = Math.sin(t * 0.8 + i) * 0.05; });
   fruits.forEach((f, i) => { f.scale.setScalar(Math.max(0.001, stagger(s.fruit, i % 7, 7))); f.visible = s.fruit > 0.01 && !winter; });
-  if (winter) plants.forEach(p => { p.scale.multiplyScalar(0.45); });
+  if (winter) plants.forEach(p => { p.visible = false; });   // no tomatoes in a German winter: the beds hold winter salads instead
+  cropSets.forEach((c, i) => { const on = c.when() && s.plants > 0.01; c.m.visible = on; if (on) c.m.scale.y = Math.max(0.001, stagger(s.plants, i % 5, 5)); });
   if (isDe && !winter && s.shade < 0.6) { shadeMat.opacity = 0.9 * Math.max(s.shade, 0.3 * s.roof); shade.visible = s.roof > 0.5; }
   if (snowFall.visible) { const a = snowGeo.attributes.position.array; for (let i = 0; i < SNOW_N; i++) { a[i * 3 + 1] -= reduced ? 0 : 0.03; a[i * 3] += Math.sin(t + i) * 0.004; if (a[i * 3 + 1] < 0) a[i * 3 + 1] = 25; } snowGeo.attributes.position.needsUpdate = true; }
-  strings.forEach(sg => { sg.visible = s.plants > 0.5; });
+  strings.forEach(sg => { sg.visible = s.plants > 0.5 && !winter; });
   traps.forEach(tp => { tp.visible = s.traps > 0.5; tp.scale.setScalar(Math.max(.001, s.traps)); });
   arrowMat.opacity = s.north; arrow.visible = nsLine.visible = s.north > 0.01;
 
