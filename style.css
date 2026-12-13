@@ -98,8 +98,7 @@ main { position: relative; z-index: 5; pointer-events: none; }
 .chapter.in .panel { opacity: 1; transform: none; }
 .side-left { justify-content: flex-start; }
 .side-right { justify-content: flex-end; }
-.side-wide { justify-content: center; }
-.side-wide .panel { width: min(900px, 100%); }
+.wide .panel { width: min(860px, 58vw); }
 .kicker { display: block; font-family: var(--mono); font-size: .72rem; color: var(--leaf); letter-spacing: .2em; margin-bottom: .4rem; }
 
 .hero { justify-content: center; text-align: center; min-height: 100vh; }
@@ -124,7 +123,7 @@ p, li { color: #e3ded4; font-size: .96rem; }
 ul { padding-left: 1.1rem; }
 
 .grid { display: grid; grid-template-columns: 1fr; gap: .8rem; }
-.side-wide .grid { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.wide .grid { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
 .card { border: 1px solid var(--glass-line); border-radius: 12px; padding: .9rem 1rem; background: rgba(255,255,255,.04); }
 .card h3 { margin-top: .2rem; }
 .card p { margin: .3rem 0 0; }
@@ -284,7 +283,8 @@ body.lang-de.season-winter .hero h1, body.lang-de.season-winter .hero p { text-s
 
 /* ---------- construction details: section drawings ---------- */
 .dwg-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
-#details .panel { width: min(1080px, 100%); }
+#details .panel { width: min(900px, 60vw); }
+@media (max-width: 860px) { #details .panel { width: 100%; } }
 .lede { color: var(--muted); margin: .2rem 0 1rem; }
 .en2 { display: block; font-size: .84em; color: var(--muted); font-style: italic; line-height: 1.4; }
 h2 .en2 { font-size: .5em; margin-top: .2rem; font-family: var(--sans); }
@@ -631,3 +631,27 @@ h2 { letter-spacing: -.005em; }
 .track-pick button.on { border-color: var(--amber); background: linear-gradient(180deg, rgba(var(--amber-rgb),.24), rgba(20,18,15,.62)); box-shadow: inset 0 -2px 0 var(--amber); }
 .track-pick button small { color: #d6cfc2; }
 .hero .stat { background: rgba(20,18,15,.58); }
+
+/* ---------- greenhouse always in view (v22) ----------
+   Text sits to one side; scene.js shifts the camera so the greenhouse
+   sits in the free space beside every panel. */
+.hero { justify-content: flex-start; text-align: left; }
+.hero .panel { width: min(560px, 42vw); padding: 2.2rem 2.2rem 2rem 0; background: none !important; }
+.hero .panel::before { content: ""; position: absolute; z-index: -1; inset: -30vh -12vw -30vh -12vw; pointer-events: none;
+  background: linear-gradient(90deg, rgba(14,12,10,.62) 0%, rgba(14,12,10,.38) 48%, transparent 100%); }
+.hero .panel { position: relative; }
+.hero h1 { font-size: clamp(2.3rem, 4.3vw, 4rem); }
+.hero p { margin: 0; max-width: 34rem; }
+.hero .stats, .track-pick, .de-row { justify-content: flex-start; }
+.hero .stats { margin-top: 1.6rem; }
+.hero .scroll-hint { text-align: left; }
+body.lang-de .hero h1::after { margin-left: 0; }
+.track-pick button, .de-row:not(.small) button { flex: 1 1 150px; }
+@media (max-width: 860px) {
+  /* phones: greenhouse in the top part of the screen, text starts below it */
+  .chapter { padding-top: 50vh; }
+  .hero, body.lang-de .chapter.hero { padding-top: 44vh; align-items: flex-start; }
+  .hero .panel { width: 100%; padding: 1.2rem 0 0; }
+  .hero .panel::before { inset: -2rem -1rem -2rem -1rem; background: linear-gradient(180deg, transparent 0%, rgba(14,12,10,.62) 12%, rgba(14,12,10,.62) 100%); }
+  .wide .panel { width: 100%; }
+}

@@ -8,7 +8,7 @@ import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { MOBILE, HQ, FORCED, T, rep, seamless, blob, makeSky, LEAF, leafMat, foliage, strip, cropGeo, rosetteGeo, uWind } from './gfx.js?v=21';
+import { MOBILE, HQ, FORCED, T, rep, seamless, blob, makeSky, LEAF, leafMat, foliage, strip, cropGeo, rosetteGeo, uWind } from './gfx.js?v=22';
 
 const __t0 = performance.now();
 const canvas = document.getElementById('scene');
@@ -946,20 +946,20 @@ const traps = [];
 const S = (o) => Object.assign({ posts: 1, rafters: 1, roof: 1, vent: .3, net: 1, beds: 1, drip: 1, plants: 1, fruit: 1, shade: 0, heat: 0, bugs: 0, sun: 0, north: 0, traps: 1, orbit: 0 }, o);
 const EMPTY = { posts: 0, rafters: 0, roof: 0, vent: 0, net: 0, beds: 0, drip: 0, plants: 0, fruit: 0, traps: 0 };
 const KEYS = {
-  hero:      { cam: [17, 8.5, 19], tgt: [0, 4.2, 0], st: S({}) },
-  why:       { cam: [9, 4.2, 10.5], tgt: [0, 1.4, 0], st: S({ vent: .6 }) },
+  hero:      { cam: [14, 7, 15.5], tgt: [0, 2.4, 0], st: S({}) },
+  why:       { cam: [11.5, 5.2, 13], tgt: [0, 1.5, 0], st: S({ vent: .6 }) },
   plan:      { cam: [6, 17, 13], tgt: [0, 0, -1], st: S({ ...EMPTY, north: 1, sun: .2 }) },
   structure: { cam: [11, 5.5, 9], tgt: [0, 2, 0], st: S({ net: .0, beds: 0, drip: 0, plants: 0, fruit: 0, traps: 0, vent: .2, sun: .4 }) },
-  details:   { cam: [6.2, 1.7, 8.2], tgt: [2.6, 0.6, 4.4], st: S({ net: 0, beds: 0, drip: 0, plants: 0, fruit: 0, traps: 0, vent: .2, sun: .5 }) },
-  climate:   { cam: [-11, 7, -6], tgt: [0, 2.6, 0], st: S({ beds: 0, drip: 0, plants: 0, fruit: 0, traps: 0, vent: 1, shade: 1, heat: 1, sun: 1 }) },
-  soil:      { cam: [4.5, 5.5, 9.5], tgt: [-0.5, 0.4, 0], st: S({ plants: 0, fruit: 0, traps: 0, vent: .6, sun: .7 }) },
-  crops:     { cam: [2.2, 2.2, 6.2], tgt: [0, 1, -1], st: S({ fruit: 1, traps: 0, vent: .6, sun: .6 }) },
+  details:   { cam: [9.5, 3.4, 11], tgt: [0.6, 1.2, 0.6], st: S({ net: 0, beds: 0, drip: 0, plants: 0, fruit: 0, traps: 0, vent: .2, sun: .5 }) },
+  climate:   { cam: [-13, 8, -8], tgt: [0, 2.2, 0], st: S({ beds: 0, drip: 0, plants: 0, fruit: 0, traps: 0, vent: 1, shade: 1, heat: 1, sun: 1 }) },
+  soil:      { cam: [6, 6.5, 11.5], tgt: [-0.3, 0.8, 0], st: S({ plants: 0, fruit: 0, traps: 0, vent: .6, sun: .7 }) },
+  crops:     { cam: [3.2, 2.7, 7.8], tgt: [0, 1.1, -0.8], st: S({ fruit: 1, traps: 0, vent: .6, sun: .6 }) },
   pests:     { cam: [-12, 4.2, 10], tgt: [0, 1.3, 0], st: S({ bugs: 1, vent: .4, sun: .5 }) },
   budget:    { cam: [0.01, 24, 2], tgt: [0, 0, 0], st: S({ sun: .8 }) },
   timeline:  { cam: [13, 4, -8], tgt: [0, 1.6, 0], st: S({ sun: .4 }) },
   checklist: { cam: [-12, 6, 10], tgt: [0, 1.6, 0], st: S({ sun: .2, orbit: 1 }) },
-  faq:       { cam: [14, 9, 14], tgt: [0, 1.6, 0], st: S({ sun: .1, orbit: 1 }) },
-  resources: { cam: [19, 11, 19], tgt: [0, 1.6, 0], st: S({ sun: 0, orbit: 1 }) },
+  faq:       { cam: [11, 6.5, 11], tgt: [0, 1.6, 0], st: S({ sun: .1, orbit: 1 }) },
+  resources: { cam: [13, 7.5, 13], tgt: [0, 1.6, 0], st: S({ sun: 0, orbit: 1 }) },
 };
 const chapters = [...document.querySelectorAll('.chapter')].filter(c => KEYS[c.id]);
 
@@ -1196,7 +1196,22 @@ function apply(s, t) {
 
 function lerpState(a, b, k) { for (const key in st) st[key] = a[key] + (b[key] - a[key]) * k; }
 
-let activeId = 'hero', panelRect = null;
+let activeId = 'hero', panelRect = null, zoomOut = 1;
+// free space beside a chapter's panel: pixel offset that centres the greenhouse there
+function freeSpace(c, W) {
+  const p = c.querySelector('.panel');
+  const L = p.offsetLeft, R = L + p.offsetWidth;
+  return (W - R > L) ? { centre: (R + W) / 2, width: W - R } : { centre: L / 2, width: L };
+}
+function freeOffset(c, W) {
+  if (W < 860 || exploring) return 0;
+  const f = freeSpace(c, W);
+  return Math.max(-0.32 * W, Math.min(0.32 * W, W / 2 - f.centre));
+}
+function freeZoom(c, W) {
+  if (W < 860 || exploring) return 1;
+  return Math.min(1.25, Math.max(1, 0.55 / (freeSpace(c, W).width / W)));
+}
 function updateHotspots() {
   const w = window.innerWidth, h = window.innerHeight;
   HS.forEach(hs => {
@@ -1229,10 +1244,13 @@ function frame() {
   if (near.id !== activeId) { activeId = near.id; }
   const pnl = near.querySelector('.panel');
   panelRect = (near.classList.contains('in') && activeId !== 'hero') ? pnl.getBoundingClientRect() : null;
-  const sideOf = c => (window.innerWidth < 860 || exploring) ? 0 : c.classList.contains('side-right') ? 1 : c.classList.contains('side-left') ? -1 : 0;
-  const goalShift = sideOf(chapters[i]) + (sideOf(chapters[j]) - sideOf(chapters[i])) * k;
+  // keep the greenhouse in the free space beside the text panel (v22)
+  const W = window.innerWidth, H = window.innerHeight, phone = W < 860;
+  const goalShift = freeOffset(chapters[i], W) + (freeOffset(chapters[j], W) - freeOffset(chapters[i], W)) * k;
+  const goalZoom = freeZoom(chapters[i], W) + (freeZoom(chapters[j], W) - freeZoom(chapters[i], W)) * k;
   shift += (goalShift - shift) * (reduced ? 1 : 0.08);
-  camera.setViewOffset(window.innerWidth, window.innerHeight, shift * window.innerWidth * 0.2, 0, window.innerWidth, window.innerHeight);
+  zoomOut += (goalZoom - zoomOut) * (reduced ? 1 : 0.08);
+  camera.setViewOffset(W, H, shift, (phone && !exploring) ? H * 0.2 : 0, W, H);
   apply(st, t);
 
   if (!exploring) {
@@ -1246,6 +1264,7 @@ function frame() {
     }
     mouse.sx += (mouse.x - mouse.sx) * 0.05; mouse.sy += (mouse.y - mouse.sy) * 0.05;
     if (!reduced) { goalCam.x += mouse.sx * 1.6; goalCam.y -= mouse.sy * 1.0; }
+    if (zoomOut > 1.001) goalCam.sub(goalTgt).multiplyScalar(zoomOut).add(goalTgt);
     const damp = reduced ? 1 : 0.08;
     curCam.lerp(goalCam, damp); curTgt.lerp(goalTgt, damp);
     camera.position.copy(curCam); camera.lookAt(curTgt);
