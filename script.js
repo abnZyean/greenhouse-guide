@@ -70,7 +70,7 @@
 
   // Germany calculator (m², €). Rough € per m² ranges incl. kit; extras = foundation, openers, barrel, drip, soil etc.
   var deRates = { foil: [20, 45], alu: [75, 150], glass: [130, 260] };
-  var deExtras = [300, 700];
+  var deExtras = [390, 1100];
   function updateCalcDe() {
     var out = document.getElementById('calcOutDe'); if (!out) return;
     var L = +document.getElementById('lenDe').value || 0, W = +document.getElementById('widDe').value || 0;
