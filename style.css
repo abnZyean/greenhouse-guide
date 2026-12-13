@@ -657,7 +657,7 @@ body.lang-de .hero h1::after { margin-left: 0; }
 }
 
 /* aesthetic polish (v23) */
-.hero .de-row.small .sep { display: none; }
+.hero .de-row.small .sep { display: block; flex-basis: 100%; width: auto; height: 0; margin: 0; background: none; } /* yard pills, then season pills */
 .hero .de-row.small { gap: .5rem; }
 .hero .de-pick, .hero .track-pick { max-width: 34rem; }
 .hero .scroll-hint { opacity: .75; }
@@ -675,3 +675,4 @@ body.lang-de .hero h1::after { margin-left: 0; }
 .hero h1 { font-size: clamp(2.1rem, min(4.3vw, 7.4vh), 4rem); }
 @media (max-height: 760px) and (min-width: 861px) { .hero .stats { margin-top: 1.1rem; } .track-pick, .de-pick { margin-top: 1.1rem; } .scroll-hint { margin-top: 1.2rem !important; } }
 @media (max-width: 420px) { .hero .stats { gap: .45rem; } .hero .stat { padding: .55rem .5rem; font-size: .58rem; letter-spacing: .02em; } .hero .stat b { font-size: .9rem; white-space: nowrap; } }
+@media (min-width: 861px) and (max-width: 1600px) { header.top { gap: .8rem; padding: .8rem 1.2rem; } nav.menu { gap: .2rem .85rem; font-size: .68rem; } header.top .brand { white-space: nowrap; } }
