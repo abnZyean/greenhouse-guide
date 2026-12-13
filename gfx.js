@@ -241,3 +241,166 @@ export function makeSky() {
   mesh.frustumCulled = false; mesh.userData.noAO = true; mesh.renderOrder = -10;
   return { mesh, u };
 }
+
+// ---------- leaves: alpha-cut leaf textures painted on a canvas ----------
+// Cards with these textures replace the smooth "blob" foliage: crowns, crops, palms, bananas.
+export const uWind = { value: 0 };
+const LS = MOBILE ? 256 : 512;
+function prng(seed) { let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
+function canvasTex(w, h, draw) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+}
+// one leaf, base at (0,0), tip at (0,-len); serr gives a toothed edge
+function leafShape(x, len, w, serr, rnd, round = .8) {
+  const n = 16, pts = [];
+  for (let i = 0; i <= n; i++) {
+    const t = i / n, tooth = serr ? (i % 2 ? serr : -serr * .4) * (0.6 + rnd() * .8) : 0;
+    pts.push([w * Math.sin(Math.PI * Math.pow(t, round)) * (1 + tooth), -len * t]);
+  }
+  x.beginPath(); x.moveTo(0, 0);
+  pts.forEach(([a, b]) => x.lineTo(a, b));
+  for (let i = pts.length - 1; i >= 0; i--) x.lineTo(-pts[i][0], pts[i][1]);
+  x.closePath();
+}
+function paintLeaf(x, len, w, serr, [h, s, l], rnd, veins = 5, round) {
+  leafShape(x, len, w, serr, rnd, round);
+  const g = x.createLinearGradient(-w, 0, w, -len * .3);
+  g.addColorStop(0, `hsl(${h},${s}%,${l - 7}%)`); g.addColorStop(.5, `hsl(${h + 5},${s + 8}%,${l + 5}%)`); g.addColorStop(1, `hsl(${h - 3},${s}%,${l - 11}%)`);
+  x.fillStyle = g; x.fill();
+  x.strokeStyle = `hsla(${h + 12},${s - 12}%,${l + 22}%,.6)`; x.lineWidth = Math.max(1, w * .07);
+  x.beginPath(); x.moveTo(0, 0); x.lineTo(0, -len * .96); x.stroke();
+  x.lineWidth = Math.max(.6, w * .028);
+  for (let i = 1; i <= veins; i++) { const y = -len * i / (veins + 1.4); x.beginPath(); x.moveTo(0, y); x.quadraticCurveTo(w * .4, y - len * .04, w * .8, y - len * .1); x.moveTo(0, y); x.quadraticCurveTo(-w * .4, y - len * .04, -w * .8, y - len * .1); x.stroke(); }
+}
+export const LEAF = {
+  // a cluster of broad leaves for tree crowns (mango / jackfruit / lime-like)
+  cluster: once('lf-cluster', () => canvasTex(LS, LS, (x, S) => {
+    const r = prng(11), k = S / 256;
+    x.strokeStyle = '#5a4630'; x.lineWidth = 2 * k;
+    for (let i = 0; i < 5; i++) { const a = r() * 6.28; x.beginPath(); x.moveTo(128 * k, 128 * k); x.lineTo((128 + Math.cos(a) * 80) * k, (128 + Math.sin(a) * 80) * k); x.stroke(); }
+    for (let i = 0; i < 30; i++) {
+      const a = r() * 6.28, d = 20 + r() * 78; x.save();
+      x.translate((128 + Math.cos(a) * d * .9) * k, (128 + Math.sin(a) * d * .9) * k); x.rotate(a + Math.PI / 2 + (r() - .5) * .9);
+      const lgt = 24 + i * .55 + r() * 6;
+      paintLeaf(x, (34 + r() * 22) * k, (10 + r() * 5) * k, 0, [98 + r() * 18, 42 + r() * 14, lgt], r, 4, .75); x.restore();
+    }
+  })),
+  // long narrow bamboo leaves
+  bamboo: once('lf-bamboo', () => canvasTex(LS, LS, (x, S) => {
+    const r = prng(21), k = S / 256;
+    for (let i = 0; i < 34; i++) {
+      x.save(); x.translate((60 + r() * 136) * k, (60 + r() * 150) * k); x.rotate((r() - .5) * 2.4 + Math.PI);
+      paintLeaf(x, (60 + r() * 40) * k, (5 + r() * 3) * k, 0, [82 + r() * 14, 40 + r() * 15, 30 + r() * 14], r, 0, .55); x.restore();
+    }
+  })),
+  // compound tomato leaf: rachis with toothed leaflets
+  tomato: once('lf-tomato', () => canvasTex(LS, LS, (x, S) => {
+    const r = prng(31), k = S / 256;
+    x.strokeStyle = '#4f7a2f'; x.lineWidth = 3 * k;
+    x.beginPath(); x.moveTo(128 * k, 254 * k); x.quadraticCurveTo(122 * k, 130 * k, 128 * k, 14 * k); x.stroke();
+    const col = () => [100 + r() * 10, 45 + r() * 10, 27 + r() * 9];
+    [[200, 1, 64], [150, .9, 70], [100, .8, 62], [58, .7, 52]].forEach(([y, s, ang]) => [-1, 1].forEach(sd => {
+      x.save(); x.translate(127 * k, y * k); x.rotate(sd * ang * Math.PI / 180); paintLeaf(x, 62 * s * k, 20 * s * k, .22, col(), r, 4, .9); x.restore();
+      x.save(); x.translate(127 * k, (y + 18) * k); x.rotate(sd * (ang + 30) * Math.PI / 180); paintLeaf(x, 22 * s * k, 8 * s * k, .2, col(), r, 2); x.restore();
+    }));
+    x.save(); x.translate(128 * k, 34 * k); paintLeaf(x, 30 * k, 15 * k, .22, col(), r, 3, .9); x.restore();
+  })),
+  // pinnate palm frond, base at the bottom
+  palm: once('lf-palm', () => canvasTex(LS / 4, LS, (x, W, H) => {
+    const r = prng(41), k = H / 512;
+    for (let i = 0; i < 44; i++) {
+      const t = i / 44, y = H - (10 + t * 490) * k, len = (56 - t * 30) * k;
+      [-1, 1].forEach(sd => { x.save(); x.translate(W / 2, y); x.rotate(sd * (1.05 - t * .3)); paintLeaf(x, len, 3.6 * k, 0, [78 + t * 10 + r() * 6, 45 + r() * 10, 30 + r() * 8 - t * 3], r, 0, .5); x.restore(); });
+    }
+    x.strokeStyle = '#7d8a3c'; x.lineWidth = 3 * k; x.beginPath(); x.moveTo(W / 2, H); x.lineTo(W / 2, 6 * k); x.stroke();
+  })),
+  // banana leaf with midrib, parallel veins and wind tears
+  banana: once('lf-banana', () => canvasTex(LS / 4, LS, (x, W, H) => {
+    const r = prng(51), k = H / 512;
+    x.save(); x.translate(W / 2, H); paintLeaf(x, 500 * k, 60 * k, 0, [96, 52, 36], r, 0, .7); x.restore();
+    x.strokeStyle = 'rgba(210,235,160,.35)'; x.lineWidth = 1;
+    for (let y = 20; y < 500; y += 6) { x.beginPath(); x.moveTo(W / 2, H - y * k); x.lineTo(W * .05, H - (y + 22) * k); x.moveTo(W / 2, H - y * k); x.lineTo(W * .95, H - (y + 22) * k); x.stroke(); }
+    x.strokeStyle = '#cbd98a'; x.lineWidth = 4 * k; x.beginPath(); x.moveTo(W / 2, H); x.lineTo(W / 2, 8 * k); x.stroke();
+    x.globalCompositeOperation = 'destination-out'; x.lineWidth = 2.2 * k;
+    for (let i = 0; i < 9; i++) { const y = (60 + r() * 400) * k, sd = r() < .5 ? -1 : 1; x.beginPath(); x.moveTo(W / 2 + sd * W * .5, y + 22 * k); x.lineTo(W / 2 + sd * W * (.06 + r() * .15), y); x.stroke(); }
+  })),
+};
+// leaf material: alpha-cut, double-sided, sways a little in the wind
+export function leafMat(tex, o = {}) {
+  const { sway, ...rest } = o;
+  const m = new THREE.MeshStandardMaterial({ map: tex, alphaTest: .45, alphaToCoverage: true, side: THREE.DoubleSide, roughness: .72, metalness: 0, envMapIntensity: .55, ...rest }); // soft leaf edges with MSAA
+  const amp = sway === undefined ? .035 : sway;
+  if (amp > 0 && !REDUCED) m.onBeforeCompile = sh => {
+    sh.uniforms.uWind = uWind;
+    sh.vertexShader = 'uniform float uWind;\n' + sh.vertexShader.replace('#include <begin_vertex>',
+      `#include <begin_vertex>\n  vec4 wpL = modelMatrix * vec4(transformed, 1.0);\n  float swL = sin(uWind * 1.9 + wpL.x * 1.7 + wpL.z * 1.3 + wpL.y * 2.1) * ${amp.toFixed(3)};\n  transformed.x += swL; transformed.z += swL * .6; transformed.y += swL * .3;`);
+  };
+  return m;
+}
+// tree crown: many leaf-cluster cards on an ellipsoid, normals pointing outward for soft volume shading
+export function foliage(r, mat, rnd, o = {}) {
+  const g = new THREE.Group();
+  const n = Math.round((o.n || 70) * (MOBILE ? .6 : 1)), card = (o.card || .8) * r, sq = o.squash || .85;
+  const P = [], N = [], U = [], I = [];
+  const c = new THREE.Vector3(), d = new THREE.Vector3(), a = new THREE.Vector3(), b = new THREE.Vector3(), t = new THREE.Vector3();
+  for (let i = 0; i < n; i++) {
+    const u1 = rnd() * 2 - 1, ph = rnd() * Math.PI * 2, s1 = Math.sqrt(1 - u1 * u1);
+    d.set(s1 * Math.cos(ph), u1 * .85 + .15, s1 * Math.sin(ph)).normalize();
+    const rr = r * (.5 + .5 * Math.sqrt(rnd()));
+    c.set(d.x * rr, d.y * rr * sq, d.z * rr);
+    t.set(rnd() - .5, rnd() - .5, rnd() - .5); a.crossVectors(t, d).normalize();
+    const tilt = (rnd() - .5) * 1.3; b.crossVectors(d, a).normalize();
+    const n2 = d.clone().multiplyScalar(Math.cos(tilt)).addScaledVector(b, Math.sin(tilt)).normalize();
+    b.crossVectors(n2, a).normalize();
+    const sz = card * (.65 + rnd() * .6) / 2, o0 = P.length / 3;
+    for (const [du, dv] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+      const px = c.x + (a.x * du + b.x * dv) * sz, py = c.y + (a.y * du + b.y * dv) * sz, pz = c.z + (a.z * du + b.z * dv) * sz;
+      P.push(px, py, pz);
+      const l = Math.hypot(px, py / sq, pz) || 1; N.push(px / l, py / sq / l, pz / l);
+      U.push((du + 1) / 2, (dv + 1) / 2);
+    }
+    I.push(o0, o0 + 1, o0 + 2, o0, o0 + 2, o0 + 3);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); geo.setIndex(I);
+  const m = new THREE.Mesh(geo, mat); m.castShadow = true; m.receiveShadow = true; m.userData.noAO = true; g.add(m);
+  if (o.core) { const k = new THREE.Mesh(blob(r * .68), o.core); k.scale.y = sq; k.receiveShadow = true; g.add(k); }
+  return g;
+}
+// bent strip (palm frond, banana leaf): base at the origin, runs along +z and droops; texture base at v = 0
+export function strip(len, wid, droop, segs = 8, fold = .12) {
+  const P = [], N = [], U = [], I = [];
+  for (let i = 0; i <= segs; i++) {
+    const t = i / segs, z = len * t, y = -droop * t * t;
+    const ny = 1, nz = 2 * droop * t / len; const l = Math.hypot(ny, nz);
+    [[-1, 0], [0, 1], [1, 2]].forEach(([s]) => { P.push(s * wid / 2, y - Math.abs(s) * wid * fold, z); N.push(-s * .25, ny / l, nz / l); U.push((s + 1) / 2, t); });
+    if (i < segs) { const o = i * 3; I.push(o, o + 4, o + 1, o, o + 3, o + 4, o + 1, o + 5, o + 2, o + 1, o + 4, o + 5); }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I); return g;
+}
+// tomato-type crop: leaf cards in a spiral up a stem of height h (local origin at the soil)
+export function cropGeo(h, rnd, nLeaves = 16, size = .5) {
+  const P = [], N = [], U = [], I = [];
+  const up = new THREE.Vector3(0, 1, 0), dir = new THREE.Vector3(), wv = new THREE.Vector3(), p = new THREE.Vector3(), nr = new THREE.Vector3();
+  for (let i = 0; i < nLeaves; i++) {
+    const t = i / (nLeaves - 1), y = .12 + t * (h - .15), ang = i * 2.4 + rnd() * .5;
+    const L = size * (1.05 - t * .45) * (.85 + rnd() * .3), W = L * .75, rise = .55 - t * .25 + (rnd() - .5) * .3;
+    dir.set(Math.cos(ang), 0, Math.sin(ang)); wv.crossVectors(dir, up).normalize().multiplyScalar(W / 2);
+    const o0 = P.length / 3;
+    for (let k = 0; k <= 2; k++) {
+      const s = k / 2; p.set(dir.x * L * s, y + L * (rise * s - (s * s) * .45), dir.z * L * s);
+      nr.copy(up).addScaledVector(dir, .35).normalize();
+      P.push(p.x - wv.x, p.y - wv.y, p.z - wv.z, p.x + wv.x, p.y + wv.y, p.z + wv.z);
+      N.push(nr.x, nr.y, nr.z, nr.x, nr.y, nr.z); U.push(0, s, 1, s);
+    }
+    for (let k = 0; k < 2; k++) { const o = o0 + k * 2; I.push(o, o + 1, o + 3, o, o + 3, o + 2); }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I); return g;
+}

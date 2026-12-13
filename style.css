@@ -273,3 +273,94 @@ body.lang-de.season-winter #veil { background: radial-gradient(ellipse at center
 body.lang-de.season-winter .de-row button, body.lang-de.season-winter .stat { background: rgba(12,20,28,.62); }
 @media (max-width: 860px) { body.lang-de .chapter.hero { padding-top: 12rem; } }
 body.lang-de.season-winter .hero h1, body.lang-de.season-winter .hero p { text-shadow: 0 2px 6px rgba(8,14,22,.75), 0 0 28px rgba(8,14,22,.55); }
+
+/* ---------- construction details: section drawings ---------- */
+.dwg-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+#details .panel { width: min(1080px, 100%); }
+.lede { color: var(--muted); margin: .2rem 0 1rem; }
+.en2 { display: block; font-size: .84em; color: var(--muted); font-style: italic; line-height: 1.4; }
+h2 .en2 { font-size: .5em; margin-top: .2rem; font-family: var(--sans); }
+.dgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.dcard { margin: 0; border: 1px solid var(--glass-line); border-radius: 12px; padding: .8rem; background: rgba(255,255,255,.04); min-width: 0; }
+.dcard figcaption { font-family: var(--serif); font-size: 1.05rem; font-weight: 600; margin-bottom: .5rem; }
+.dcard figcaption .en2 { font-family: var(--sans); font-weight: 400; font-size: .78rem; }
+.dcode { font-family: var(--mono); font-size: .7rem; color: var(--leaf); border: 1px solid var(--leaf-dim); border-radius: 4px; padding: .05rem .35rem; margin-right: .5rem; vertical-align: .15em; }
+.dwg { display: block; width: 100%; height: auto; background: #f5f2ea; border-radius: 8px; }
+.callouts { list-style: none; counter-reset: co; margin: .7rem 0 0; padding: 0; font-size: .88rem; line-height: 1.45; }
+.callouts li { counter-increment: co; position: relative; padding-left: 1.9rem; margin: .35rem 0; }
+.callouts li::before { content: counter(co); position: absolute; left: 0; top: .05rem; width: 1.3rem; height: 1.3rem; border-radius: 50%; background: #e0662a; color: #fff; font: 600 .7rem/1.3rem var(--mono); text-align: center; }
+@media (max-width: 860px) { .dgrid { grid-template-columns: 1fr; } .dcard { padding: .6rem; } }
+/* drawing styles */
+.dwg path, .dwg rect, .dwg circle { vector-effect: non-scaling-stroke; }
+.dwg .soil { fill: url(#p-soil); }
+.dwg .soil2, .dwg .backfill { fill: url(#p-back); stroke: #5b4a33; stroke-width: .8; }
+.dwg .conc { fill: url(#p-conc); stroke: #1f2a30; stroke-width: 1.2; }
+.dwg .brick { fill: url(#p-brick); stroke: #1f2a30; stroke-width: 1; }
+.dwg .grav { fill: url(#p-grav); stroke: #1f2a30; stroke-width: .8; }
+.dwg .gl { stroke: #1f2a30; stroke-width: 2; fill: none; }
+.dwg .lvl { font: 600 10px var(--mono); fill: #1f2a30; }
+.dwg .bam { fill: #dcbc76; stroke: #5a4520; stroke-width: 1.2; }
+.dwg .bam2 { fill: #c9a35c; stroke: #5a4520; stroke-width: 1; }
+.dwg .node { stroke: #6b5228; stroke-width: 2; fill: none; }
+.dwg .hole { fill: #f5f2ea; stroke: #5a4520; stroke-width: 1; }
+.dwg .gi { fill: #a4afb5; stroke: #2c3a42; stroke-width: 1.2; }
+.dwg .steel { fill: #56636a; stroke: #1f2a30; stroke-width: 1; }
+.dwg .steel2 { fill: #f5f2ea; stroke: #1f2a30; stroke-width: 1.4; }
+.dwg .hid { fill: none; stroke: #2c3a42; stroke-width: 1; stroke-dasharray: 4 3; }
+.dwg .alu, .dwg .alu2 { fill: #c6ccd0; stroke: #39454c; stroke-width: 1.1; }
+.dwg .alu2 { fill: none; stroke-width: 3; stroke-linejoin: round; }
+.dwg .poly { fill: #d8ecf8; stroke: #2f86c9; stroke-width: 1.1; }
+.dwg .flute { stroke: #7fb6dc; stroke-width: .8; fill: none; }
+.dwg .film { stroke: #2f86c9; stroke-width: 2.6; fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.dwg .net, .dwg .netv { stroke: #3d8a3a; stroke-width: 1.8; stroke-dasharray: 3 2; fill: none; }
+.dwg .netf { stroke: #3d8a3a; stroke-width: 2.4; stroke-dasharray: 5 2; fill: none; }
+.dwg .wire, .dwg .wire2 { stroke: #39454c; stroke-width: 1.1; fill: none; }
+.dwg .wire2 { stroke-width: 1.6; }
+.dwg .pad { stroke: #333; stroke-width: 4; fill: none; stroke-linecap: round; }
+.dwg .nail { stroke: #1f2a30; stroke-width: 2; fill: none; }
+.dwg .frame { fill: none; stroke: #9aa3a8; stroke-width: 1; stroke-dasharray: 4 3; }
+.dwg .zig { stroke: #1f2a30; stroke-width: 1.6; fill: none; stroke-linejoin: round; }
+.dwg .rope { stroke: #9a7b4f; stroke-width: 1.2; fill: none; }
+.dwg .arr { stroke: #2f86c9; stroke-width: 1.4; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.dwg .water { fill: #a9d6f1; stroke: #2f86c9; stroke-width: 1; }
+.dwg .wp { fill: #2b2b2b; }
+.dwg .tile { fill: #c47454; stroke: #1f2a30; stroke-width: .8; }
+.dwg .grout { stroke: #f1e3d6; stroke-width: 1.4; }
+.dwg .rub { fill: #2b2b2b; }
+.dwg .block { fill: url(#p-conc); stroke: #1f2a30; stroke-width: 1.2; }
+.dwg .brk, .dwg .brk2 { stroke: #1f2a30; stroke-width: 1; fill: none; }
+.dwg .plaster { fill: #ece6da; stroke: #1f2a30; stroke-width: .6; }
+.dwg .clamp { fill: #7c878d; stroke: #1f2a30; stroke-width: 1.2; }
+.dwg .turn { fill: #c6ccd0; stroke: #1f2a30; stroke-width: 1.2; }
+.dwg .clip { stroke: #1f2a30; stroke-width: 4; fill: none; stroke-linecap: round; }
+.dwg .tie { stroke: #1f2a30; stroke-width: 1.6; fill: none; }
+.dwg .hole2 { fill: #f5f2ea; stroke: #1f2a30; stroke-width: 1; }
+.dwg .pipe { stroke: #56636a; stroke-width: 8; fill: none; }
+.dwg .crate { fill: #5b8fb8; stroke: #1f2a30; stroke-width: 1; }
+.dwg .thin { stroke: #1f2a30; stroke-width: .6; fill: none; }
+.dwg .bag { fill: #2c2c2c; stroke: #111; stroke-width: 1; }
+.dwg .soil3 { stroke: #8a6a45; stroke-width: 3; fill: none; }
+.dwg .fleece { stroke: #2f86c9; stroke-width: 1.4; stroke-dasharray: 6 3; fill: none; }
+.dwg .lawn { stroke: #3d8a3a; stroke-width: 1.4; fill: none; }
+.dwg .tape { stroke: #8d969b; stroke-width: 4; }
+.dwg .tape2 { stroke: #e0a92a; stroke-width: 4; stroke-dasharray: 2 1.5; }
+.dwg .hole3 { fill: #f5f2ea; stroke: none; }
+.dwg .gutter { fill: #c6ccd0; stroke: #39454c; stroke-width: 1.1; }
+.dwg .pipe2 { fill: #c6ccd0; stroke: #39454c; stroke-width: 1; }
+.dwg .hose { stroke: #39454c; stroke-width: 3; fill: none; }
+.dwg .barrel { fill: #4f7a45; stroke: #233a1f; stroke-width: 1.2; }
+.dwg .barrel2 { fill: #3c6235; stroke: #233a1f; stroke-width: 1; }
+.dwg .paver { fill: url(#p-conc); stroke: #1f2a30; stroke-width: 1; }
+.dwg .can { fill: #6ba0c9; stroke: #1f2a30; stroke-width: 1; }
+.dwg .opener { stroke: #56636a; stroke-width: 3; fill: none; }
+.dwg .snow { fill: #fff; stroke: #8fb0c8; stroke-width: 1.2; }
+.dwg .bubble { stroke: #2f86c9; stroke-width: 2; stroke-dasharray: 1 3; stroke-linecap: round; fill: none; }
+.dwg .prop { stroke: #56636a; stroke-width: 3; stroke-dasharray: 8 4; fill: none; }
+.dwg .heater { fill: #e7e2d6; stroke: #1f2a30; stroke-width: 1.2; }
+.dwg .dim path { stroke: #1f2a30; stroke-width: .7; fill: none; }
+.dwg .dim text { font: 9px var(--mono); fill: #1f2a30; }
+.dwg .ld { stroke: #e0662a; stroke-width: 1; fill: none; }
+.dwg .ldt { fill: #e0662a; }
+.dwg .co circle { fill: #e0662a; stroke: #fff; stroke-width: 1; }
+.dwg .co text { fill: #fff; font: 600 9.5px var(--mono); text-anchor: middle; dominant-baseline: middle; }
+.dwg .col { fill: url(#p-conc); stroke: #1f2a30; stroke-width: 1.2; }
