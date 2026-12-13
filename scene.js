@@ -8,7 +8,7 @@ import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { MOBILE, HQ, FORCED, T, rep, seamless, blob, makeSky, LEAF, leafMat, foliage, strip, cropGeo, rosetteGeo, uWind } from './gfx.js?v=19';
+import { MOBILE, HQ, FORCED, T, rep, seamless, blob, makeSky, LEAF, leafMat, foliage, strip, cropGeo, rosetteGeo, uWind } from './gfx.js?v=20';
 
 const __t0 = performance.now();
 const canvas = document.getElementById('scene');
@@ -662,11 +662,13 @@ const snowMats = [], roofMats = [];
 const SNOW = new THREE.Color('#f2f5f7');
 // roof UVs are in metres: one rooftile texture tile holds 8 × 8 clay tiles of about 30 × 33 cm
 const tileDe = rep(T.rooftile(), 1 / 2.4, 1 / 2.64), snowRf = rep(T.snow(), 1 / 3.5, 1 / 3.5);
-function roofMat(c) { const m = MT(c, tileDe, { side: THREE.DoubleSide, roughness: 0.8 }); m.color.lerp(new THREE.Color('#ffa070'), 0.4); m.userData.base = m.color.clone(); roofMats.push(m); return m; }
+// German roof colours: anthracite concrete tiles, dark engobed clay, slate; muted, no orange cast
+const ROOF = { anth: '#5b5e63', clay: '#8d4c3c', brown: '#6e4639', slate: '#4c5257' };
+function roofMat(c) { const m = MT(c, tileDe, { side: THREE.DoubleSide, roughness: 0.82 }); m.userData.base = m.color.clone(); roofMats.push(m); return m; }
 // shared materials for the German houses: zinc gutters and downpipes, window sills
 const zincM = M('#9aa1a4', { metalness: .6, roughness: .38, envMapIntensity: 1 }), sillM = M('#e9e5dc');
 const glassDe = M('#2c3a44', { roughness: .04, metalness: .75, envMapIntensity: 1.4 }), frameDe = M('#f4f2ec', { roughness: .5 });
-const sockelM = MT('#a9a49b', T.concrete()), boardM = M('#f1eee6', { roughness: .7 }), shutterM = M('#3f6a4a', { roughness: .6 }), capM = M('#5f6266', { roughness: .6 });
+const sockelM = MT('#9e9b95', T.concrete()), boardM = M('#f1eee6', { roughness: .7 }), shutterM = M('#3d4146', { roughness: .6 }), capM = M('#4e5156', { roughness: .6 });
 // a casement window seen from outside: glass just proud of the wall, a white frame with a mullion and transom, a sill;
 // (x, y) is its centre on a wall whose outward normal is (nx, nz); along = position along that wall
 function deWindow(B, wx, wz, nx, nz, y, ww = 1.2, wh = 1.4, shutters = false) {
@@ -725,7 +727,7 @@ function deHouse(w, d, h, wall, roofC, opts = {}) {
   });
   // front door with frame, a step and a small canopy
   const doorY = small ? 0 : .3, doorH = small ? 1.9 : 2.15;
-  if (!opts.barn) B.box(M(opts.doorC || '#5a3a24'), small ? .9 : 1.05, doorH, .08, dx, doorY + doorH / 2, d / 2 + .04);
+  if (!opts.barn) B.box(M(opts.doorC || '#3f4246'), small ? .9 : 1.05, doorH, .08, dx, doorY + doorH / 2, d / 2 + .04);
   if (!small) {
     B.box(frameDe, 1.25, .09, .1, dx, doorY + doorH + .045, d / 2 + .05);
     [-1, 1].forEach(k => B.box(frameDe, .09, doorH, .1, dx + k * .58, doorY + doorH / 2, d / 2 + .05));
@@ -735,7 +737,7 @@ function deHouse(w, d, h, wall, roofC, opts = {}) {
   // half-timbered frame (Fachwerk): posts, rails and braces, just proud of the wall
   // posts flank every window and the door, rails run under the sills and over the lintels, braces sit in the corner bays
   if (opts.timber) {
-    const tm = M('#4a3222'), zf = d / 2 + .03, xs = [];
+    const tm = M('#3a2b22', { roughness: .85 }), zf = d / 2 + .03, xs = [];
     for (let x = -w / 2 + 1.4; x <= w / 2 - 1.2; x += 2.4) xs.push(x);
     // the opening of the door (frame and step included) stays clear of timber below the first-floor rail
     const dL = dx - .75, dR = dx + .75, dTop = 2.75, ys = [];
@@ -756,7 +758,7 @@ function deHouse(w, d, h, wall, roofC, opts = {}) {
   }
   // barn: a big double door of vertical boards under a lintel beam
   if (opts.barn) {
-    const bm = M('#5b3a22', { roughness: .85 }), jm = M('#4a2e1a'), lm = M('#3a2414'), dw = 3.4, dh = 3.6;
+    const bm = M('#5a4a3c', { roughness: .88 }), jm = M('#46392e'), lm = M('#342a22'), dw = 3.4, dh = 3.6;
     B.box(bm, dw, dh, .08, 0, dh / 2, d / 2 + .04);
     for (let x = -dw / 2 + .15; x < dw / 2; x += .3) B.box(jm, .03, dh - .1, .02, x, dh / 2, d / 2 + .095);
     B.box(lm, dw + .5, .22, .14, 0, dh + .11, d / 2 + .07);
@@ -764,7 +766,7 @@ function deHouse(w, d, h, wall, roofC, opts = {}) {
   }
   if (opts.chimney) {
     const cx = w * .25, cz = -d * .15, top = h + rh * (1 - Math.abs(cz) / (d / 2)) + .9;
-    B.box(M('#8a4b3a'), .7, top - h, .7, cx, (top + h) / 2, cz); B.box(capM, .86, .08, .86, cx, top + .04, cz);
+    B.box(M('#6f6058'), .7, top - h, .7, cx, (top + h) / 2, cz); B.box(capM, .86, .08, .86, cx, top + .04, cz);
   }
   B.flush(g);
   return g;
@@ -781,7 +783,7 @@ function deBlock(w, h, d, x, z, wall, roofC) {
   B.flush(g);
   g.position.set(x, 0, z); return g;
 }
-const leafDe = [LM('#5f9440'), LM('#70a548'), LM('#4d8238')], coniferM = MT('#5d9a62', rep(T.grass(), 3, 2)), trunkM = MT('#a08468', rep(T.wood(), 1, .3));
+const leafDe = [LM('#5f9440'), LM('#70a548'), LM('#4d8238')], coniferM = MT('#4d7a55', rep(T.grass(), 3, 2)), trunkM = MT('#a08468', rep(T.wood(), 1, .3));
 const crowns = [], bareBranches = [];
 function decid(x, z, s = 1) {
   const g = new THREE.Group();
@@ -801,7 +803,7 @@ function conifer(x, z, s = 1) {
 }
 function hedge(x1, z1, x2, z2, h = 1.6) {
   const len = Math.hypot(x2 - x1, z2 - z1);
-  const m = new THREE.Mesh(new THREE.BoxGeometry(len, h, .9), MT('#7fae6c', rep(T.grass(), Math.max(1, Math.round(len / 2)), 1))); m.position.set((x1 + x2) / 2, h / 2, (z1 + z2) / 2); m.rotation.y = -Math.atan2(z2 - z1, x2 - x1); m.castShadow = true; return m;
+  const m = new THREE.Mesh(new THREE.BoxGeometry(len, h, .9), MT('#66895a', rep(T.grass(), Math.max(1, Math.round(len / 2)), 1))); m.position.set((x1 + x2) / 2, h / 2, (z1 + z2) / 2); m.rotation.y = -Math.atan2(z2 - z1, x2 - x1); m.castShadow = true; return m;
 }
 function fence(x1, z1, x2, z2, h = 1.0, c = '#b28a5a', step = .5) { // slatted wooden fence
   const g = new THREE.Group(), fm = MT(c, rep(T.wood(), 1 / 6, .5)), len = Math.hypot(x2 - x1, z2 - z1), n = Math.floor(len / step);
@@ -812,22 +814,22 @@ function fence(x1, z1, x2, z2, h = 1.0, c = '#b28a5a', step = .5) { // slatted w
 }
 // --- City: row of terraced houses (Reihenhäuser) + apartment blocks behind, narrow plots with fences
 for (let i = -3; i <= 3; i++) {
-  const c = ['#e9dfcf', '#d9c3a5', '#efe8dc', '#cfb6a0', '#e2d6c6', '#d6cbbb', '#ece2d2'][i + 3];
-  const h = deHouse(6, 9, 6.5, c, i % 2 ? '#8a3c2c' : '#6d3226', { doorX: 1.6, chimney: i % 3 === 0, oL: i === -3 ? 0.5 : 0, oR: i === 3 ? 0.5 : 0 });
+  const c = ['#e8e4dc', '#d4d1c9', '#e6dfd0', '#ccd0c6', '#ece8e0', '#d6d2c9', '#e1dbce'][i + 3];
+  const h = deHouse(6, 9, 6.5, c, i % 2 ? ROOF.anth : ROOF.clay, { doorX: 1.6, chimney: i % 3 === 0, oL: i === -3 ? 0.5 : 0, oR: i === 3 ? 0.5 : 0 });
   h.position.set(i * 6, 0, -16); deCity.add(h);
 }
 // plot fences between the terraced houses; the two around the greenhouse plot jog outwards so they clear the greenhouse and its base
 for (let i = -3; i <= 4; i++) {
   const x = i * 6 - 3;
-  if (Math.abs(x) !== 3) { deCity.add(fence(x, -11.5, x, 8.3, 1.6, '#8f6b46', .35)); continue; }
+  if (Math.abs(x) !== 3) { deCity.add(fence(x, -11.5, x, 8.3, 1.6, '#6d7380', .35)); continue; }
   const xo = Math.sign(x) * 5.4;
-  deCity.add(fence(x, -11.5, x, -9.3, 1.6, '#8f6b46', .35), fence(x, -9.3, xo, -9.3, 1.6, '#8f6b46', .35), fence(xo, -9.3, xo, 8.3, 1.6, '#8f6b46', .35));
+  deCity.add(fence(x, -11.5, x, -9.3, 1.6, '#6d7380', .35), fence(x, -9.3, xo, -9.3, 1.6, '#6d7380', .35), fence(xo, -9.3, xo, 8.3, 1.6, '#6d7380', .35));
 }
-[[-26, -36, 15.5], [0, -40, 18.6], [26, -36, 15.5], [-44, -14, 12.4], [44, -16, 15.5]].forEach(([x, z, h], k) => { deCity.add(deBlock(14, h, 10, x, z, ['#e6ddd0', '#d8cdbd', '#efe7da'][k % 3], ['#8a3c2c', '#5c5f63', '#6d3226'][k % 3])); });
+[[-26, -36, 15.5], [0, -40, 18.6], [26, -36, 15.5], [-44, -14, 12.4], [44, -16, 15.5]].forEach(([x, z, h], k) => { deCity.add(deBlock(14, h, 10, x, z, ['#e4e0d8', '#cfccc4', '#e9e3d6'][k % 3], [ROOF.clay, ROOF.anth, ROOF.slate][k % 3])); });
 [[-12, 3], [12, 5], [-18, -4], [18, -6]].forEach(([x, z]) => deCity.add(decid(x, z, .8)));
 // --- Suburb: detached family house, garage, hedges, neighbours
-const fam = deHouse(11, 9, 5.6, '#f1ece2', '#7c3528', { doorX: -2, chimney: true, roofH: 4.2 }); fam.position.set(0, 0, -16); deSub.add(fam);
-const garage = new THREE.Mesh(new THREE.BoxGeometry(4, 3, 7), MT('#dcd5c8', rep(T.plaster(), 2, 1))); garage.position.set(9, 1.5, -15); garage.castShadow = true; deSub.add(garage);
+const fam = deHouse(11, 9, 5.6, '#ece8e0', ROOF.anth, { doorX: -2, chimney: true, roofH: 4.2 }); fam.position.set(0, 0, -16); deSub.add(fam);
+const garage = new THREE.Mesh(new THREE.BoxGeometry(4, 3, 7), MT('#d5d2cb', rep(T.plaster(), 2, 1))); garage.position.set(9, 1.5, -15); garage.castShadow = true; deSub.add(garage);
 // garage: sectional door with panel joints, a sheet-metal roof edge (Attika) and a downpipe
 { const GBt = batcher(), gz = -15 + 3.5, doorM = M('#e9e6df', { roughness: .45, metalness: .2 }), jointM = M('#b9b6ae');
   GBt.box(doorM, 2.5, 2.1, .06, 9, 1.05, gz + .03);
@@ -837,45 +839,45 @@ const garage = new THREE.Mesh(new THREE.BoxGeometry(4, 3, 7), MT('#dcd5c8', rep(
   GBt.flush(deSub);
   deSub.add(rod(V(10.9, 2.95, gz + .08), V(10.9, 0, gz + .08), .045, zincM)); }
 deSub.add(hedge(-10, -12, -10, 8), hedge(10, -11, 10, 8));
-[[-26, -18, '#e8e2d6', '#5c5f63'], [26, -18, '#efe6d3', '#7c3528'], [-30, 12, '#e4dccd', '#6d3226'], [30, 14, '#f1ece2', '#5c5f63']].forEach(([x, z, w, r]) => { const h = deHouse(10, 9, 5.4, w, r, { roofH: 4 }); h.position.set(x, 0, z); h.rotation.y = z > 0 ? Math.PI : 0; deSub.add(h); });
+[[-26, -18, '#e6e2da', ROOF.slate], [26, -18, '#e9e2d3', ROOF.clay], [-30, 12, '#dcd8cf', ROOF.brown], [30, 14, '#efebe3', ROOF.anth]].forEach(([x, z, w, r]) => { const h = deHouse(10, 9, 5.4, w, r, { roofH: 4 }); h.position.set(x, 0, z); h.rotation.y = z > 0 ? Math.PI : 0; deSub.add(h); });
 [[-8.2, 5], [7, -6], [-16, 2], [16, 4], [-14, -26], [14, -28]].forEach(([x, z], k) => deSub.add(k % 3 === 2 ? conifer(x, z) : decid(x, z)));
 // --- Village: half-timbered farmhouse, barn, orchard, fields, church tower
-const farm = deHouse(12, 9, 5.4, '#f3eee4', '#8a3c2c', { doorX: 2, timber: true, roofH: 5, floors: 2 }); farm.position.set(-2, 0, -17); deVil.add(farm);
-const barn = deHouse(10, 12, 6, '#8c5a3a', '#6d3226', { roofH: 5.5, doorC: '#4a2e1c', wood: true, barn: true }); barn.rotation.y = Math.PI / 2; barn.position.set(-18, 0, -8); deVil.add(barn);
-const fieldCols = ['#8f7a4e', '#b9a456', '#6f8f3e', '#a68d5c'];
+const farm = deHouse(12, 9, 5.4, '#f1ede4', ROOF.clay, { doorX: 2, timber: true, roofH: 5, floors: 2 }); farm.position.set(-2, 0, -17); deVil.add(farm);
+const barn = deHouse(10, 12, 6, '#6e5c4b', ROOF.brown, { roofH: 5.5, doorC: '#3f3329', wood: true, barn: true }); barn.rotation.y = Math.PI / 2; barn.position.set(-18, 0, -8); deVil.add(barn);
+const fieldCols = ['#857a5f', '#aea06c', '#6b8150', '#978a6c'];
 const fieldN = rep(T.tin(), 5 / 3, 1);
 for (let i = 0; i < 8; i++) { const f = new THREE.Mesh(new THREE.PlaneGeometry(14, 40), M(fieldCols[i % 4], { normalMap: fieldN.normalMap, normalScale: new THREE.Vector2(.4, .4) })); f.rotation.x = -Math.PI / 2; f.position.set(14 + (i % 4) * 14.2, 0.02, -30 + Math.floor(i / 4) * 41); f.userData.field = true; f.userData.base = fieldCols[i % 4]; deVil.add(f); snowMats.push(f); }
 const church = new THREE.Group();
 const ct = new THREE.Mesh(new THREE.BoxGeometry(3, 12, 3), MT('#efe9dc', rep(T.plaster(), 1, 4))); ct.position.y = 6; church.add(ct);
-const cs = new THREE.Mesh(new THREE.ConeGeometry(2.3, 6, 4), roofMat('#4b5a52')); cs.position.y = 15; cs.rotation.y = Math.PI / 4; church.add(cs);
-const nave = deHouse(6, 12, 6, '#efe9dc', '#7a3a2a', { roofH: 4, floors: 1 }); nave.rotation.y = Math.PI / 2; nave.position.set(0, 0, 8); church.add(nave);
+const cs = new THREE.Mesh(new THREE.ConeGeometry(2.3, 6, 4), roofMat('#4a5752')); cs.position.y = 15; cs.rotation.y = Math.PI / 4; church.add(cs);
+const nave = deHouse(6, 12, 6, '#ebe6da', ROOF.slate, { roofH: 4, floors: 1 }); nave.rotation.y = Math.PI / 2; nave.position.set(0, 0, 8); church.add(nave);
 church.position.set(-38, 0, -48); deVil.add(church);
 for (let i = 0; i < 8; i++) deVil.add(decid(9 + (i % 4) * 4, -6 + Math.floor(i / 4) * 5, .7));
 [[-12, 6], [-26, 10], [24, 16], [-30, -26], [6, -32]].forEach(([x, z], k) => deVil.add(k % 2 ? conifer(x, z, 1.2) : decid(x, z, 1.1)));
-deVil.add(fence(-10, -11, -10, 8.3, .9, '#9b7a4e', .7), fence(10, -11, 10, -8, .9, '#9b7a4e', .7));
+deVil.add(fence(-10, -11, -10, 8.3, .9, '#767b85', .7), fence(10, -11, 10, -8, .9, '#767b85', .7));
 // --- Front yard (Vorgarten): street, pavement, low fence with gate, letterbox, parked car
 const street = new THREE.Mesh(new THREE.BoxGeometry(140, .06, 6), MT('#d8d8dc', rep(T.asphalt(), 40, 2), { roughness: .9 })); street.position.set(0, .03, 14); street.receiveShadow = true; deFront.add(street);
 for (let x = -60; x < 60; x += 5) { const m = new THREE.Mesh(new THREE.BoxGeometry(2.2, .02, .15), M('#e9e9e3')); m.position.set(x, .07, 14); deFront.add(m); }
 const walk = new THREE.Mesh(new THREE.BoxGeometry(140, .12, 2.4), MT('#b9b6ae', rep(T.concrete(), 60, 1))); walk.position.set(0, .06, 9.9); walk.receiveShadow = true; deFront.add(walk); snowMats.push(walk);
-deFront.add(fence(-12, 8.4, -1.2, 8.4, .9, '#f2efe8', .3), fence(1.2, 8.4, 12, 8.4, .9, '#f2efe8', .3));
-const mb = new THREE.Mesh(new THREE.BoxGeometry(.45, .55, .35), M('#d9b43a')); mb.position.set(1.7, 1.1, 8.4); deFront.add(mb, rod(V(1.7, 0, 8.4), V(1.7, .85, 8.4), .04, M('#555')));
+deFront.add(fence(-12, 8.4, -1.2, 8.4, .9, '#55585d', .3), fence(1.2, 8.4, 12, 8.4, .9, '#55585d', .3));
+const mb = new THREE.Mesh(new THREE.BoxGeometry(.45, .55, .35), M('#3d4045', { metalness: .4, roughness: .4 })); mb.position.set(1.7, 1.1, 8.4); deFront.add(mb, rod(V(1.7, 0, 8.4), V(1.7, .85, 8.4), .04, M('#555')));
 const car = new THREE.Group();
-const cb = new THREE.Mesh(new THREE.BoxGeometry(4.2, .9, 1.8), new THREE.MeshPhysicalMaterial({ color: '#2f63a0', roughness: .3, metalness: .5, clearcoat: 1, clearcoatRoughness: .08, envMapIntensity: 1.4 })); cb.position.y = .75; car.add(cb);
+const cb = new THREE.Mesh(new THREE.BoxGeometry(4.2, .9, 1.8), new THREE.MeshPhysicalMaterial({ color: '#5d636b', roughness: .3, metalness: .6, clearcoat: 1, clearcoatRoughness: .08, envMapIntensity: 1.4 })); cb.position.y = .75; car.add(cb);
 const cc = new THREE.Mesh(new THREE.BoxGeometry(2.2, .7, 1.6), M('#3a4a58', { roughness: .05, metalness: .9, envMapIntensity: 1.8 })); cc.position.set(-.2, 1.5, 0); car.add(cc);
 [[-1.3, .9], [1.3, .9], [-1.3, -.9], [1.3, -.9]].forEach(([x, z]) => { const w = new THREE.Mesh(new THREE.CylinderGeometry(.35, .35, .25, 12), M('#1b1b1b')); w.rotation.x = Math.PI / 2; w.position.set(x, .35, z); car.add(w); });
 car.position.set(7, 0, 12.4); car.castShadow = true; deFront.add(car);
 const lamp = new THREE.Group(); lamp.add(rod(V(0, 0, 0), V(0, 4.5, 0), .07, M('#3b3f44'))); const lh = new THREE.Mesh(new THREE.BoxGeometry(.5, .25, .5), M('#f3e9c6', { emissive: '#3b3420' })); lh.position.y = 4.6; lamp.add(lh); lamp.position.set(-8, 0, 11.3); deFront.add(lamp);
 // --- Back yard (Hinterhof / Garten): terrace, rotary washing line, shed, compost, rear fence
-const terr = new THREE.Mesh(new THREE.BoxGeometry(8, .14, 3.2), MT('#c9beb0', rep(T.concrete(), 4, 2))); terr.position.set(0, .07, -9.82); terr.receiveShadow = true; deBack.add(terr); snowMats.push(terr);
-const shed = deHouse(3, 2.2, 2.2, '#7d5b3d', '#5a5f58', { roofH: .9, wood: true }); shed.rotation.y = -Math.PI / 2; shed.position.set(-7.2, 0, -3);   // fits between the plot fences in the city deBack.add(shed);
+const terr = new THREE.Mesh(new THREE.BoxGeometry(8, .14, 3.2), MT('#bcb9b2', rep(T.concrete(), 4, 2))); terr.position.set(0, .07, -9.82); terr.receiveShadow = true; deBack.add(terr); snowMats.push(terr);
+const shed = deHouse(3, 2.2, 2.2, '#6a5b4c', ROOF.anth, { roofH: .9, wood: true }); shed.rotation.y = -Math.PI / 2; shed.position.set(-7.2, 0, -3);   // fits between the plot fences in the city deBack.add(shed);
 const spin = new THREE.Group(); spin.add(rod(V(0, 0, 0), V(0, 1.9, 0), .04, M('#cfd3d6')));
 for (let k = 0; k < 4; k++) spin.add(rod(V(0, 1.8, 0), V(Math.cos(k * Math.PI / 2) * 1.3, 1.95, Math.sin(k * Math.PI / 2) * 1.3), .02, M('#cfd3d6')));
 spin.position.set(-7.3, 0, 1.9); deBack.add(spin);
-const comp = new THREE.Mesh(new THREE.BoxGeometry(1.2, .9, 1.2), M('#4c6b3a')); comp.position.set(-7.5, .45, -6); deBack.add(comp);
-deBack.add(fence(-12, 8.4, 12, 8.4, 1.7, '#8f6b46', .3));
+const comp = new THREE.Mesh(new THREE.BoxGeometry(1.2, .9, 1.2), M('#5d5042', { roughness: .9 })); comp.position.set(-7.5, .45, -6); deBack.add(comp);
+deBack.add(fence(-12, 8.4, 12, 8.4, 1.7, '#6d7380', .3));
 // flower bed (summer) and snowman (winter)
 const flowers = new THREE.Group();
-const flowerCols = ['#e94c6f', '#f2c14e', '#a46be0', '#ffffff', '#ef7b3b'];
+const flowerCols = ['#d65a72', '#e6c35c', '#9a74c8', '#f4f1ea', '#df8a55'];
 { const FB = batcher(), stemM = M('#4f7a34', { roughness: .8 });
   for (let i = 0; i < 40; i++) {
     const x = -8 + (i % 20) * .8, z = i < 20 ? 7.6 : -7.3; if (Math.abs(x) < 1) continue;   // leave the garden path free
@@ -1076,10 +1078,11 @@ function applyTheme(key) {
   ground.position.y = cityM ? -ROOF_DROP : 0;
   path.visible = !cityM;
   // in Germany the garden path stops at the garden fence (z 8.4) instead of running over the pavement and street
+  path.material.color.set(de ? '#c3c0b9' : '#f2e2c8');
   { const end = de ? 8.35 : 16; path.scale.z = (end - 6) / 10; path.position.z = (6 + end) / 2; }
   scene.fog.near = cityM ? 30 : 36; scene.fog.far = cityM ? 125 : 135;
   net.children.forEach(m => { m.material.map = de ? null : m.userData.map || m.material.map; if (!m.userData.map && !de) {} m.material.color.set(de ? '#eef6ff' : '#cfe9c0'); m.material.needsUpdate = true; });
-  tankBody.material.color.set(de ? '#2f5a35' : '#2a6fb0');
+  tankBody.material.color.set(de ? '#3c4a40' : '#2a6fb0');
   arrow.rotation.z = de ? -Math.PI / 2 : 0;
   arrow.position.set(de ? 8.2 : 0, 0.06, de ? 0 : -8.2);
   nsLine.rotation.z = de ? Math.PI / 2 : 0;
