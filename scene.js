@@ -8,7 +8,7 @@ import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { MOBILE, HQ, FORCED, T, rep, seamless, blob, makeSky, LEAF, leafMat, foliage, strip, cropGeo, rosetteGeo, uWind } from './gfx.js?v=20';
+import { MOBILE, HQ, FORCED, T, rep, seamless, blob, makeSky, LEAF, leafMat, foliage, strip, cropGeo, rosetteGeo, uWind } from './gfx.js?v=21';
 
 const __t0 = performance.now();
 const canvas = document.getElementById('scene');
@@ -24,17 +24,17 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio, HQ ? 1.5 : 1.75));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.18;
+renderer.toneMappingExposure = 1.1;
 
 const scene = new THREE.Scene();
-const SKY_WARM = new THREE.Color('#f2c08a'), SKY_NOON = new THREE.Color('#9ccbee');
+const SKY_WARM = new THREE.Color('#e6d6c0'), SKY_NOON = new THREE.Color('#bfccd3');   // soft linen haze to misty blue-grey
 scene.background = SKY_WARM.clone();
 scene.fog = new THREE.Fog(SKY_WARM.clone(), 30, 85);
 
 const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 400);
 let composer = null, useComposer = false;
 const sky = makeSky(); scene.add(sky.mesh);
-const SKY_TOP_WARM = new THREE.Color('#4f86d6'), SKY_TOP_NOON = new THREE.Color('#2b6fd6'), SKY_TOP_CITY = new THREE.Color('#4f8ad0'), SKY_TOP_WIN_A = new THREE.Color('#7f9fc8'), SKY_TOP_WIN_B = new THREE.Color('#8fb0d8');
+const SKY_TOP_WARM = new THREE.Color('#7f97ad'), SKY_TOP_NOON = new THREE.Color('#6a8aa8'), SKY_TOP_CITY = new THREE.Color('#7b93a8'), SKY_TOP_WIN_A = new THREE.Color('#7f9fc8'), SKY_TOP_WIN_B = new THREE.Color('#8fb0d8');
 let topA = SKY_TOP_WARM, topB = SKY_TOP_NOON;
 const controls = new OrbitControls(camera, canvas);
 controls.enabled = false;
@@ -1047,7 +1047,7 @@ let shift = 0;
 let isDe = null, mode = null, themeKey = null;
 const BAMBOO = new THREE.Color('#c9a15f'), ALU = new THREE.Color('#c3c9ce');
 const GI = new THREE.Color('#9da6ab');
-const GROUND_BD = new THREE.Color('#c6d2a8'), GROUND_SUM = new THREE.Color('#eef5dc'), GROUND_WIN = new THREE.Color('#ffffff');
+const GROUND_BD = new THREE.Color('#c2c6a8'), GROUND_SUM = new THREE.Color('#dfe3cf'), GROUND_WIN = new THREE.Color('#ffffff');
 const SKY_W_WARM = new THREE.Color('#d9dfe8'), SKY_W_NOON = new THREE.Color('#dfe8f2');
 let skyA = SKY_WARM, skyB = SKY_NOON, winter = false;
 function applyTheme(key) {
@@ -1159,7 +1159,7 @@ function apply(s, t) {
   const sa = 0.25 + s.sun * 1.0;
   sun.position.set(Math.cos(sa) * 30 + 10, Math.sin(sa) * 32 + 4, -18 + s.sun * 4);
   sunBall.position.copy(sun.position).multiplyScalar(1.9);
-  sun.color.set('#ffc98a').lerp(new THREE.Color('#fffaf0'), s.sun);
+  sun.color.set('#ffd8b0').lerp(new THREE.Color('#fff8ee'), s.sun);
   sun.intensity = (2.3 + s.sun * 0.9) * (winter ? 1.05 : 1);
   scene.background.copy(skyA).lerp(skyB, s.sun);
   scene.fog.color.copy(scene.background);
