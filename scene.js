@@ -7,7 +7,8 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { MOBILE, HQ, FORCED, T, rep, blob, makeSky, LEAF, leafMat, foliage, strip, cropGeo, uWind } from './gfx.js?v=14';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { MOBILE, HQ, FORCED, T, rep, seamless, blob, makeSky, LEAF, leafMat, foliage, strip, cropGeo, uWind } from './gfx.js?v=15';
 
 const __t0 = performance.now();
 const canvas = document.getElementById('scene');
@@ -56,7 +57,13 @@ sunBall.visible = false;
 
 // ---------- helpers ----------
 const M = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.85, metalness: 0, envMapIntensity: 0.6, ...o });
-const MT = (color, t, o = {}) => M(color, { map: t.map, normalMap: t.normalMap, ...o });
+// textured material; isotropic textures (grass, concrete, plaster…) are mapped seamlessly in world space,
+// o.tri = metres per tile forces that for others (e.g. board walls), o.tri = false keeps the mesh UVs
+const MT = (color, t, o = {}) => {
+  const { tri, ...rest } = o, m = M(color, { map: t.map, normalMap: t.normalMap, ...rest });
+  const metres = tri === undefined ? t.map.userData.tri : tri;
+  return metres ? seamless(m, metres) : m;
+};
 const LM = (color) => M(color, { vertexColors: true, roughness: 0.8 }); // leaves
 // leaf-card materials (alpha-cut textures): tree crowns, bamboo, crops, palms, bananas
 const crownMats = ['#ffffff', '#e6f0d2', '#d4e4c0'].map(c => leafMat(LEAF.cluster(), { color: c }));
@@ -76,6 +83,7 @@ function rod(a, b, r, mat) {
   const uv = geo.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setY(i, uv.getY(i) * len * 1.6);
   geo.translate(0, len / 2, 0); // pivot at base so scale.y "grows" the rod
   const m = new THREE.Mesh(geo, mat);
+  m.userData.len = len; m.userData.r = r; m.userData.cyl = geo;
   m.position.copy(a);
   m.quaternion.setFromUnitVectors(up, dir.normalize());
   m.castShadow = true; m.receiveShadow = true;
@@ -92,6 +100,37 @@ function quad(pts, mat) {
   return new THREE.Mesh(g, mat);
 }
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
+// quad with UVs in metres (u along the first edge, v across it), for textures that must keep their real size
+function quadM(pts, mat) {
+  const m = quad(pts, mat), p0 = pts[0], e1 = pts[1].clone().sub(p0).normalize(), t = pts[pts.length - 1].clone().sub(p0);
+  const e2 = t.sub(e1.clone().multiplyScalar(t.dot(e1))).normalize(), uv = m.geometry.attributes.uv;
+  pts.forEach((p, i) => { const d = p.clone().sub(p0); uv.setXY(i, d.dot(e1), d.dot(e2)); });
+  return m;
+}
+// box from a to b (its length runs along a→b; tx is its size across, tz its depth); the minimal rotation from +y
+// keeps the box square to the world when a→b lies in a vertical plane
+function beam(a, b, tx, tz, mat) {
+  const dir = b.clone().sub(a), len = dir.length();
+  const m = new THREE.Mesh(new THREE.BoxGeometry(tx, len, tz), mat);
+  m.position.copy(a).add(b).multiplyScalar(.5); m.quaternion.setFromUnitVectors(up, dir.normalize());
+  m.castShadow = m.receiveShadow = true; return m;
+}
+// collects many small boxes per material and merges them into one mesh each (windows, frames, boards…),
+// which keeps the number of draw calls low
+function batcher() {
+  const by = new Map(), o = new THREE.Object3D();
+  const add = (mat, geo) => { if (!by.has(mat)) by.set(mat, []); by.get(mat).push(geo); };
+  return {
+    box(mat, sx, sy, sz, x, y, z, ry = 0, rx = 0, rz = 0) {
+      const g = new THREE.BoxGeometry(sx, sy, sz); o.position.set(x, y, z); o.rotation.set(rx, ry, rz); o.scale.set(1, 1, 1); o.updateMatrix(); g.applyMatrix4(o.matrix); add(mat, g);
+    },
+    mesh(mat, geo) { add(mat, geo); },
+    flush(group, shadow = true) {
+      by.forEach((list, mat) => { const m = new THREE.Mesh(mergeGeometries(list.map(g => g.index ? g.toNonIndexed() : g)), mat); m.castShadow = shadow; m.receiveShadow = true; group.add(m); });
+      by.clear();
+    }
+  };
+}
 const clamp01 = x => Math.max(0, Math.min(1, x));
 const ease = t => t * t * (3 - 2 * t);
 function stagger(v, i, n) { return ease(clamp01(v * (n + 2) - i)); }
@@ -232,6 +271,29 @@ gh.add(net);
 const door = new THREE.Group();
 door.add(rod(V(-1, 0, L), V(-1, 2.1, L), 0.06, bambooMat), rod(V(1, 0, L), V(1, 2.1, L), 0.06, bambooMat), rod(V(-1, 2.1, L), V(1, 2.1, L), 0.06, bambooMat));
 gh.add(door);
+// German version: the frame is made of rectangular aluminium profiles, so the round rods swap to box sections
+const frameRods = [...posts, ...rafters, ...door.children];
+function frameProfiles(box) {
+  frameRods.forEach(m => {
+    const u = m.userData;
+    if (box && !u.box) { u.box = new THREE.BoxGeometry(u.r * 1.5, u.len, u.r * 1.5 * (u.r < .08 ? 1.3 : 1)); u.box.translate(0, u.len / 2, 0); }
+    m.geometry = box ? u.box : u.cyl;
+  });
+}
+// German version: glazing bars every 0.6 m that hold the twin-wall polycarbonate sheets (roof and walls)
+const glazeMat = M('#c9ced2', { metalness: .6, roughness: .32, transparent: true, opacity: 0 }), GB = batcher(), glazing = new THREE.Group();
+{
+  const ra = Math.atan2(RIDGE - SIDE, W), rl = Math.hypot(W, RIDGE - SIDE);
+  for (const z of [-5, -2.5, 0, 2.5].flatMap(zb => [zb + .625, zb + 1.25, zb + 1.875])) {   // three bars in each 2.5 m bay
+    [-1, 1].forEach(k => {
+      GB.box(glazeMat, .035, rl, .028, k * W / 2, (SIDE + RIDGE) / 2 + .045, z, 0, 0, k * (Math.PI / 2 - ra));
+      GB.box(glazeMat, .028, SIDE - .1, .035, k * (W + .045), SIDE / 2, z);
+    });
+  }
+  [-1, 1].forEach(k => GB.box(glazeMat, .04, .06, 2 * L, k * (W + .05), .9, 0));   // a mid-height rail on each long wall
+  GB.flush(glazing);
+}
+glazing.visible = false; gh.add(glazing);
 
 // post footings, as drawn in the construction details chapter
 const footings = new THREE.Group(); gh.add(footings);
@@ -325,16 +387,57 @@ function banana(x, z) {
   }
   g.position.set(x, 0, z); return g;
 }
-// tin-roof homestead house
-const house = new THREE.Group();
-const wallMat = MT('#c79a68', rep(T.plaster(), 2, 1));
-const hw = new THREE.Mesh(new THREE.BoxGeometry(6, 2.4, 4), wallMat); hw.position.y = 1.2; hw.castShadow = hw.receiveShadow = true; house.add(hw);
-const plinth = new THREE.Mesh(new THREE.BoxGeometry(6.6, 0.5, 4.6), MT('#a89a88', rep(T.concrete(), 3, 1))); plinth.position.y = 0.25; house.add(plinth);
-const tinMat = MT('#ffffff', rep(T.tin(), 2, 1), { metalness: 0.55, roughness: 0.42, side: THREE.DoubleSide, envMapIntensity: 1 });
-house.add(quad([V(-3.4, 2.3, -2.5), V(3.4, 2.3, -2.5), V(3.4, 3.6, 0), V(-3.4, 3.6, 0)], tinMat));
-house.add(quad([V(3.4, 2.3, 2.5), V(-3.4, 2.3, 2.5), V(-3.4, 3.6, 0), V(3.4, 3.6, 0)], tinMat));
-house.add(quad([V(-3, 2.4, 2), V(3, 2.4, 2), V(0, 3.6, 2.01)], wallMat), quad([V(3, 2.4, -2), V(-3, 2.4, -2), V(0, 3.6, -2.01)], wallMat));
-const door2 = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.8, 0.05), M('#5b3b22')); door2.position.set(0, 0.9 + .25, 2.02); house.add(door2);
+// tin-roof homestead house: a raised mud plinth (bhiti), mud-plastered walls, a two-slope CI-sheet roof with a ridge cap,
+// a lean-to verandah on bamboo posts, a wooden door, barred windows with shutters, and a separate kitchen hut
+const house = new THREE.Group(), HB = batcher();
+const wallMat = MT('#c79a68', T.plaster(), { tri: 1.6 }), mudM = MT('#9c7a58', T.earth(), { tri: 1.1 });
+const PL = .6, WH = 2.4, EV = PL + WH - .1;                       // plinth height, wall height, eaves height
+const plinth = new THREE.Mesh(new THREE.BoxGeometry(7.4, PL, 6.6), mudM); plinth.position.set(0, PL / 2, .9); plinth.castShadow = plinth.receiveShadow = true; house.add(plinth);
+const hw = new THREE.Mesh(new THREE.BoxGeometry(6, WH, 4), wallMat); hw.position.y = PL - .02 + WH / 2; hw.castShadow = hw.receiveShadow = true; house.add(hw);
+// CI sheets: 76 mm corrugation pitch, ridges running down the slope (texture tile = 48 corrugations = 3.66 m, so rust never repeats on one roof)
+const tinMat = MT('#ffffff', rep(T.tin(), 1 / 3.66, 1 / 3.66), { metalness: 0.55, roughness: 0.42, side: THREE.DoubleSide, envMapIntensity: 1 });
+const RT = PL + 3.55;                                              // ridge height
+house.add(quadM([V(-3.45, EV, -2.55), V(3.45, EV, -2.55), V(3.45, RT, 0), V(-3.45, RT, 0)], tinMat));
+house.add(quadM([V(3.45, EV, 2.55), V(-3.45, EV, 2.55), V(-3.45, RT, 0), V(3.45, RT, 0)], tinMat));
+const ridgeM = M('#8d8f8e', { metalness: .6, roughness: .45 }), timbM = M('#6b4a2e', { roughness: .8 }), bambM = MT('#c8a464', T.bamboo());
+// ridge cap: two narrow flashing strips bent over the ridge
+const RA = Math.atan2(RT - EV, 2.55);
+[1, -1].forEach(k => HB.box(ridgeM, 7.04, .025, .24, 0, RT - Math.sin(RA) * .12 + .03, k * Math.cos(RA) * .12, 0, k * RA, 0));
+// barge boards along both gables and a fascia under each eave
+[-3.47, 3.47].forEach(x => [1, -1].forEach(sd => house.add(beam(V(x, EV - .04, sd * 2.57), V(x, RT + .02, 0), .05, .16, timbM))));
+// gable ends: mud-plastered triangles closing the roof space on top of the two end walls
+[3, -3].forEach(x => house.add(quad(x > 0 ? [V(x, PL + WH - .02, 2), V(x, PL + WH - .02, -2), V(x, RT - .08, 0)] : [V(x, PL + WH - .02, -2), V(x, PL + WH - .02, 2), V(x, RT - .08, 0)], wallMat)));
+// lean-to verandah roof on bamboo posts in front of the door
+const VZ0 = 2.5, VZ1 = 4.25, VY0 = EV - .14, VY1 = PL + 2.05;
+house.add(quadM([V(3.3, VY1, VZ1), V(-3.3, VY1, VZ1), V(-3.3, VY0, VZ0), V(3.3, VY0, VZ0)], tinMat));
+[-3.1, -1.1, 1.1, 3.1].forEach(x => house.add(rod(V(x, PL, VZ1 - .2), V(x, VY1 + .04, VZ1 - .2), .065, bambM)));
+house.add(beam(V(-3.3, VY1 - .04, VZ1 - .2), V(3.3, VY1 - .04, VZ1 - .2), .1, .12, bambM));
+// wooden door in a heavy frame, and a mud step
+HB.box(timbM, 1.2, 2, .12, 0, PL + 1, 2.03); HB.box(M('#5b3b22'), .95, 1.84, .06, 0, PL + .94, 2.1);
+HB.box(M('#4a2f1b'), .03, 1.84, .02, 0, PL + .94, 2.135);
+HB.box(mudM, 1.4, .3, .6, 0, .15, 4.5);
+// windows: an iron-barred opening with two wooden shutters swung open
+const barM = M('#2b2d2f', { metalness: .7, roughness: .5 }), voidM = M('#1d1712', { roughness: 1 }), shutM = M('#6a4a2c', { roughness: .8 });
+function ruralWin(x, z, nx, nz) {
+  const ry = nx ? Math.PI / 2 : 0, P = (o, a, y, sx, sy, sz, m) => HB.box(m, sx, sy, sz, x + nx * o + (nx ? 0 : a), y, z + nz * o + (nx ? a : 0), ry);
+  const y = PL + 1.35;
+  P(.005, 0, y, .9, .9, .02, voidM);
+  P(.045, 0, y + .5, 1.1, .1, .08, timbM); P(.045, 0, y - .5, 1.1, .1, .08, timbM);
+  [-1, 1].forEach(k => P(.045, k * .5, y, .1, .9, .08, timbM));
+  for (let b = -.32; b <= .33; b += .16) P(.03, b, y, .022, .9, .022, barM);
+  [-1, 1].forEach(k => P(.09, k * .72, y, .44, .86, .03, shutM));
+}
+[-1.9, 1.9].forEach(x => { ruralWin(x, 2, 0, 1); ruralWin(x, -2, 0, -1); });
+[3, -3].forEach(x => ruralWin(x, 0, Math.sign(x), 0));
+HB.flush(house);
+// kitchen hut (rannaghor) beside the house: bamboo-mat walls under a thatched lean-to
+const hut = new THREE.Group();
+const matM = MT('#cfae78', T.wood(), { tri: .8 }), thatchM = MT('#b89a5a', T.wood(), { tri: .7, roughness: 1 });
+const hb = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.9, 2.2), matM); hb.position.set(0, PL * .5 + .95, 0); hb.castShadow = true; hut.add(hb);
+const hp = new THREE.Mesh(new THREE.BoxGeometry(3, PL * .5, 2.6), mudM); hp.position.y = PL * .25 - .01; hut.add(hp);
+hut.add(quadM([V(-1.65, PL * .5 + 2.65, -1.5), V(1.65, PL * .5 + 2.65, -1.5), V(1.65, PL * .5 + 2, 1.55), V(-1.65, PL * .5 + 2, 1.55)].reverse(), thatchM));
+hut.add(beam(V(-1.65, PL * .5 + 2.58, -1.5), V(1.65, PL * .5 + 2.58, -1.5), .12, .12, timbM));
+hut.position.set(5.8, 0, 1.2); hut.rotation.y = -.25; house.add(hut);
 house.position.set(-14, 0, -9); house.rotation.y = 0.5; village.add(house);
 const waterN = rep(T.water(), 5, 5);
 const waterMat = new THREE.MeshPhysicalMaterial({ color: '#21504f', roughness: 0.08, metalness: 0.1, normalMap: waterN.normalMap, normalScale: new THREE.Vector2(.3, .3), envMapIntensity: 0.9 });
@@ -352,8 +455,9 @@ village.add(rod(V(-9, .8, 15), V(9, .8, 15), 0.03, M('#b8955a')), rod(V(-9, .4, 
 const city = new THREE.Group(); scene.add(city);
 const ROOF_DROP = 28;
 const topMat = MT('#b9b2a6', rep(T.concrete(), 3, 3));
-// Dhaka facade extras collected as instances: concrete sunshades (chhajja) over every window, AC units under some
-const chhajja = [], acUnits = [];
+// Dhaka facade extras collected as instances: concrete sunshades (chhajja) over every window, AC units under some,
+// slab bands at every floor, corner columns that run up into the parapet, and balconies on some bays
+const chhajja = [], acUnits = [], bands = [], pillars = [], balc = [];
 function building(w, h, d, x, topY, z, base, _wn, bd) {
   const fx = Math.max(1, Math.round(w / 3.2)), fz = Math.max(1, Math.round(d / 3.2)), fy = Math.max(1, Math.round(h / 3.1));
   const a = rep(T.facade(), fx, fy), b = rep(T.facade(), fz, fy);
@@ -362,14 +466,30 @@ function building(w, h, d, x, topY, z, base, _wn, bd) {
   m.position.set(x, topY - h / 2, z); m.castShadow = m.receiveShadow = true;
   if (bd) {
     // windows sit at 12–44 % and 56–88 % of each facade tile, 26–78 % of each storey (see the facade texture)
-    const fh = h / fy, y0 = topY - h, floors = MOBILE ? 6 : 14, col = new THREE.Color(base).multiplyScalar(.92);
+    const fh = h / fy, y0 = topY - h, floors = MOBILE ? 6 : 14, col = new THREE.Color(base).multiplyScalar(.92), f0 = Math.max(0, fy - floors);
+    const bandCol = new THREE.Color(base).multiplyScalar(.86), parTop = bd === 'own' ? 1.85 : 1.38;
+    [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(([sx, sz]) => pillars.push([x + sx * w / 2, (y0 + f0 * fh + topY + parTop) / 2, z + sz * d / 2, topY + parTop - y0 - f0 * fh, col]));
     [[0, 1, w, fx], [0, -1, w, fx], [1, 0, d, fz], [-1, 0, d, fz]].forEach(([nx, nz, len, reps]) => {
       const tw = len / reps, half = nx ? w / 2 : d / 2;
-      for (let f = Math.max(0, fy - floors); f < fy; f++) for (let t = 0; t < reps; t++) for (const c of [.28, .72]) {
-        const along = -len / 2 + (t + c) * tw, ww = .32 * tw;
-        const px = x + (nx ? nx * half : along), pz = z + (nz ? nz * half : along);
-        chhajja.push([px + nx * .21, y0 + (f + .81) * fh, pz + nz * .21, nx ? .42 : ww + .3, nx ? ww + .3 : .42, col]);
-        if (rand3() < .13) acUnits.push([px + nx * .2, y0 + (f + .14) * fh, pz + nz * .2, nx !== 0]);
+      // one bay on some sides has a balcony on every floor (its windows get no sunshade or AC unit)
+      const bb = bd !== 'own' && rand3() < .5 ? Math.floor(rand3() * reps) : -1;
+      for (let f = f0; f < fy; f++) {
+        // slab band; the side bands are a little thinner so no two top faces meet in one plane
+        const yb = y0 + f * fh + .02;
+        if (f > f0) bands.push(nx ? [x + nx * (half + .04), yb, z, .1, .14, d, bandCol] : [x, yb, z + nz * (half + .04), w + .12, .16, .1, bandCol]);
+        for (let t = 0; t < reps; t++) {
+          if (t === bb) {
+            const along = -len / 2 + (t + .5) * tw, px = x + (nx ? nx * (half + .6) : along), pz = z + (nz ? nz * (half + .6) : along);
+            balc.push([px, y0 + f * fh + .06, pz, nx ? 1.2 : tw * .8, nx ? tw * .8 : 1.2, nx, nz, col]);
+            continue;
+          }
+          for (const c of [.28, .72]) {
+            const along = -len / 2 + (t + c) * tw, ww = .32 * tw;
+            const px = x + (nx ? nx * half : along), pz = z + (nz ? nz * half : along);
+            chhajja.push([px + nx * .21, y0 + (f + .81) * fh, pz + nz * .21, nx ? .42 : ww + .3, nx ? ww + .3 : .42, col]);
+            if (rand3() < .13) acUnits.push([px + nx * .2, y0 + (f + .14) * fh, pz + nz * .2, nx !== 0]);
+          }
+        }
       }
     });
   }
@@ -377,7 +497,7 @@ function building(w, h, d, x, topY, z, base, _wn, bd) {
 }
 const rand3 = (() => { let s = 4242; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
 // our building: roof slab top at y = 0
-city.add(building(18, ROOF_DROP, 22, 0, -0.05, 0, '#cfc6b6', '#41505a', true));
+city.add(building(18, ROOF_DROP, 22, 0, -0.05, 0, '#cfc6b6', '#41505a', 'own'));
 // roof surface: terracotta heat tiles with grout lines and weather stains (common on Dhaka roofs)
 const tileTex = rep(T.terracotta(), 4.5, 5.5), tileN = rep(T.terracotta(), 3, 3), concN = rep(T.concrete(), 2, 2);
 // slab sits inside the parapet ring (sides must not share a plane with the facade or the parapet, or they flicker)
@@ -445,6 +565,25 @@ for (let i = 0; i < 46; i++) {
   const ac = new THREE.InstancedMesh(new THREE.BoxGeometry(.8, .55, .3), M('#ffffff', { map: acTex, roughness: .5 }), acUnits.length);
   acUnits.forEach(([x, y, z, side], i) => { dm.position.set(x, y, z); dm.scale.set(1, 1, 1); dm.rotation.y = side ? Math.PI / 2 : 0; dm.updateMatrix(); ac.setMatrixAt(i, dm.matrix); });
   ac.castShadow = true; city.add(ac);
+  const plaster = MT('#ffffff', T.plaster());
+  const inst = (geo, mat, list, set) => { const im = new THREE.InstancedMesh(geo, mat, list.length); list.forEach((r, i) => { set(r); dm.updateMatrix(); im.setMatrixAt(i, dm.matrix); if (r.col) im.setColorAt(i, r.col); }); im.castShadow = im.receiveShadow = true; city.add(im); return im; };
+  dm.rotation.set(0, 0, 0);
+  const bandM = inst(new THREE.BoxGeometry(1, 1, 1), plaster, bands, ([x, y, z, sx, sy, sz]) => { dm.position.set(x, y, z); dm.scale.set(sx, sy, sz); });
+  bands.forEach((r, i) => bandM.setColorAt(i, r[6]));
+  const pilM = inst(new THREE.BoxGeometry(.38, 1, .38), plaster, pillars, ([x, y, z, hh]) => { dm.position.set(x, y, z); dm.scale.set(1, hh, 1); });
+  pillars.forEach((r, i) => pilM.setColorAt(i, r[4]));
+  // balcony: floor slab, front and side parapets with a coping, as three instanced meshes
+  const slabs = [], walls = [];
+  balc.forEach(([x, y, z, sx, sz, nx, nz, c]) => {
+    slabs.push([x, y, z, sx + .1, .14, sz + .1, c]);
+    const fx = x + nx * (sx / 2 - .05), fz = z + nz * (sz / 2 - .05);
+    walls.push([nx ? fx : x, y + .56, nz ? fz : z, nx ? .1 : sx - .02, .96, nz ? .1 : sz - .02, c]);
+    [-1, 1].forEach(k => walls.push(nx ? [x - nx * .05, y + .56, z + k * (sz / 2 - .05), sx - .12, .94, .1, c] : [x + k * (sx / 2 - .05), y + .56, z - nz * .05, .1, .94, sz - .12, c]));
+  });
+  const sl = inst(new THREE.BoxGeometry(1, 1, 1), plaster, slabs, ([x, y, z, a, b, c]) => { dm.position.set(x, y, z); dm.scale.set(a, b, c); });
+  slabs.forEach((r, i) => sl.setColorAt(i, r[6]));
+  const wl = inst(new THREE.BoxGeometry(1, 1, 1), plaster, walls, ([x, y, z, a, b, c]) => { dm.position.set(x, y, z); dm.scale.set(a, b, c); });
+  walls.forEach((r, i) => wl.setColorAt(i, r[6]));
 }
 // grow bags instead of beds on the roof
 const bags = new THREE.Group(); gh.add(bags);
@@ -458,45 +597,126 @@ const deFront = new THREE.Group(), deBack = new THREE.Group();
 germany.add(deCity, deSub, deVil, deFront, deBack);
 const snowMats = [], roofMats = [];
 const SNOW = new THREE.Color('#f2f5f7');
-const tileDe = rep(T.rooftile(), 7, 4), snowRf = rep(T.snow(), 2, 2);
+// roof UVs are in metres: one rooftile texture tile holds 8 × 8 clay tiles of about 30 × 33 cm
+const tileDe = rep(T.rooftile(), 1 / 2.4, 1 / 2.64), snowRf = rep(T.snow(), 1 / 3.5, 1 / 3.5);
 function roofMat(c) { const m = MT(c, tileDe, { side: THREE.DoubleSide, roughness: 0.8 }); m.color.lerp(new THREE.Color('#ffa070'), 0.4); m.userData.base = m.color.clone(); roofMats.push(m); return m; }
-// pitched-roof house: w along x, d along z, eaves height h, ridge along x, front (door) facing +z
+// shared materials for the German houses: zinc gutters and downpipes, window sills
 const zincM = M('#9aa1a4', { metalness: .6, roughness: .38, envMapIntensity: 1 }), sillM = M('#e9e5dc');
+const glassDe = M('#2c3a44', { roughness: .04, metalness: .75, envMapIntensity: 1.4 }), frameDe = M('#f4f2ec', { roughness: .5 });
+const sockelM = MT('#a9a49b', T.concrete()), boardM = M('#f1eee6', { roughness: .7 }), shutterM = M('#3f6a4a', { roughness: .6 }), capM = M('#5f6266', { roughness: .6 });
+// a casement window seen from outside: glass just proud of the wall, a white frame with a mullion and transom, a sill;
+// (x, y) is its centre on a wall whose outward normal is (nx, nz); along = position along that wall
+function deWindow(B, wx, wz, nx, nz, y, ww = 1.2, wh = 1.4, shutters = false) {
+  const ry = nx ? Math.PI / 2 : 0, at = (o, a = 0) => [wx + nx * o + (nx ? 0 : a), wz + nz * o + (nx ? -a * nx : 0)];
+  const P = (o, a, yy, sx, sy, sz, mat) => { const [px, pz] = at(o, a); B.box(mat, sx, sy, sz, px, yy, pz, ry); };
+  P(.02, 0, y, ww - .1, wh - .1, .03, glassDe);
+  [[0, wh / 2 - .04, ww, .08], [0, -wh / 2 + .04, ww, .08]].forEach(([a, dy, sx, sy]) => P(.045, a, y + dy, sx, sy, .07, frameDe));
+  [-1, 1].forEach(k => P(.045, k * (ww / 2 - .04), y, .08, wh - .16, .07, frameDe));
+  P(.05, 0, y, .06, wh - .16, .06, frameDe); P(.055, 0, y + wh * .22, ww - .16, .05, .06, frameDe);
+  P(.09, 0, y - wh / 2 - .04, ww + .16, .06, .18, sillM);
+  if (shutters) [-1, 1].forEach(k => P(.03, k * (ww / 2 + .3), y, .54, wh, .04, shutterM));
+}
+// pitched roof on a box of w × d with eaves at height h, ridge along x; oL/oR: overhang at the left and right gable
+// (0 where terraced houses meet, so their roofs never overlap in one plane); o: overhang at the eaves
+function pitchedRoof(g, B, w, d, h, rh, roofC, wm, oL, oR, o = .5) {
+  const rm = roofMat(roofC), x0 = -w / 2 - oL, x1 = w / 2 + oR;
+  g.add(quadM([V(x0, h - .2, d / 2 + o), V(x1, h - .2, d / 2 + o), V(x1, h + rh, 0), V(x0, h + rh, 0)], rm));
+  g.add(quadM([V(x1, h - .2, -d / 2 - o), V(x0, h - .2, -d / 2 - o), V(x0, h + rh, 0), V(x1, h + rh, 0)], rm));
+  // gable walls, ridge tiles, fascia boards under the eaves and verge boards along the gables
+  g.add(quad([V(-w / 2, h, d / 2), V(-w / 2, h, -d / 2), V(-w / 2, h + rh, 0)], wm), quad([V(w / 2, h, -d / 2), V(w / 2, h, d / 2), V(w / 2, h + rh, 0)], wm));
+  const ridge = rod(V(x0 - .02, h + rh + .02, 0), V(x1 + .02, h + rh + .02, 0), .11, rm); ridge.quaternion.setFromUnitVectors(up, V(1, 0, 0)); ridge.position.set(x0 - .02, h + rh + .02, 0); g.add(ridge);
+  [1, -1].forEach(sd => B.box(boardM, x1 - x0, .2, .04, (x0 + x1) / 2, h - .28, sd * (d / 2 + o + .015)));
+  [[x0, oL], [x1, oR]].forEach(([xe, ov]) => { if (ov > 0) [1, -1].forEach(sd => g.add(beam(V(xe + Math.sign(xe) * .03, h - .26, sd * (d / 2 + o + .02)), V(xe + Math.sign(xe) * .03, h + rh + .06, 0), .06, .26, boardM))); });
+  // soffit: the underside of the overhang, so the roof reads as a thick plane and not a sheet
+  [1, -1].forEach(sd => g.add(quad(sd > 0 ? [V(x1, h - .3, d / 2 + o), V(x0, h - .3, d / 2 + o), V(x0, h - .3, d / 2 + .01), V(x1, h - .3, d / 2 + .01)] : [V(x0, h - .3, -d / 2 - o), V(x1, h - .3, -d / 2 - o), V(x1, h - .3, -d / 2 - .01), V(x0, h - .3, -d / 2 - .01)], boardM)));
+  return rm;
+}
+// house with a pitched roof: w along x, d along z, eaves height h, ridge along x, front (door) facing +z
 function deHouse(w, d, h, wall, roofC, opts = {}) {
-  const g = new THREE.Group();
-  const wm = opts.wood ? MT(wall, rep(T.wood(), Math.round(w / 1.4), 1)) : MT(wall, rep(T.plaster(), Math.max(1, Math.round(w / 3)), Math.max(1, Math.round(h / 3))));
+  const g = new THREE.Group(), B = batcher();
+  const wm = opts.wood ? MT(wall, T.wood(), { tri: 1.2 }) : MT(wall, T.plaster());
   if (opts.wood) wm.color.lerp(new THREE.Color('#ffffff'), 0.3);
   const body = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), wm); body.position.y = h / 2; body.castShadow = body.receiveShadow = true; g.add(body);
-  // oL, oR: roof overhang at the left and right gable; terraced houses use 0 where they meet a neighbour, so roofs never overlap in one plane
-  const rh = opts.roofH || d * 0.45, o = 0.5, oL = opts.oL ?? o, oR = opts.oR ?? o, rm = roofMat(roofC);
-  g.add(quad([V(-w / 2 - oL, h - .2, d / 2 + o), V(w / 2 + oR, h - .2, d / 2 + o), V(w / 2 + oR, h + rh, 0), V(-w / 2 - oL, h + rh, 0)], rm));
-  g.add(quad([V(w / 2 + oR, h - .2, -d / 2 - o), V(-w / 2 - oL, h - .2, -d / 2 - o), V(-w / 2 - oL, h + rh, 0), V(w / 2 + oR, h + rh, 0)], rm));
-  g.add(quad([V(-w / 2, h, d / 2), V(-w / 2, h, -d / 2), V(-w / 2, h + rh, 0)], wm), quad([V(w / 2, h, -d / 2), V(w / 2, h, d / 2), V(w / 2, h + rh, 0)], wm));
-  // windows on the +z face
-  const winM = M('#34444f', { roughness: .05, metalness: .7, envMapIntensity: 1.3 }), frameM = M('#f4f1ea');
-  const floors = Math.max(1, Math.floor(h / 3));
-  for (let f = 0; f < floors; f++) for (let x = -w / 2 + 1.4; x <= w / 2 - 1.2; x += 2.4) {
-    if (f === 0 && Math.abs(x - (opts.doorX || 0)) < 1.2) continue;
-    const wf = new THREE.Mesh(new THREE.BoxGeometry(1.2, 1.4, .08), frameM); wf.position.set(x, 1.6 + f * 3, d / 2 + .02); g.add(wf);
-    const wi = new THREE.Mesh(new THREE.BoxGeometry(1, 1.2, .1), winM); wi.position.set(x, 1.6 + f * 3, d / 2 + .03); g.add(wi);
-    const sl = new THREE.Mesh(new THREE.BoxGeometry(1.36, .06, .18), sillM); sl.position.set(x, .87 + f * 3, d / 2 + .09); sl.castShadow = true; g.add(sl);
+  const rh = opts.roofH || d * 0.45, oL = opts.oL ?? .5, oR = opts.oR ?? .5, small = h < 3 || opts.barn;
+  pitchedRoof(g, B, w, d, h, rh, roofC, wm, oL, oR);
+  // plinth (Sockel) in darker render, a little proud of the wall
+  if (!opts.wood) { const so = new THREE.Mesh(new THREE.BoxGeometry(w + .08, .4, d + .08), sockelM); so.position.y = .2; so.receiveShadow = true; g.add(so); }
+  // windows on every wall that is not shared with a neighbour; none on the front where the door is
+  const floors = opts.floors ?? Math.max(1, Math.floor((h - .3) / 2.6)), sh = false, dx = opts.doorX || 0;
+  if (!small) for (let f = 0; f < floors; f++) {
+    const y = 1.55 + f * 2.65;
+    for (let x = -w / 2 + 1.4; x <= w / 2 - 1.2; x += 2.4) {
+      if (!(f === 0 && Math.abs(x - dx) < 1.3)) deWindow(B, x, d / 2, 0, 1, y, 1.2, 1.4, sh);
+      deWindow(B, x, -d / 2, 0, -1, y, 1.2, 1.4, sh);
+    }
+    [[-1, oL], [1, oR]].forEach(([sx, ov]) => { if (ov > 0) for (let z = -d / 2 + 2; z <= d / 2 - 1.8; z += 3) deWindow(B, sx * w / 2, z, sx, 0, y, 1.1, 1.3, sh); });
   }
+  // small window in each free gable
+  if (!small && rh > 2.6) [[-1, oL], [1, oR]].forEach(([sx, ov]) => { if (ov > 0) deWindow(B, sx * w / 2, 0, sx, 0, h + rh * .38, .8, .9, false); });
   // zinc gutters along both eaves and a downpipe on each side
   [1, -1].forEach(sd => {
-    const ze = sd * (d / 2 + o + .06), yg = h - .27;
+    const ze = sd * (d / 2 + .5 + .1), yg = h - .3;
     g.add(rod(V(-w / 2 - oL + .02, yg, ze), V(w / 2 + oR - .02, yg, ze), .075, zincM));
     const xp = sd * (w / 2 - .3);
     g.add(rod(V(xp, yg, ze), V(xp, h - .75, sd * (d / 2 + .1)), .05, zincM), rod(V(xp, h - .75, sd * (d / 2 + .1)), V(xp, 0, sd * (d / 2 + .1)), .05, zincM));
   });
-  const dr = new THREE.Mesh(new THREE.BoxGeometry(1.1, 2.2, .1), M(opts.doorC || '#5a3a24')); dr.position.set(opts.doorX || 0, 1.1, d / 2 + .04); g.add(dr);
-  // timber sits just behind the window glass and door, so their front faces never share a plane
-  if (opts.timber) { // half-timbered stripes (Fachwerk)
-    const tm = M('#4a3222');
-    for (let x = -w / 2; x <= w / 2 + .01; x += 2) { const b = new THREE.Mesh(new THREE.BoxGeometry(.18, h, .06), tm); b.position.set(x, h / 2, d / 2 + .035); g.add(b); }
-    [0.1, h / 2, h - .1].forEach(y => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, .18, .06), tm); b.position.set(0, y, d / 2 + .035); g.add(b); });
+  // front door with frame, a step and a small canopy
+  const doorY = small ? 0 : .3, doorH = small ? 1.9 : 2.15;
+  if (!opts.barn) B.box(M(opts.doorC || '#5a3a24'), small ? .9 : 1.05, doorH, .08, dx, doorY + doorH / 2, d / 2 + .04);
+  if (!small) {
+    B.box(frameDe, 1.25, .09, .1, dx, doorY + doorH + .045, d / 2 + .05);
+    [-1, 1].forEach(k => B.box(frameDe, .09, doorH, .1, dx + k * .58, doorY + doorH / 2, d / 2 + .05));
+    B.box(sockelM, 1.7, .3, .7, dx, .15, d / 2 + .39);
+    B.box(capM, 1.8, .07, 1, dx, doorY + doorH + .45, d / 2 + .5, 0, .08);
   }
-  if (opts.chimney) { const c = new THREE.Mesh(new THREE.BoxGeometry(.7, 2, .7), M('#8a4b3a')); c.position.set(w * .25, h + rh * .7, -d * .15); c.castShadow = true; g.add(c); }
+  // half-timbered frame (Fachwerk): posts, rails and braces, just proud of the wall
+  // posts flank every window and the door, rails run under the sills and over the lintels, braces sit in the corner bays
+  if (opts.timber) {
+    const tm = M('#4a3222'), zf = d / 2 + .03, xs = [];
+    for (let x = -w / 2 + 1.4; x <= w / 2 - 1.2; x += 2.4) xs.push(x);
+    // the opening of the door (frame and step included) stays clear of timber below the first-floor rail
+    const dL = dx - .75, dR = dx + .75, dTop = 2.75, ys = [];
+    for (let f = 0; f < floors; f++) ys.push(1.55 + f * 2.65);
+    const cols = [-w / 2 + .09, w / 2 - .09, dL - .08, dR + .08];
+    xs.forEach(x => { if (Math.abs(x - dx) >= 1.3) cols.push(x - .72, x + .72); });
+    const posts = [...new Set(cols.map(x => +x.toFixed(2)))].sort((p, q) => p - q).filter((x, i, A) => i === 0 || x - A[i - 1] > .2);
+    posts.forEach(x => { const y0 = x > dL - .2 && x < dR + .2 ? dTop : .45; B.box(tm, .16, h - .12 - y0, .05, x, (y0 + h - .12) / 2, zf); });
+    const rail = (y, xa = -w / 2, xb = w / 2) => B.box(tm, xb - xa, .15, .05, (xa + xb) / 2, y, zf);
+    const railCut = y => { if (y > dTop) return rail(y); rail(y, -w / 2, dL - .16); rail(y, dR + .16, w / 2); };
+    railCut(.5); rail(h - .12); ys.forEach(y => { railCut(y - .86); if (y + .84 < h - .3) rail(y + .84); });
+    // a brace in each wall panel between two windows, leaning alternately
+    if (ys.length > 1) xs.slice(1).forEach((x, i) => {
+      const xa = xs[i] + .72 + .08, xb = x - .72 - .08, y0 = ys[1] - .86 + .075, y1 = Math.min(ys[1] + .84, h - .12) - .075;
+      if (xb - xa < .4 || (dx > xa - 1 && dx < xb + 1 && ys[1] - .86 < dTop)) return;
+      const k = i % 2 ? 1 : -1; B.box(tm, Math.hypot(xb - xa, y1 - y0), .11, .04, (xa + xb) / 2, (y0 + y1) / 2, zf + .002, 0, 0, k * Math.atan2(y1 - y0, xb - xa));
+    });
+  }
+  // barn: a big double door of vertical boards under a lintel beam
+  if (opts.barn) {
+    const bm = M('#5b3a22', { roughness: .85 }), jm = M('#4a2e1a'), lm = M('#3a2414'), dw = 3.4, dh = 3.6;
+    B.box(bm, dw, dh, .08, 0, dh / 2, d / 2 + .04);
+    for (let x = -dw / 2 + .15; x < dw / 2; x += .3) B.box(jm, .03, dh - .1, .02, x, dh / 2, d / 2 + .095);
+    B.box(lm, dw + .5, .22, .14, 0, dh + .11, d / 2 + .07);
+    [-1, 1].forEach(k => B.box(lm, dw / 2 - .1, .12, .03, k * dw / 4, dh * .5, d / 2 + .095, 0, 0, k * .9));
+  }
+  if (opts.chimney) {
+    const cx = w * .25, cz = -d * .15, top = h + rh * (1 - Math.abs(cz) / (d / 2)) + .9;
+    B.box(M('#8a4b3a'), .7, top - h, .7, cx, (top + h) / 2, cz); B.box(capM, .86, .08, .86, cx, top + .04, cz);
+  }
+  B.flush(g);
   return g;
+}
+// German apartment house (Mehrfamilienhaus): rendered storeys, ground floor plinth, cornice and a pitched roof
+function deBlock(w, h, d, x, z, wall, roofC) {
+  const g = new THREE.Group(), B = batcher(), fy = Math.max(1, Math.round(h / 3.1));
+  const mw = MT(wall, rep(T.facadeDe(), Math.max(1, Math.round(w / 3.2)), fy)), md = MT(wall, rep(T.facadeDe(), Math.max(1, Math.round(d / 3.2)), fy));
+  const body = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), [md, md, topMat, topMat, mw, mw]); body.position.y = h / 2; body.castShadow = body.receiveShadow = true; g.add(body);
+  B.box(sockelM, w + .1, .9, d + .1, 0, .45, 0);
+  B.box(boardM, w + .3, .3, d + .3, 0, h - .1, 0);
+  const wm = MT(wall, T.plaster());
+  pitchedRoof(g, B, w, d, h + .05, d * .38, roofC, wm, .35, .35, .45);
+  B.flush(g);
+  g.position.set(x, 0, z); return g;
 }
 const leafDe = [LM('#5f9440'), LM('#70a548'), LM('#4d8238')], coniferM = MT('#5d9a62', rep(T.grass(), 3, 2)), trunkM = MT('#a08468', rep(T.wood(), 1, .3));
 const crowns = [], bareBranches = [];
@@ -534,24 +754,32 @@ for (let i = -3; i <= 3; i++) {
   h.position.set(i * 6, 0, -16); deCity.add(h);
 }
 for (let i = -3; i <= 4; i++) deCity.add(fence(i * 6 - 3, -11.5, i * 6 - 3, 9, 1.6, '#8f6b46', .35));
-[[-26, -36, 16], [0, -40, 22], [26, -36, 18], [-44, -14, 14], [44, -16, 16]].forEach(([x, z, h], k) => { deCity.add(building(14, h, 10, x, h, z, ['#e6ddd0', '#d8cdbd', '#efe7da'][k % 3], '#4a5560')); });
+[[-26, -36, 15.5], [0, -40, 18.6], [26, -36, 15.5], [-44, -14, 12.4], [44, -16, 15.5]].forEach(([x, z, h], k) => { deCity.add(deBlock(14, h, 10, x, z, ['#e6ddd0', '#d8cdbd', '#efe7da'][k % 3], ['#8a3c2c', '#5c5f63', '#6d3226'][k % 3])); });
 [[-12, 3], [12, 5], [-18, -4], [18, -6]].forEach(([x, z]) => deCity.add(decid(x, z, .8)));
 // --- Suburb: detached family house, garage, hedges, neighbours
 const fam = deHouse(11, 9, 5.6, '#f1ece2', '#7c3528', { doorX: -2, chimney: true, roofH: 4.2 }); fam.position.set(0, 0, -16); deSub.add(fam);
 const garage = new THREE.Mesh(new THREE.BoxGeometry(4, 3, 7), MT('#dcd5c8', rep(T.plaster(), 2, 1))); garage.position.set(9, 1.5, -15); garage.castShadow = true; deSub.add(garage);
+// garage: sectional door with panel joints, a sheet-metal roof edge (Attika) and a downpipe
+{ const GBt = batcher(), gz = -15 + 3.5, doorM = M('#e9e6df', { roughness: .45, metalness: .2 }), jointM = M('#b9b6ae');
+  GBt.box(doorM, 2.5, 2.1, .06, 9, 1.05, gz + .03);
+  for (let y = .52; y < 2.1; y += .52) GBt.box(jointM, 2.5, .025, .02, 9, y, gz + .07);
+  GBt.box(frameDe, 2.7, .1, .08, 9, 2.15, gz + .04); [-1, 1].forEach(k => GBt.box(frameDe, .1, 2.15, .08, 9 + k * 1.3, 1.075, gz + .04));
+  GBt.box(capM, 4.16, .14, 7.16, 9, 3.06, -15);
+  GBt.flush(deSub);
+  deSub.add(rod(V(10.9, 2.95, gz + .08), V(10.9, 0, gz + .08), .045, zincM)); }
 deSub.add(hedge(-10, -12, -10, 9), hedge(10, -11, 10, 9));
 [[-26, -18, '#e8e2d6', '#5c5f63'], [26, -18, '#efe6d3', '#7c3528'], [-30, 12, '#e4dccd', '#6d3226'], [30, 14, '#f1ece2', '#5c5f63']].forEach(([x, z, w, r]) => { const h = deHouse(10, 9, 5.4, w, r, { roofH: 4 }); h.position.set(x, 0, z); h.rotation.y = z > 0 ? Math.PI : 0; deSub.add(h); });
 [[-7, 4], [7, -6], [-16, 2], [16, 4], [-14, -26], [14, -28]].forEach(([x, z], k) => deSub.add(k % 3 === 2 ? conifer(x, z) : decid(x, z)));
 // --- Village: half-timbered farmhouse, barn, orchard, fields, church tower
 const farm = deHouse(12, 9, 5.4, '#f3eee4', '#8a3c2c', { doorX: 2, timber: true, roofH: 5 }); farm.position.set(-2, 0, -17); deVil.add(farm);
-const barn = deHouse(10, 12, 6, '#8c5a3a', '#6d3226', { roofH: 5.5, doorC: '#4a2e1c', wood: true }); barn.rotation.y = Math.PI / 2; barn.position.set(-18, 0, -8); deVil.add(barn);
+const barn = deHouse(10, 12, 6, '#8c5a3a', '#6d3226', { roofH: 5.5, doorC: '#4a2e1c', wood: true, barn: true }); barn.rotation.y = Math.PI / 2; barn.position.set(-18, 0, -8); deVil.add(barn);
 const fieldCols = ['#8f7a4e', '#b9a456', '#6f8f3e', '#a68d5c'];
-const fieldN = rep(T.tin(), 5, 1);
+const fieldN = rep(T.tin(), 5 / 3, 1);
 for (let i = 0; i < 8; i++) { const f = new THREE.Mesh(new THREE.PlaneGeometry(14, 40), M(fieldCols[i % 4], { normalMap: fieldN.normalMap, normalScale: new THREE.Vector2(.4, .4) })); f.rotation.x = -Math.PI / 2; f.position.set(14 + (i % 4) * 14.2, 0.02, -30 + Math.floor(i / 4) * 41); f.userData.field = true; f.userData.base = fieldCols[i % 4]; deVil.add(f); snowMats.push(f); }
 const church = new THREE.Group();
 const ct = new THREE.Mesh(new THREE.BoxGeometry(3, 12, 3), MT('#efe9dc', rep(T.plaster(), 1, 4))); ct.position.y = 6; church.add(ct);
 const cs = new THREE.Mesh(new THREE.ConeGeometry(2.3, 6, 4), roofMat('#4b5a52')); cs.position.y = 15; cs.rotation.y = Math.PI / 4; church.add(cs);
-const nave = deHouse(6, 12, 6, '#efe9dc', '#7a3a2a', { roofH: 4 }); nave.rotation.y = Math.PI / 2; nave.position.set(0, 0, 8); church.add(nave);
+const nave = deHouse(6, 12, 6, '#efe9dc', '#7a3a2a', { roofH: 4, floors: 1 }); nave.rotation.y = Math.PI / 2; nave.position.set(0, 0, 8); church.add(nave);
 church.position.set(-38, 0, -48); deVil.add(church);
 for (let i = 0; i < 8; i++) deVil.add(decid(9 + (i % 4) * 4, -6 + Math.floor(i / 4) * 5, .7));
 [[-12, 6], [-26, 10], [24, 16], [-30, -26], [6, -32]].forEach(([x, z], k) => deVil.add(k % 2 ? conifer(x, z, 1.2) : decid(x, z, 1.1)));
@@ -767,7 +995,7 @@ function applyTheme(key) {
   bambooMat.color.copy(de ? ALU : cityM ? GI : BAMBOO); bambooMat.metalness = de || cityM ? 0.55 : 0; bambooMat.roughness = de || cityM ? 0.3 : 0.55; bambooMat.envMapIntensity = de || cityM ? 1.1 : 0.6;
   const bt = !(de || cityM); if (!!bambooMat.map !== bt) { bambooMat.map = bt ? bambooTex.map : null; bambooMat.normalMap = bt ? bambooTex.normalMap : null; bambooMat.needsUpdate = true; }
   trees.visible = !cityM && !de; trees.children.forEach(g => { g.visible = !(de && g.userData.bamboo); });
-  village.visible = m === 'rural'; city.visible = cityM;
+  village.visible = m === 'rural'; city.visible = cityM; frameProfiles(de);
   footRural.visible = m === 'rural'; footCity.visible = cityM; footDe.visible = de;
   ground.position.y = cityM ? -ROOF_DROP : 0;
   path.visible = !cityM;
@@ -828,6 +1056,7 @@ function apply(s, t) {
   shadeMat.opacity = 0.9 * s.shade; shade.visible = s.shade > 0.01;
   net.children.forEach(m => { m.material.opacity = (isDe ? 0.22 : 0.38) * s.net; }); net.visible = s.net > 0.01;
   door.visible = s.posts > 0.6;
+  glazeMat.opacity = Math.min(1, s.roof * 1.4); glazing.visible = isDe && s.roof > 0.01;
   beds.forEach((b, i) => { b.scale.y = Math.max(0.001, stagger(s.beds, i, 3)); b.visible = s.beds > 0.01 && mode !== 'city'; });
   bags.visible = s.beds > 0.01 && mode === 'city';
   bags.children.forEach((b, i) => { b.scale.y = Math.max(0.001, stagger(s.beds, i % 7, 7)); });

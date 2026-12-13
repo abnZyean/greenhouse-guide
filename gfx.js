@@ -59,7 +59,12 @@ function build(fn, strength = 2, size = SIZE) {
 }
 
 const cache = {};
-const once = (k, f) => () => cache[k] || (cache[k] = f());
+// metres per texture tile for the materials that are mapped in world space (see seamless() below)
+const TRI = { grass: 2, snow: 3.5, soil: 1.2, earth: 1.6, concrete: 2.2, plaster: 2.6, asphalt: 3.5, terracotta: 2.4, brick: 1.25 };
+const once = (k, f) => () => {
+  if (!cache[k]) { cache[k] = f(); if (TRI[k]) cache[k].map.userData.tri = TRI[k]; }
+  return cache[k];
+};
 
 export const T = {
   grass: once('grass', () => build((u, v) => {
@@ -113,7 +118,7 @@ export const T = {
     return [s, s * .97, s * .94, h];
   }, 5)),
   tin: once('tin', () => build((u, v) => {
-    const w = .5 + .5 * Math.sin(u * Math.PI * 2 * 16), rust = sstep(.56, .78, fbm(u, v, 8, 2, 4, 81)), g = fbm(u, v, 60, 60, 2, 82);
+    const w = .5 + .5 * Math.sin(u * Math.PI * 2 * 48), rust = sstep(.6, .8, fbm(u, v, 5, 4, 4, 81)) * (.6 + .4 * fbm(u, v, 24, 24, 2, 83)), g = fbm(u, v, 60, 60, 2, 82);
     const s = 150 + w * 40 + g * 14;
     return [mix(s - 6, 150, rust), mix(s, 86, rust), mix(s + 6, 52, rust), w];
   }, 5)),
@@ -147,29 +152,107 @@ export const T = {
     return [s, s, s * .94, ring ? .1 : .6 + near * .4];
   }, 4, 256)),
   water: once('water', () => build((u, v) => { const n = fbm(u, v, 6, 6, 4, 131); return [128, 128, 128, n]; }, 6, 256)),
-  // one storey of a building front: wall, two windows with frames, grilles and sills, slab edge
+  // one storey of a Dhaka building front (3.2 m wide, 3.1 m tall): plaster wall, two aluminium sliding windows behind
+  // MS grilles, sills, stains under the sills, slab edge at the bottom
   facade: once('facade', () => build((u, v) => {
-    const streak = fbm(u, v, 26, 2, 3, 141), g = fbm(u, v, 70, 70, 2, 142);
-    let s = 232 + (g - .5) * 14 - sstep(.5, .85, streak) * 22, h = .6 + g * .1;
-    let col = [s, s - 1, s - 4];
-    if (v < .07) { const k = .78 + g * .06; col = [s * k, s * k, s * k]; h = .8; } // slab edge
+    const streak = fbm(u, v, 26, 2, 3, 141), g = fbm(u, v, 70, 70, 2, 142), damp = sstep(.55, .8, fbm(u, v, 3, 2, 3, 144));
+    let s = 232 + (g - .5) * 14 - sstep(.5, .85, streak) * 22 - damp * 18, h = .6 + g * .1;
+    let col = [s, s - 1, s - 5];
+    if (v < .07) { const k = .8 + g * .05; col = [s * k, s * k, s * k * .98]; h = .8; } // slab edge
     for (const [a, b] of [[.12, .44], [.56, .88]]) {
       if (u > a && u < b && v > .26 && v < .78) {
         const fu = (u - a) / (b - a), fv = (v - .26) / .52;
-        const frame = fu < .07 || fu > .93 || fv < .06 || fv > .94 || Math.abs(fu - .5) < .03;
-        if (frame) { col = [88, 74, 60]; h = .5; }
+        const frame = fu < .05 || fu > .95 || fv < .05 || fv > .95, meet = Math.abs(fu - .5) < .022;
+        const bars = fract(fu * 9) < .1, rails = Math.abs(fv - .33) < .02 || Math.abs(fv - .66) < .02;
+        const reveal = sstep(.86, 1, fv); // shadow of the sunshade and the window head inside the opening
+        if (frame || meet) { col = [176, 180, 182]; h = .45; }
+        else if (bars || rails) { col = [52, 54, 56]; h = .9; }
         else {
-          const grille = fract(fv * 6) < .08;
-          const sky = mix(.35, 1, fv) * (0.8 + 0.2 * vn(fu * 3 + a * 9, fv * 2, 3, 2, 143));
-          col = grille ? [170, 172, 170] : [40 + sky * 60, 54 + sky * 78, 68 + sky * 92]; h = grille ? .35 : .2;
+          const sky = mix(.3, 1, fv) * (.75 + .25 * vn(fu * 3 + a * 9, fv * 2, 3, 2, 143)), curtain = a < .5 ? .25 : .6;
+          const c = fu < curtain && fv < .9 ? [150, 120, 96] : [44 + sky * 64, 58 + sky * 80, 70 + sky * 92];
+          col = c.map(x => x * (1 - reveal * .55)); h = .15;
         }
       }
-      if (u > a - .03 && u < b + .03 && v > .21 && v <= .26) { col = [s * .9, s * .9, s * .88]; h = .95; } // sill
-      if (u > a - .02 && u < b + .02 && v > .1 && v <= .21) { const k = 1 - (1 - (.21 - v) / .11) * .14; col = [col[0] * k, col[1] * k, col[2] * k]; } // stain under sill
+      if (u > a - .03 && u < b + .03 && v > .21 && v <= .26) { col = [s * .88, s * .88, s * .86]; h = .95; } // sill
+      if (u > a - .02 && u < b + .02 && v > .1 && v <= .21) { const k = 1 - (1 - (.21 - v) / .11) * .16; col = [col[0] * k, col[1] * k, col[2] * k]; } // stain under sill
+    }
+    return [col[0], col[1], col[2], h];
+  }, 3)),
+  // one storey of a German apartment house (3.2 m wide, 3.1 m tall): smooth render, two tall white casement windows
+  // with a cross mullion, stone sills and a thin string course at the floor line
+  facadeDe: once('facadeDe', () => build((u, v) => {
+    const g = fbm(u, v, 70, 70, 2, 151), streak = fbm(u, v, 24, 2, 3, 152);
+    let s = 236 + (g - .5) * 10 - sstep(.6, .9, streak) * 12, h = .6 + g * .08;
+    let col = [s, s - 2, s - 6];
+    if (v < .05) { col = [s * .9, s * .89, s * .86]; h = .85; } // string course
+    for (const [a, b] of [[.17, .41], [.59, .83]]) {
+      if (u > a && u < b && v > .24 && v < .86) {
+        const fu = (u - a) / (b - a), fv = (v - .24) / .62;
+        const frame = fu < .07 || fu > .93 || fv < .05 || fv > .95 || Math.abs(fu - .5) < .03 || Math.abs(fv - .72) < .025;
+        const reveal = sstep(.0, .12, fu) * sstep(1, .88, fu) * sstep(1, .9, fv);
+        if (frame) { col = [238, 238, 234]; h = .5; }
+        else { const sky = mix(.35, 1, fv) * (.8 + .2 * vn(fu * 3 + a * 9, fv * 2, 3, 2, 153)); col = [40 + sky * 60, 52 + sky * 74, 62 + sky * 90].map(x => x * (.6 + .4 * reveal)); h = .15; }
+      }
+      if (u > a - .025 && u < b + .025 && v > .2 && v <= .24) { col = [196, 190, 178]; h = .95; } // sill
+      if (u > a - .015 && u < b + .015 && v >= .86 && v < .9) { col = [s * .93, s * .92, s * .9]; h = .7; } // lintel
     }
     return [col[0], col[1], col[2], h];
   }, 3))
 };
+// ---------- seamless world-space mapping ----------
+// Projects the texture from the three world axes (triplanar) instead of using each mesh's own UVs, so a pattern runs
+// on across neighbouring meshes and around corners without a seam and always at real size. On the quality tier each
+// sample is also mixed with a shifted copy of itself, chosen by low-frequency noise, so large areas show no visible repeat.
+const TP_VERT = `#include <worldpos_vertex>
+  { vec4 tpw = vec4(transformed, 1.0); vec3 tpn = objectNormal;
+  #ifdef USE_INSTANCING
+    tpw = instanceMatrix * tpw; tpn = mat3(instanceMatrix) * tpn;
+  #endif
+    vTpPos = (modelMatrix * tpw).xyz; vTpNrm = mat3(modelMatrix) * tpn; }`;
+const TP_FUNCS = `#include <clipping_planes_pars_fragment>
+float tpH(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float tpVN(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(tpH(i), tpH(i + vec2(1.0, 0.0)), f.x), mix(tpH(i + vec2(0.0, 1.0)), tpH(i + vec2(1.0)), f.x), f.y); }
+void tpSamp(vec2 uv, out vec4 c, out vec3 n) {
+  vec2 dx = dFdx(uv), dy = dFdy(uv);
+#ifdef TP_NOTILE
+  float l = tpVN(uv * 0.45 + 7.3) * 8.0, ia = floor(l), f = fract(l);
+  vec2 oa = sin(vec2(3.0, 7.0) * ia), ob = sin(vec2(3.0, 7.0) * (ia + 1.0));
+  vec4 ca = textureGrad(map, uv + oa, dx, dy), cb = textureGrad(map, uv + ob, dx, dy);
+  float b = smoothstep(0.2, 0.8, f - 0.1 * dot(ca.rgb - cb.rgb, vec3(1.0)));
+  c = mix(ca, cb, b);
+  n = mix(textureGrad(normalMap, uv + oa, dx, dy).xyz, textureGrad(normalMap, uv + ob, dx, dy).xyz, b) * 2.0 - 1.0;
+#else
+  c = textureGrad(map, uv, dx, dy); n = textureGrad(normalMap, uv, dx, dy).xyz * 2.0 - 1.0;
+#endif
+}`;
+const TP_MAP = `vec3 tpWN;
+  { vec3 nN = normalize(vTpNrm);
+  #ifdef DOUBLE_SIDED
+    nN *= gl_FrontFacing ? 1.0 : -1.0;
+  #endif
+    vec3 bw = pow(abs(nN), vec3(4.0)); bw /= bw.x + bw.y + bw.z;
+    vec3 p = vTpPos * tpScale;
+    vec4 cx, cy, cz; vec3 nx, ny, nz;
+    tpSamp(p.zy, cx, nx); tpSamp(p.xz + 0.37, cy, ny); tpSamp(p.xy + 0.71, cz, nz);
+    diffuseColor *= cx * bw.x + cy * bw.y + cz * bw.z;
+    nx.xy *= normalScale; ny.xy *= normalScale; nz.xy *= normalScale;
+    nx = vec3(nx.xy + nN.zy, abs(nx.z) * nN.x); ny = vec3(ny.xy + nN.xz, abs(ny.z) * nN.y); nz = vec3(nz.xy + nN.xy, abs(nz.z) * nN.z);
+    tpWN = normalize(nx.zyx * bw.x + ny.xzy * bw.y + nz.xyz * bw.z); }`;
+// metres: size of one texture tile in the world. The material needs both map and normalMap.
+export function seamless(mat, metres) {
+  mat.defines = Object.assign(mat.defines || {}, HQ ? { TP_NOTILE: '' } : {});
+  mat.onBeforeCompile = sh => {
+    sh.uniforms.tpScale = { value: 1 / metres };
+    sh.vertexShader = 'varying vec3 vTpPos;\nvarying vec3 vTpNrm;\n' + sh.vertexShader.replace('#include <worldpos_vertex>', TP_VERT);
+    sh.fragmentShader = 'uniform float tpScale;\nvarying vec3 vTpPos;\nvarying vec3 vTpNrm;\n' + sh.fragmentShader
+      .replace('#include <clipping_planes_pars_fragment>', TP_FUNCS)
+      .replace('#include <map_fragment>', TP_MAP)
+      .replace('#include <normal_fragment_maps>', 'normal = normalize((viewMatrix * vec4(tpWN, 0.0)).xyz);');
+  };
+  mat.customProgramCacheKey = () => 'tp' + (HQ ? 1 : 0);
+  return mat;
+}
 // a copy of a texture pair with its own repeat (shares the image)
 export function rep(t, rx, ry) {
   const o = {};
