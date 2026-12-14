@@ -60,7 +60,7 @@ function build(fn, strength = 2, size = SIZE) {
 
 const cache = {};
 // metres per texture tile for the materials that are mapped in world space (see seamless() below)
-const TRI = { grass: 2, snow: 3.5, soil: 1.2, earth: 1.6, concrete: 2.2, plaster: 2.6, asphalt: 3.5, terracotta: 2.4, brick: 1.25 };
+const TRI = { grass: 2, snow: 3.5, soil: 1.2, earth: 1.6, concrete: 2.2, plaster: 2.6, asphalt: 3.5, terracotta: 2.4, brick: 1.25, pavers: 1.2 };
 const once = (k, f) => () => {
   if (!cache[k]) { cache[k] = f(); if (TRI[k]) cache[k].map.userData.tri = TRI[k]; }
   return cache[k];
@@ -131,6 +131,16 @@ export const T = {
     const s = 196 + tone * 34 + (grain - .5) * 46 - knot * 50;
     return [s, s * .94, s * .84, .6 + grain * .4];
   }, 2.5)),
+  // pavement slabs (Gehwegplatten) 30 × 30 cm: 4 × 4 per tile, sanded joints, a slight bevel, each slab a little different
+  pavers: once('pavers', () => build((u, v) => {
+    const N = 4, iu = Math.floor(u * N), iv = Math.floor(v * N), fu = fract(u * N), fv = fract(v * N);
+    const tone = hash(iu, iv, 71), sp = fbm(u, v, 48, 48, 3, 72), n = fbm(u, v, 3, 3, 3, 73);
+    const j = Math.min(fu, 1 - fu, fv, 1 - fv);
+    if (j < .02) { const m = 128 + sp * 30; return [m, m - 1, m - 4, .05]; }
+    const b = j < .055 ? .88 + .12 * (j - .02) / .035 : 1;
+    const s = 200 + (tone - .5) * 20 + (sp - .5) * 16 + (n - .5) * 18;
+    return [s * b, (s - 1) * b, (s - 5) * b, .45 + .45 * Math.min(1, (j - .02) / .035) + sp * .1];
+  }, 3)),
   asphalt: once('asphalt', () => build((u, v) => {
     const n = fbm(u, v, 4, 4, 4, 101), g = vn(u * 240, v * 240, 240, 240, 102);
     const s = 58 + n * 22 + (g > .9 ? 44 : g * 10);
