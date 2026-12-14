@@ -8,7 +8,7 @@ import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { MOBILE, HQ, FORCED, T, rep, seamless, blob, makeSky, LEAF, leafMat, foliage, strip, cropGeo, rosetteGeo, uWind } from './gfx.js?v=26';
+import { MOBILE, HQ, FORCED, T, rep, seamless, blob, makeSky, LEAF, leafMat, foliage, strip, cropGeo, rosetteGeo, uWind } from './gfx.js?v=27';
 
 const __t0 = performance.now();
 const canvas = document.getElementById('scene');
@@ -1200,6 +1200,9 @@ const KEYS = {
 };
 const chapters = [...document.querySelectorAll('.chapter')].filter(c => KEYS[c.id]);
 
+// camera glide per frame (v27: slower and softer than the 0.08 used up to v26)
+const GLIDE = 0.045;
+
 function currentBlend() {
   const mid = window.scrollY + window.innerHeight * 0.5;
   const centers = chapters.map(c => c.offsetTop + c.offsetHeight * 0.5);
@@ -1503,8 +1506,8 @@ function frame() {
   const W = window.innerWidth, H = window.innerHeight, phone = W < 860;
   const goalShift = freeOffset(chapters[i], W) + (freeOffset(chapters[j], W) - freeOffset(chapters[i], W)) * k;
   const goalZoom = freeZoom(chapters[i], W) + (freeZoom(chapters[j], W) - freeZoom(chapters[i], W)) * k;
-  shift += (goalShift - shift) * (reduced ? 1 : 0.08);
-  zoomOut += (goalZoom - zoomOut) * (reduced ? 1 : 0.08);
+  shift += (goalShift - shift) * (reduced ? 1 : GLIDE);
+  zoomOut += (goalZoom - zoomOut) * (reduced ? 1 : GLIDE);
   camera.setViewOffset(W, H, shift, (phone && !exploring) ? H * 0.2 : 0, W, H);
   apply(st, t);
 
@@ -1521,7 +1524,7 @@ function frame() {
     mouse.sx += (mouse.x - mouse.sx) * 0.05; mouse.sy += (mouse.y - mouse.sy) * 0.05;
     if (!reduced) { goalCam.x += mouse.sx * 1.6; goalCam.y -= mouse.sy * 1.0; }
     if (zoomOut > 1.001) goalCam.sub(goalTgt).multiplyScalar(zoomOut).add(goalTgt);
-    const damp = reduced ? 1 : 0.08;
+    const damp = reduced ? 1 : GLIDE;
     curCam.lerp(goalCam, damp); curTgt.lerp(goalTgt, damp);
     camera.position.copy(curCam); camera.lookAt(curTgt);
   } else {

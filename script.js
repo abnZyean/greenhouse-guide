@@ -876,3 +876,124 @@
     window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
   }
 })();
+
+// ===== v27: smooth, slow scrolling =====
+// Mouse wheel and keys glide with soft inertia; menu links, dots, back/next and search
+// travel with a long ease-in-out instead of the browser's quick jump. Touch scrolling on
+// phones stays native (its own momentum feels right), but taps on links glide too.
+(function () {
+  var body = document.body, root = document.documentElement;
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduced) return;
+  root.style.scrollBehavior = 'auto';           // CSS smooth stays only as a fallback if this script fails
+  var WHEEL = 0.62, FOLLOW = 0.055;             // wheel distance factor and per-frame follow (60 fps)
+  var cur = window.scrollY, target = cur, raf = 0, last = 0, anim = null, gliding = false;
+  function maxY() { return root.scrollHeight - window.innerHeight; }
+  function clamp(y) { return Math.max(0, Math.min(maxY(), y)); }
+  function ease(t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+  function loop() { if (!raf) raf = requestAnimationFrame(tick); }
+  function stop() { anim = null; gliding = false; cur = target = window.scrollY; }
+  function tick(now) {
+    raf = 0;
+    var dt = last ? Math.min(64, now - last) : 16.7; last = now;
+    if (anim) {
+      var k = Math.min(1, (now - anim.t0) / anim.d), y = anim.from + (clamp(anim.to) - anim.from) * ease(k);
+      window.scrollTo(0, y); cur = target = y;
+      if (k < 1) loop(); else { anim = null; last = 0; if (anim0cb) { var cb = anim0cb; anim0cb = null; cb(); } }
+      return;
+    }
+    if (!gliding) { last = 0; return; }
+    var f = 1 - Math.pow(1 - FOLLOW, dt / 16.7);
+    cur += (target - cur) * f;
+    if (Math.abs(target - cur) < .4) { cur = target; gliding = false; }
+    window.scrollTo(0, cur);
+    if (gliding) loop(); else last = 0;
+  }
+  var anim0cb = null;
+  // long, gentle travel to y: about 1.6 s for one chapter, up to 3.4 s across the whole guide
+  function glideTo(y, done) {
+    var from = window.scrollY, to = clamp(y), dist = Math.abs(to - from);
+    gliding = false; cur = target = from;
+    if (dist < 2) { if (done) done(); return; }
+    anim = { from: from, to: to, t0: performance.now(), d: Math.min(3400, 1100 + Math.sqrt(dist) * 16) };
+    anim0cb = done || null; last = 0; loop();
+  }
+  window.ghScrollTo = glideTo;
+  // stagger order for the reveal of each panel's parts (style.css v27)
+  [].forEach.call(document.querySelectorAll('.chapter .panel'), function (p) { var n = -1, prevLang = null; [].forEach.call(p.children, function (c) { var l = c.getAttribute('lang'); if (!(l && prevLang && l !== prevLang)) n++; prevLang = l; c.style.setProperty('--i', Math.min(n, 8)); }); });
+  function nudge(d) {
+    if (anim) stop();
+    if (!gliding) cur = target = window.scrollY;
+    target = clamp(target + d); gliding = true; loop();
+  }
+  // an element under the pointer that can scroll by itself keeps the wheel (tool sheet list, wide tables)
+  function ownScroller(el, dy, dx) {
+    for (; el && el !== body && el !== root; el = el.parentElement) {
+      var cs = getComputedStyle(el);
+      if (/(auto|scroll)/.test(cs.overflowY) && el.scrollHeight > el.clientHeight + 1) {
+        if ((dy > 0 && el.scrollTop + el.clientHeight < el.scrollHeight - 1) || (dy < 0 && el.scrollTop > 0)) return true;
+      }
+      if (dx && /(auto|scroll)/.test(cs.overflowX) && el.scrollWidth > el.clientWidth + 1) return true;
+      if (el.tagName === 'SELECT' || el.id === 'toolSheet') return true;
+    }
+    return false;
+  }
+  window.addEventListener('wheel', function (e) {
+    if (e.ctrlKey || e.defaultPrevented || body.classList.contains('exploring')) return;
+    if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+    if (ownScroller(e.target, e.deltaY, e.deltaX)) return;
+    e.preventDefault();
+    var d = e.deltaY * (e.deltaMode === 1 ? 36 : e.deltaMode === 2 ? window.innerHeight : 1);
+    nudge(d * WHEEL);
+  }, { passive: false });
+  // the reader takes over: touch, scrollbar drag or a click stops any glide
+  ['touchstart', 'pointerdown'].forEach(function (ev) {
+    window.addEventListener(ev, function (e) { if (anim || gliding) { if (e.type === 'pointerdown' && e.target.closest && e.target.closest('a[href^="#"]')) return; stop(); } }, { passive: true });
+  });
+  window.addEventListener('resize', function () { if (!anim && !gliding) cur = target = window.scrollY; });
+  document.addEventListener('keydown', function (e) {
+    if (e.altKey || e.ctrlKey || e.metaKey || e.defaultPrevented || body.classList.contains('exploring')) return;
+    var tag = (e.target.tagName || '').toLowerCase();
+    if (tag === 'input' || tag === 'select' || tag === 'textarea' || tag === 'button' || e.target.isContentEditable) return;
+    if (e.target.closest && e.target.closest('#toolSheet, details')) return;
+    var H = window.innerHeight;
+    switch (e.key) {
+      case 'ArrowDown': nudge(140); break;
+      case 'ArrowUp': nudge(-140); break;
+      case 'PageDown': glideTo(window.scrollY + H * .85); break;
+      case 'PageUp': glideTo(window.scrollY - H * .85); break;
+      case ' ': glideTo(window.scrollY + (e.shiftKey ? -1 : 1) * H * .85); break;
+      case 'Home': glideTo(0); break;
+      case 'End': glideTo(maxY()); break;
+      default: return;
+    }
+    e.preventDefault();
+  });
+  function yOf(el, center) {
+    var r = el.getBoundingClientRect();
+    return window.scrollY + r.top - (center ? (window.innerHeight - r.height) / 2 : 0);
+  }
+  // every in-page link: menu, brand, chapter dots, back / next, resource jumps
+  document.addEventListener('click', function (e) {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var a = e.target.closest && e.target.closest('a[href^="#"]');
+    if (!a) return;
+    var id = decodeURIComponent(a.getAttribute('href').slice(1)), el = id ? document.getElementById(id) : null;
+    if (id && !el) return;
+    e.preventDefault();
+    try { history.replaceState(null, '', id ? '#' + id : location.pathname + location.search); } catch (err) {}
+    glideTo(el ? yOf(el) : 0, function () { if (el && el.focus && el.tabIndex >= 0) el.focus({ preventScroll: true }); });
+  });
+  // the earlier helpers (arrow-key chapter change, search hits) call scrollIntoView / scrollTo: route them here
+  var nativeSIV = Element.prototype.scrollIntoView;
+  Element.prototype.scrollIntoView = function (opt) {
+    if (this.closest && this.closest('#toolSheet, .panel table, .wx-days')) return nativeSIV.apply(this, arguments);
+    var center = opt && typeof opt === 'object' && opt.block === 'center';
+    glideTo(yOf(this, center));
+  };
+  var nativeST = window.scrollTo;
+  window.scrollTo = function (a, b) {
+    if (typeof a === 'object' && a) { glideTo(a.top != null ? a.top : window.scrollY); return; }
+    return nativeST.apply(window, arguments);
+  };
+})();
