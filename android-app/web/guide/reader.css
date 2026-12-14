@@ -1,7 +1,7 @@
 /* The website's chapters, shown one at a time inside the app. Loaded after the website's own style sheet. */
 body.app-reader { background: var(--bg) !important; overflow-x: hidden; }
 body.app-reader > header.top, body.app-reader #veil, body.app-reader #hotspots, body.app-reader #popover, body.app-reader #progress,
-body.app-reader #dots, body.app-reader #exploreBtn, body.app-reader #loader, body.app-reader footer, body.app-reader::before { display: none !important; }
+body.app-reader #dots, body.app-reader #exploreBtn, body.app-reader .scroll-hint, body.app-reader #loader, body.app-reader footer, body.app-reader::before { display: none !important; }
 body.app-reader .chapter { display: none !important; }
 body.app-reader .chapter.show { display: block !important; min-height: 0; padding: 14px 12px 40px; margin: 0; opacity: 1; transform: none; }
 body.app-reader .chapter .panel { width: auto !important; max-width: 760px; margin: 0 auto !important; opacity: 1 !important; transform: none !important; }
