@@ -14,7 +14,7 @@ The app asks for no internet permission. The only permissions are notifications 
 
 ## Get the APK
 
-Every push that touches `android-app/` or the website pages runs the **Android app** workflow (`.github/workflows/android-app.yml`). The APK is attached to the workflow run, and builds from `main` are also published under **Releases → Greenhouse Guide for Android**.
+Every push that touches `android-app/` or the website pages runs the **Android app** workflow (`.github/workflows/android-app.yml`). The APK is attached to the workflow run, and it is published under **Releases**: `android-latest` from `main`, `android-preview` from any other branch.
 
 ## Build it yourself
 

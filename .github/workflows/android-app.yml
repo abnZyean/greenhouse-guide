@@ -65,15 +65,16 @@ jobs:
           name: greenhouse-guide-apk
           path: greenhouse-guide.apk
 
+      # main publishes "android-latest"; any other branch publishes the pre-release "android-preview".
       - name: Publish the download on the Releases page
-        if: github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          notes="Install on an Android phone: download greenhouse-guide.apk, open it and allow the install. Build ${{ github.run_number }}."
-          if gh release view android-latest >/dev/null 2>&1; then
-            gh release upload android-latest greenhouse-guide.apk --clobber
-            gh release edit android-latest --notes "$notes"
+          if [ "$GITHUB_REF" = "refs/heads/main" ]; then tag=android-latest; title="Greenhouse Guide for Android"; pre=""; else tag=android-preview; title="Greenhouse Guide for Android (preview)"; pre="--prerelease"; fi
+          notes="Install on an Android phone: download greenhouse-guide.apk, open it and allow the install. Build ${{ github.run_number }} from ${GITHUB_REF_NAME}."
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" greenhouse-guide.apk --clobber
+            gh release edit "$tag" --notes "$notes"
           else
-            gh release create android-latest greenhouse-guide.apk --title "Greenhouse Guide for Android" --notes "$notes"
+            gh release create "$tag" greenhouse-guide.apk --target "$GITHUB_SHA" --title "$title" --notes "$notes" $pre
           fi
