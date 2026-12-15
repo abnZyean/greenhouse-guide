@@ -34,3 +34,17 @@
     }
   }
 })();
+
+// The app works offline and does not fetch the live forecast, so the planner chapter opens on "This month".
+(function () {
+  function fix() {
+    var tabs = document.querySelectorAll('#plTabs button');
+    if (tabs.length < 2) return false;
+    tabs[0].style.display = 'none';
+    var w = document.getElementById('plWeather'); if (w) w.style.display = 'none';
+    tabs[1].click();
+    return true;
+  }
+  var n = 0;
+  (function tryFix() { if (!fix() && n++ < 20) setTimeout(tryFix, 150); })();
+})();

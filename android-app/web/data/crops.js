@@ -6,9 +6,9 @@
 window.CROPS = [
   // ---------------- Rural Bangladesh (polyhouse) ----------------
   { id: 'seedlings', region: 'rural', emoji: '🌱', seedling: 0, days: [20, 35], value: 3,
-    name: { en: 'Seedlings (all vegetables)', bn: 'চারা (সব সবজি)', de: 'Setzlinge (alle Gemüse)' },
-    sow: [1,2,3,4,5,6,7,8,9,10,11,12], plant: [], harvest: [1,2,3,4,5,6,7,8,9,10,11,12],
-    note: { en: 'Fastest return: sell healthy, pest-free seedlings to neighbours.', bn: 'সবচেয়ে দ্রুত আয়: প্রতিবেশী কৃষকদের কাছে রোগমুক্ত চারা বিক্রি করুন।', de: 'Schnellster Ertrag: gesunde, schädlingsfreie Setzlinge an Nachbarn verkaufen.' } },
+    name: { en: 'Raise seedlings to sell', bn: 'বিক্রির জন্য চারা তৈরি', de: 'Jungpflanzen zum Verkauf ziehen' },
+    sow: [1,2,3,4,5,6,7,8,9,10,11,12], plant: [1,2,3,4,5,6,7,8,9,10,11,12], harvest: [],
+    note: { en: 'Fastest return: sow any vegetable in trays and sell healthy, pest-free seedlings to neighbours after 3–5 weeks.', bn: 'সবচেয়ে দ্রুত আয়: ট্রেতে যেকোনো সবজির বীজ বুনুন, ৩–৫ সপ্তাহ পর রোগমুক্ত চারা প্রতিবেশীদের কাছে বিক্রি করুন।', de: 'Schnellster Ertrag: Gemüse in Schalen säen und nach 3–5 Wochen gesunde Setzlinge an Nachbarn verkaufen.' } },
   { id: 'tomato-summer', region: 'rural', emoji: '🍅', seedling: 25, days: [60, 75], value: 3,
     name: { en: 'Summer tomato', bn: 'গ্রীষ্মকালীন টমেটো', de: 'Sommertomate' },
     sow: [3,4,5,6], plant: [4,5,6,7], harvest: [6,7,8,9,10],

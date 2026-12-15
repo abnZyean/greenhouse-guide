@@ -27,8 +27,8 @@
     deCity: { en: 'City', bn: 'শহর', de: 'Stadt' }, deSub: { en: 'Suburb', bn: 'উপশহর', de: 'Vorort' }, deVil: { en: 'Village', bn: 'গ্রাম', de: 'Dorf' },
     thisMonth: { en: 'This month', bn: 'এই মাসে', de: 'Diesen Monat' },
     sowNow: { en: 'Sow', bn: 'বীজ বুনুন', de: 'Säen' },
-    plantNow: { en: 'Plant out', bn: 'রোপণ', de: 'Pflanzen' },
-    harvestNow: { en: 'Harvest', bn: 'ফসল তোলা', de: 'Ernten' },
+    plantNow: { en: 'Plant seedlings', bn: 'চারা লাগান', de: 'Pflanzen' },
+    harvestNow: { en: 'Can be picked', bn: 'তোলা যায়', de: 'Ernten' },
     nothing: { en: 'Nothing this month', bn: 'এ মাসে নেই', de: 'Diesen Monat nichts' },
     comingUp: { en: 'Coming up', bn: 'সামনের কাজ', de: 'Als Nächstes' },
     seeAll: { en: 'See all', bn: 'সব দেখুন', de: 'Alle' },
@@ -42,20 +42,21 @@
     setup: { en: 'Your setup checklist', bn: 'আপনার প্রস্তুতির চেকলিস্ট', de: 'Ihre Checkliste' },
     setupSub: { en: 'items done', bn: 'টি কাজ শেষ', de: 'Punkte erledigt' },
     guideTitle: { en: 'The guide', bn: 'গাইড', de: 'Der Ratgeber' },
-    guideSub: { en: 'Every chapter of the website, offline', bn: 'ওয়েবসাইটের সব অধ্যায়, ইন্টারনেট ছাড়াই', de: 'Alle Kapitel der Website, offline' },
+    guideSub: { en: 'How to build and grow, step by step', bn: 'কীভাবে বানাবেন ও চাষ করবেন, ধাপে ধাপে', de: 'Bauen und anbauen, Schritt für Schritt' },
     search: { en: 'Search the guide', bn: 'গাইডে খুঁজুন', de: 'Im Ratgeber suchen' },
     noResults: { en: 'No matches', bn: 'কিছু পাওয়া যায়নি', de: 'Keine Treffer' },
     read: { en: 'Read', bn: 'পড়া হয়েছে', de: 'Gelesen' },
     deGuideNote: { en: 'The Germany guide is written in German.', bn: 'জার্মানির গাইডটি জার্মান ভাষায় লেখা।', de: '' },
     calTitle: { en: 'Crop calendar', bn: 'ফসলের ক্যালেন্ডার', de: 'Pflanzkalender' },
     calSub: { en: 'When to sow, plant out and harvest', bn: 'কখন বুনবেন, রোপণ করবেন ও তুলবেন', de: 'Wann säen, pflanzen und ernten' },
-    legendSow: { en: 'Sow', bn: 'বপন', de: 'Säen' },
-    legendPlant: { en: 'Plant out', bn: 'রোপণ', de: 'Pflanzen' },
-    legendHarvest: { en: 'Harvest', bn: 'তোলা', de: 'Ernte' },
+    legendSow: { en: 'Sow seeds', bn: 'বীজ বোনা', de: 'Säen' },
+    legendPlant: { en: 'Plant seedlings', bn: 'চারা লাগানো', de: 'Pflanzen' },
+    legendHarvest: { en: 'Pick', bn: 'তোলা', de: 'Ernte' },
     daysToHarvest: { en: 'days to first harvest', bn: 'দিনে প্রথম ফসল', de: 'Tage bis zur ersten Ernte' },
-    fromPlanting: { en: 'after planting out', bn: 'রোপণের পর', de: 'nach dem Pflanzen' },
+    fromPlanting: { en: 'after planting seedlings', bn: 'চারা লাগানোর পর', de: 'nach dem Pflanzen' },
     fromSowing: { en: 'after sowing', bn: 'বপনের পর', de: 'nach der Aussaat' },
-    seedlingAge: { en: 'Seedlings ready in about', bn: 'চারা তৈরি হতে লাগে প্রায়', de: 'Jungpflanzen fertig nach etwa' },
+    seedlingAge: { en: 'until seedlings can be planted', bn: 'পর চারা লাগানো যায়', de: 'bis zum Auspflanzen' },
+    readyIn: { en: 'until seedlings are ready to sell', bn: 'পর চারা বিক্রি করা যায়', de: 'bis die Setzlinge fertig sind' },
     days: { en: 'days', bn: 'দিন', de: 'Tage' },
     addToPlanner: { en: 'Add to my planner', bn: 'আমার পরিকল্পনায় যোগ করুন', de: 'Zum Planer hinzufügen' },
     calNote: { en: 'Timings are general guides. Check local varieties with your Upazila Agriculture Officer or BARI.', bn: 'সময়গুলো সাধারণ নির্দেশিকা। স্থানীয় জাতের জন্য উপজেলা কৃষি কর্মকর্তা বা বারি-র পরামর্শ নিন।', de: 'Zeiten sind Richtwerte für mittlere Lagen. In kalten Lagen 1–2 Wochen später, im Rheintal früher.' },
@@ -71,13 +72,18 @@
     fFoil: { en: 'Foil tunnel', bn: 'পলি টানেল', de: 'Folie / Folientunnel' },
     fAlu: { en: 'Aluminium + twin-wall', bn: 'অ্যালুমিনিয়াম + টুইন-ওয়াল', de: 'Alu + Stegplatten' },
     fGlass: { en: 'Aluminium + glass', bn: 'অ্যালুমিনিয়াম + কাচ', de: 'Alu + Glas (ESG)' },
-    labour: { en: 'Include hired labour', bn: 'শ্রমিক খরচ সহ', de: 'Angestellte Arbeitskraft einrechnen' },
+    labour: { en: 'Add workers’ wages', bn: 'শ্রমিকের মজুরি যোগ করুন', de: 'Angestellte Arbeitskraft einrechnen' },
+    labourOut: { en: 'Workers’ wages not included', bn: 'শ্রমিকের মজুরি ধরা হয়নি', de: 'Ohne Arbeitskraft' },
+    labourIn: { en: 'Includes workers’ wages', bn: 'শ্রমিকের মজুরি সহ', de: 'Mit Arbeitskraft' },
+    extrasOut: { en: 'Kit only, without foundation and accessories', bn: 'শুধু কিট, ভিত ও সরঞ্জাম ছাড়া', de: 'Nur Bausatz, ohne Fundament und Zubehör' },
+    extrasIn: { en: 'Includes foundation and accessories', bn: 'ভিত ও সরঞ্জাম সহ', de: 'Mit Fundament und Zubehör' },
+    sizeHint: { en: 'Enter a length and width above.', bn: 'উপরে দৈর্ঘ্য ও প্রস্থ লিখুন।', de: 'Oben Länge und Breite eingeben.' },
     extras: { en: 'Include foundation and accessories', bn: 'ভিত ও সরঞ্জাম সহ', de: 'Zubehör & Fundament einrechnen' },
     area: { en: 'Area', bn: 'আয়তন', de: 'Fläche' },
     estimate: { en: 'Estimated cost', bn: 'আনুমানিক খরচ', de: 'Geschätzte Kosten' },
     perUnit: { en: 'per', bn: 'প্রতি', de: 'pro' },
     split: { en: 'Where the money goes', bn: 'টাকা কোথায় যায়', de: 'Wohin das Geld geht' },
-    splitNote: { en: 'Approximate split, from the guide’s sample budget.', bn: 'গাইডের নমুনা বাজেট থেকে আনুমানিক ভাগ।', de: 'Ungefähre Aufteilung nach dem Beispielbudget im Ratgeber.' },
+    splitNote: { en: 'Example split of the middle of the range, from the guide’s sample budget.', bn: 'গাইডের নমুনা বাজেট থেকে আনুমানিক ভাগ।', de: 'Ungefähre Aufteilung nach dem Beispielbudget im Ratgeber.' },
     saveEstimate: { en: 'Save estimate', bn: 'হিসাব সংরক্ষণ', de: 'Schätzung speichern' },
     shareEstimate: { en: 'Share', bn: 'শেয়ার', de: 'Teilen' },
     saved: { en: 'Saved estimates', bn: 'সংরক্ষিত হিসাব', de: 'Gespeicherte Schätzungen' },
@@ -123,30 +129,59 @@
     sown: { en: 'Sown', bn: 'বোনা হয়েছে', de: 'Gesät' },
     expected: { en: 'First harvest', bn: 'প্রথম ফসল', de: 'Erste Ernte' },
     progress: { en: 'Progress', bn: 'অগ্রগতি', de: 'Fortschritt' },
-    tSow: { en: 'Sow {c}', bn: '{c} বীজ বুনুন', de: '{c} säen' },
-    tCheck: { en: 'Check germination of {c}; keep the trays moist', bn: '{c}: অঙ্কুরোদগম দেখুন; ট্রে ভেজা রাখুন', de: '{c}: Keimung prüfen, Schalen feucht halten' },
-    tPlant: { en: 'Transplant {c} (harden seedlings 3 days before)', bn: '{c} রোপণ করুন (৩ দিন আগে চারা শক্ত করুন)', de: '{c} auspflanzen (3 Tage vorher abhärten)' },
+    tSow: { en: 'Sow {c}', bn: '{c}: বীজ বুনুন', de: '{c} säen' },
+    tSowTray: { en: 'Sow seed trays for seedlings{l}', bn: 'চারার জন্য ট্রেতে বীজ বুনুন{l}', de: 'Anzuchtschalen säen{l}' },
+    tCheck: { en: '{c}: check the seeds have sprouted; keep the soil moist', bn: '{c}: বীজ থেকে চারা উঠেছে কি না দেখুন; মাটি ভেজা রাখুন', de: '{c}: Keimung prüfen, Erde feucht halten' },
+    tPlant: { en: 'Plant {c} seedlings in the beds (put them in the sun 3 days before)', bn: '{c}: চারা বেডে লাগান (৩ দিন আগে থেকে রোদে রাখুন)', de: '{c} auspflanzen (3 Tage vorher abhärten)' },
     tPlantOnly: { en: 'Plant {c}', bn: '{c} লাগান', de: '{c} pflanzen' },
     tFeed: { en: 'Feed {c}: compost tea or diluted vermicompost', bn: '{c}: কম্পোস্ট চা বা পাতলা ভার্মিকম্পোস্ট দিন', de: '{c} düngen: Komposttee oder verdünnter Wurmhumus' },
     tScout: { en: 'Check {c} for pests (leaf undersides, yellow traps)', bn: '{c}: পোকা দেখুন (পাতার নিচে, হলুদ ফাঁদ)', de: '{c}: auf Schädlinge prüfen (Blattunterseiten, Gelbtafeln)' },
     tHarvest: { en: 'First harvest of {c} expected', bn: '{c}: প্রথম ফসল তোলার সময়', de: 'Erste Ernte {c} erwartet' },
-    tSell: { en: '{c} ready to transplant or sell', bn: '{c} রোপণ বা বিক্রির জন্য তৈরি', de: '{c} fertig zum Pflanzen oder Verkaufen' },
+    tSell: { en: 'Seedlings ready to plant or sell{l}', bn: 'চারা লাগানো বা বিক্রির জন্য তৈরি{l}', de: 'Setzlinge fertig zum Pflanzen oder Verkaufen{l}' },
     tBuild: { en: 'Build week {w}: {s}', bn: 'নির্মাণ সপ্তাহ {w}: {s}', de: 'Aufbau Woche {w}: {s}' },
     settings: { en: 'Settings', bn: 'সেটিংস', de: 'Einstellungen' },
     language: { en: 'Language', bn: 'ভাষা', de: 'Sprache' },
     region: { en: 'Where do you grow?', bn: 'কোথায় চাষ করবেন?', de: 'Wo bauen Sie?' },
     deArea: { en: 'Area in Germany', bn: 'জার্মানিতে এলাকা', de: 'Gebiet' },
-    theme: { en: 'Appearance', bn: 'চেহারা', de: 'Darstellung' },
-    light: { en: 'Linen', bn: 'হালকা', de: 'Leinen' },
-    dark: { en: 'Charcoal', bn: 'গাঢ়', de: 'Anthrazit' },
-    auto: { en: 'Automatic', bn: 'স্বয়ংক্রিয়', de: 'Automatisch' },
+    theme: { en: 'Colours', bn: 'রং', de: 'Darstellung' },
+    light: { en: 'Light', bn: 'হালকা', de: 'Hell' },
+    dark: { en: 'Dark', bn: 'গাঢ়', de: 'Dunkel' },
+    auto: { en: 'Phone setting', bn: 'ফোনের সেটিং', de: 'Wie das Telefon' },
     reminders: { en: 'Reminders', bn: 'রিমাইন্ডার', de: 'Erinnerungen' },
-    remindersSub: { en: 'A notification on the morning a task is due', bn: 'কাজের দিন সকালে একটি নোটিফিকেশন', de: 'Eine Benachrichtigung am Morgen des Termins' },
+    remindersSub: { en: 'Remind me on the morning of each task', bn: 'প্রতিটি কাজের দিন সকালে মনে করিয়ে দিন', de: 'Am Morgen jeder Aufgabe erinnern' },
+    blocked: { en: 'Reminders are blocked by the phone. Tap to allow them.', bn: 'ফোন রিমাইন্ডার বন্ধ রেখেছে। চালু করতে চাপুন।', de: 'Das Telefon blockiert Erinnerungen. Zum Erlauben tippen.' },
+    nextReminder: { en: 'Next reminder: {d}', bn: 'পরের রিমাইন্ডার: {d}', de: 'Nächste Erinnerung: {d}' },
+    noReminder: { en: 'No reminders planned yet.', bn: 'এখনো কোনো রিমাইন্ডার নেই।', de: 'Noch keine Erinnerungen geplant.' },
     remindAt: { en: 'Remind me at', bn: 'রিমাইন্ড করার সময়', de: 'Erinnern um' },
     on: { en: 'On', bn: 'চালু', de: 'An' }, off: { en: 'Off', bn: 'বন্ধ', de: 'Aus' },
     backup: { en: 'Back up my data', bn: 'ডেটা ব্যাকআপ', de: 'Daten sichern' },
-    backupSub: { en: 'Share your crops, tasks and estimates as a file', bn: 'আপনার ফসল, কাজ ও হিসাব ফাইল হিসেবে শেয়ার করুন', de: 'Kulturen, Aufgaben und Schätzungen als Datei teilen' },
-    restore: { en: 'Restore from a backup', bn: 'ব্যাকআপ থেকে ফেরত আনুন', de: 'Aus Sicherung wiederherstellen' },
+    backupSub: { en: 'Save a copy of your crops and tasks', bn: 'আপনার ফসল ও কাজের একটি কপি রাখুন', de: 'Eine Kopie Ihrer Kulturen und Aufgaben speichern' },
+    restore: { en: 'Bring back a saved copy', bn: 'আগের কপি ফিরিয়ে আনুন', de: 'Gespeicherte Kopie zurückholen' },
+    restoreAsk: { en: 'This replaces all crops, tasks and estimates on this phone with the copy. Continue?', bn: 'এতে এই ফোনের সব ফসল, কাজ ও হিসাব কপির তথ্য দিয়ে বদলে যাবে। চালিয়ে যাবেন?', de: 'Damit werden alle Kulturen, Aufgaben und Schätzungen auf diesem Telefon ersetzt. Fortfahren?' },
+    yesReplace: { en: 'Yes, replace', bn: 'হ্যাঁ, বদলান', de: 'Ja, ersetzen' },
+    yesRemove: { en: 'Yes, remove', bn: 'হ্যাঁ, মুছুন', de: 'Ja, entfernen' },
+    undo: { en: 'Undo', bn: 'ফিরিয়ে আনুন', de: 'Rückgängig' },
+    removed: { en: 'Removed', bn: 'মুছে ফেলা হয়েছে', de: 'Entfernt' },
+    back: { en: 'Back', bn: 'পেছনে', de: 'Zurück' },
+    editTask: { en: 'Change task', bn: 'কাজ বদলান', de: 'Aufgabe ändern' },
+    markDone: { en: 'Mark as done', bn: 'শেষ হয়েছে', de: 'Als erledigt markieren' },
+    markNotDone: { en: 'Mark as not done', bn: 'এখনো বাকি', de: 'Als offen markieren' },
+    saveChanges: { en: 'Save', bn: 'সংরক্ষণ', de: 'Speichern' },
+    goodNow: { en: 'Good now', bn: 'এখন উপযুক্ত', de: 'Passt jetzt' },
+    offSeason: { en: 'Not the usual season', bn: 'স্বাভাবিক মৌসুম নয়', de: 'Nicht die übliche Zeit' },
+    seasonWarn: { en: 'This date is outside the usual season. Best months: {m}. You can still add it.', bn: 'এই তারিখ স্বাভাবিক মৌসুমের বাইরে। সেরা মাস: {m}। তবুও যোগ করতে পারেন।', de: 'Dieses Datum liegt außerhalb der üblichen Zeit. Beste Monate: {m}. Sie können es trotzdem hinzufügen.' },
+    dateWarn: { en: 'Please choose a date between {a} and {b}.', bn: '{a} থেকে {b}-এর মধ্যে একটি তারিখ বেছে নিন।', de: 'Bitte ein Datum zwischen {a} und {b} wählen.' },
+    addAnyway: { en: 'Add anyway', bn: 'তবুও যোগ করুন', de: 'Trotzdem hinzufügen' },
+    ready: { en: 'Ready', bn: 'তৈরি', de: 'Fertig' },
+    planted: { en: 'Planted', bn: 'লাগানো হয়েছে', de: 'Gepflanzt' },
+    starts: { en: 'Starts', bn: 'শুরু', de: 'Beginn' },
+    todaysWork: { en: 'Your tasks', bn: 'আপনার কাজ', de: 'Ihre Aufgaben' },
+    allDone: { en: 'Nothing due today. Next: {t} on {d}.', bn: 'আজ কোনো কাজ নেই। পরের কাজ: {t}, {d}।', de: 'Heute nichts fällig. Als Nächstes: {t} am {d}.' },
+    newHere: { en: 'Where would you like to start?', bn: 'কোথা থেকে শুরু করবেন?', de: 'Womit möchten Sie anfangen?' },
+    wantBuild: { en: 'I want to build a greenhouse', bn: 'গ্রিনহাউস বানাতে চাই', de: 'Ich möchte ein Gewächshaus bauen' },
+    wantGrow: { en: 'I want to grow vegetables', bn: 'সবজি চাষ করতে চাই', de: 'Ich möchte Gemüse anbauen' },
+    enterReading: { en: 'Enter your thermometer reading', bn: 'থার্মোমিটারে যা দেখাচ্ছে তা দিন', de: 'Geben Sie den Wert Ihres Thermometers ein' },
+    noMeter: { en: 'No thermometer? A cheap digital one (about ৳300–600) shows both values.', bn: 'থার্মোমিটার নেই? একটি সস্তা ডিজিটাল থার্মোমিটার (প্রায় ৳৩০০–৬০০) দুটোই দেখায়।', de: 'Kein Thermometer? Ein einfaches Min/Max-Thermometer mit Hygrometer zeigt beides.' },
     restored: { en: 'Data restored', bn: 'ডেটা ফেরত এসেছে', de: 'Daten wiederhergestellt' },
     badFile: { en: 'That file is not a Greenhouse Guide backup', bn: 'এটি গ্রিনহাউস গাইডের ব্যাকআপ ফাইল নয়', de: 'Diese Datei ist keine Sicherung des Ratgebers' },
     website: { en: 'Open the website', bn: 'ওয়েবসাইট খুলুন', de: 'Website öffnen' },
@@ -159,13 +194,15 @@
     pickLang: { en: 'Choose your language', bn: 'ভাষা বেছে নিন', de: 'Sprache wählen' },
     notifyAsk: { en: 'Allow reminders so the app can tell you when to transplant, feed and harvest.', bn: 'রিমাইন্ডার চালু করুন, যাতে অ্যাপ রোপণ, সার ও ফসল তোলার সময় জানাতে পারে।', de: 'Erlauben Sie Erinnerungen, damit die App Sie an Pflanzen, Düngen und Ernten erinnert.' },
     allow: { en: 'Allow reminders', bn: 'রিমাইন্ডার চালু করুন', de: 'Erinnerungen erlauben' },
+    langNoteEn: { en: '', bn: '', de: 'Der Ratgeber für Bangladesch ist auf Englisch und Bangla geschrieben, daher wird er auf Englisch angezeigt.' },
     notNow: { en: 'Not now', bn: 'এখন না', de: 'Später' },
     shared: { en: 'Copied to share', bn: 'শেয়ারের জন্য কপি হয়েছে', de: 'Zum Teilen kopiert' },
     cHot: { en: 'Too hot. Open every side and the ridge vent, pull the shade net (35–50 %) and water early in the morning.', bn: 'অতিরিক্ত গরম। সব পাশ ও চূড়ার ভেন্ট খুলুন, শেড নেট (৩৫–৫০%) টানুন, ভোরে সেচ দিন।', de: 'Zu heiß. Alle Fenster und Türen öffnen, Schattiernetz schließen, morgens gießen.' },
     cWarm: { en: 'Warm. Keep the sides open and shade at midday; tomatoes stop setting fruit above about 32 °C.', bn: 'উষ্ণ। পাশ খোলা রাখুন, দুপুরে ছায়া দিন; প্রায় ৩২ °সে-এর ওপরে টমেটোর ফল ধরা কমে।', de: 'Warm. Lüften und mittags beschatten; über etwa 32 °C setzen Tomaten kaum Früchte an.' },
     cGood: { en: 'Good growing range for most vegetables.', bn: 'বেশিরভাগ সবজির জন্য ভালো তাপমাত্রা।', de: 'Guter Bereich für die meisten Gemüse.' },
     cCool: { en: 'Cool. Close the sides in the late afternoon to keep the day’s warmth; leafy greens are happy.', bn: 'ঠান্ডা। দিনের উষ্ণতা ধরে রাখতে বিকেলে পাশ বন্ধ করুন; শাকের জন্য ভালো।', de: 'Kühl. Am Nachmittag schließen, um die Tageswärme zu halten; Blattgemüse fühlt sich wohl.' },
-    cCold: { en: 'Cold. Close everything, cover plants with fleece; below 3 °C use a frost guard.', bn: 'খুব ঠান্ডা। সব বন্ধ করুন, গাছ ফ্লিসে ঢাকুন; ৩ °সে-এর নিচে ফ্রস্ট গার্ড ব্যবহার করুন।', de: 'Kalt. Alles schließen, Pflanzen mit Vlies abdecken; unter 3 °C Frostwächter einschalten.' },
+    cCold: { en: 'Cold. Close everything, cover plants with fleece; below 3 °C use a frost guard.', bn: 'খুব ঠান্ডা। সব বন্ধ করুন, গাছ পাতলা কাপড়ে ঢাকুন; ৩ °সে-এর নিচে ছোট হিটার চালু করুন।', de: 'Kalt. Alles schließen, Pflanzen mit Vlies abdecken; unter 3 °C Frostwächter einschalten.' },
+    cColdBD: { en: 'Cold night. Close the sides before sunset and open them by mid-morning; cover seedlings with a thin cloth or straw.', bn: 'ঠান্ডা রাত। সূর্য ডোবার আগে পাশ বন্ধ করুন, সকাল ১০টার মধ্যে খুলুন; চারা পাতলা কাপড় বা খড়ে ঢাকুন।', de: 'Kalte Nacht. Seiten vor Sonnenuntergang schließen und vormittags öffnen; Jungpflanzen mit Tuch oder Stroh abdecken.' },
     cWet: { en: 'Very humid: high risk of blight and mildew. Ventilate in the morning, water the soil not the leaves, give plants space.', bn: 'খুব আর্দ্র: ব্লাইট ও মিলডিউর ঝুঁকি বেশি। সকালে বাতাস চলাচল করান, পাতায় নয় মাটিতে পানি দিন, গাছ ফাঁকা রাখুন।', de: 'Sehr feucht: hohes Risiko für Braunfäule und Mehltau. Morgens lüften, den Boden gießen, nicht die Blätter.' },
     cDry: { en: 'Dry air: spider mites like this. Damp the paths and mulch the beds.', bn: 'শুষ্ক বাতাস: মাকড়ের ঝুঁকি। পথ ভিজিয়ে দিন, বেডে মালচ দিন।', de: 'Trockene Luft: Spinnmilben mögen das. Wege befeuchten, Beete mulchen.' },
     cHumOk: { en: 'Humidity is fine.', bn: 'আর্দ্রতা ঠিক আছে।', de: 'Luftfeuchte ist in Ordnung.' },
@@ -253,6 +290,11 @@
   function todayIso() { return iso(new Date()); }
   function diffDays(a, b) { return Math.round((parse(b) - parse(a)) / 864e5); }
   function fmtDate(s, opts) { return parse(s).toLocaleDateString(LOCALE[S.lang], opts || { day: 'numeric', month: 'short' }); }
+  function fmtFull(s) {
+    var o = { day: 'numeric', month: 'short' };
+    if (parse(s).getFullYear() !== new Date().getFullYear()) o.year = 'numeric';
+    return fmtDate(s, o);
+  }
   function monthName(m, style) { return new Date(2026, m - 1, 1).toLocaleDateString(LOCALE[S.lang], { month: style || 'long' }); }
   function num(n, d) { return Number(n).toLocaleString(LOCALE[S.lang], { maximumFractionDigits: d || 0 }); }
 
@@ -266,9 +308,28 @@
   function regionName(r) { return t({ rural: 'regionRural', city: 'regionCity', de: 'regionDe' }[r || S.region]); }
   // The website's German version is the Germany guide; English and Bangla are the Bangladesh guide.
   function guideLang() { return S.region === 'de' ? 'de' : (S.lang === 'de' ? 'en' : S.lang); }
-  function toast(msg) {
-    var el = $('#toast'); el.textContent = msg; el.classList.add('on');
-    clearTimeout(toast._t); toast._t = setTimeout(function () { el.classList.remove('on'); }, 2400);
+  function toast(msg, actLabel, act) {
+    var el = $('#toast'); el.textContent = msg;
+    el.classList.toggle('has-act', !!act);
+    if (act) {
+      var b = document.createElement('button'); b.textContent = actLabel;
+      b.onclick = function () { el.classList.remove('on'); clearTimeout(toast._t); act(); };
+      el.appendChild(b);
+    }
+    el.classList.add('on');
+    clearTimeout(toast._t); toast._t = setTimeout(function () { el.classList.remove('on'); }, act ? 6000 : 2600);
+  }
+  // Remove something and offer Undo in the toast.
+  function removeWithUndo(apply) {
+    var snap = JSON.stringify({ p: S.plantings, t: S.tasks, e: S.estimates });
+    apply(); save(); syncReminders(); render();
+    toast(t('removed'), t('undo'), function () {
+      var o = JSON.parse(snap); S.plantings = o.p; S.tasks = o.t; S.estimates = o.e; save(); syncReminders(); render();
+    });
+  }
+  function confirmSheet(msg, yesLabel, onYes) {
+    openSheet('<div class="confirm"><p>' + esc(msg) + '</p><div class="row-btns"><button class="btn" data-act="close">' + t('cancel') + '</button><button class="btn danger" id="cYes">' + esc(yesLabel) + '</button></div></div>',
+      function (root) { $('#cYes', root).onclick = function () { closeSheet(); onYes(); }; });
   }
   function openUrl(u) { if (Native && Native.openUrl) Native.openUrl(u); else window.open(u, '_blank', 'noopener'); }
   function shareText(title, text) {
@@ -278,8 +339,9 @@
   }
 
   // ------------------------------------------------------------------ theme & language
+  function isDark() { return S.theme === 'dark' || (S.theme === 'auto' && !!window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches); }
   function applyTheme() {
-    var dark = S.theme === 'dark' || (S.theme === 'auto' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+    var dark = isDark();
     document.body.classList.toggle('theme-dark', dark);
     document.body.classList.toggle('theme-light', !dark);
     var col = dark ? '#151412' : '#f3eee5';
@@ -332,6 +394,9 @@
       var st = L(plan.steps)[tk.step] || '';
       return t('tBuild', { w: num(tk.step + 1), s: st });
     }
+    var lbl = tk.label ? ' (' + tk.label + ')' : '';
+    if (tk.crop === 'seedlings' && tk.type === 'sow') return t('tSowTray', { l: lbl });
+    if (tk.type === 'sell') return t('tSell', { l: lbl });
     var k = { sow: 'tSow', check: 'tCheck', transplant: 'tPlant', plant: 'tPlantOnly', feed: 'tFeed', scout: 'tScout', harvest: 'tHarvest', sell: 'tSell' }[tk.type];
     return t(k, { c: cn });
   }
@@ -393,7 +458,12 @@
     var fn = { today: renderToday, guide: renderGuide, calendar: renderCalendar, budget: renderBudget, planner: renderPlanner }[S.tab] || renderToday;
     v.innerHTML = fn();
     v.setAttribute('data-tab', S.tab);
+    pressed(v);
     bind[S.tab] && bind[S.tab](v);
+  }
+  // Segmented buttons tell screen readers which one is chosen.
+  function pressed(root) {
+    $$('.seg button, .lang-pick button, .region-pick button, .mchip', root).forEach(function (b) { b.setAttribute('aria-pressed', b.classList.contains('on')); });
   }
   function header(title, sub, extra) {
     return '<header class="top"><div class="top-txt"><small class="eyebrow">' + sub + '</small><h1>' + title + '</h1></div>' + (extra || '') + '</header>';
@@ -437,9 +507,17 @@
       if (!list.length) return '<span class="muted small">' + t('nothing') + '</span>';
       return list.map(function (c) { return '<button class="crop-chip" data-crop="' + c.id + '"><span class="emo">' + c.emoji + '</span>' + esc(L(c.name)) + '</button>'; }).join('');
     }
-    var upcoming = S.tasks.filter(function (x) { return !x.done; }).sort(function (a, b) { return a.date < b.date ? -1 : 1; }).slice(0, 4);
-    var tasksHtml = upcoming.length ? '<ul class="tasks">' + upcoming.map(taskRow).join('') + '</ul>' :
-      '<div class="empty"><p>' + t('noTasks') + '</p><button class="btn primary" data-act="addCrop">' + ic('plus') + t('planCrop') + '</button></div>';
+    var td = todayIso();
+    var open = S.tasks.filter(function (x) { return !x.done; }).sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
+    var due = open.filter(function (x) { return x.date <= td; });
+    var tasksHtml;
+    if (due.length) tasksHtml = '<ul class="tasks">' + due.slice(0, 5).map(taskRow).join('') + '</ul>' + (due.length > 5 ? '<button class="link" data-tab-go="planner">' + t('seeAll') + ' (' + num(due.length) + ')' + ic('next', 'ic sm') + '</button>' : '');
+    else if (open.length) tasksHtml = '<div class="empty slim"><p>' + esc(t('allDone', { t: taskTitle(open[0]), d: fmtDate(open[0].date, { weekday: 'long', day: 'numeric', month: 'long' }) })) + '</p></div>';
+    else tasksHtml = '';
+    var isNew = !S.tasks.length && !S.plantings.length;
+    var startHtml = isNew ? '<section class="block start"><h3 class="start-h">' + t('newHere') + '</h3><div class="start-grid">' +
+      '<button class="start-btn" data-act="startBuild">' + ic('structure', 'ic big') + '<span>' + t('wantBuild') + '</span></button>' +
+      '<button class="start-btn" data-act="addCrop">' + ic('sprout', 'ic big') + '<span>' + t('wantGrow') + '</span></button></div></section>' : '';
     var ckKey = { rural: 'gh-check', city: 'gh-check-checkListCity', de: 'gh-check-checkListDe' }[S.region];
     var checkState = []; try { checkState = JSON.parse(localStorage.getItem(ckKey) || '[]'); } catch (e) {}
     var ckTotal = (window.GUIDE_META && window.GUIDE_META.checklist && window.GUIDE_META.checklist[S.region]) || checkState.length;
@@ -449,34 +527,41 @@
       var ch = chapterById(id); if (!ch) return '';
       return '<button class="quick" data-ch="' + id + '">' + ic(id, 'ic big') + '<span>' + esc(chTitle(ch)) + '</span></button>';
     }).join('');
+    var cl = S.climate || {};
     return header(greet, fmtDate(todayIso(), { weekday: 'long', day: 'numeric', month: 'long' }), '<button class="icon-btn" data-act="settings" aria-label="' + t('settings') + '">' + ic('gear') + '</button>') +
       '<div class="pad">' + regionChip() + '</div>' +
-      '<section class="card hero-card">' + greenhouseArt() +
-      '<div class="hero-body"><div class="season"><span class="season-ic">' + ic(season.icon) + '</span><div><small class="eyebrow">' + monthName(m) + '</small><h2>' + esc(L(season.name)) + '</h2></div></div>' +
-      '<ul class="tips">' + L(season.tips).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div></section>' +
+      startHtml +
+      (tasksHtml ? '<section class="block"><div class="block-h"><h3>' + t('todaysWork') + (due.length ? ' <span class="count">' + num(due.length) + '</span>' : '') + '</h3><button class="link" data-tab-go="planner">' + t('tabPlan') + ic('next', 'ic sm') + '</button></div>' + tasksHtml + '</section>' : '') +
+      '<section class="card hero-card"><div class="hero-row">' + greenhouseArt() +
+      '<div class="season"><span class="season-ic">' + ic(season.icon) + '</span><div><small class="eyebrow">' + monthName(m) + '</small><h2>' + esc(L(season.name)) + '</h2></div></div></div>' +
+      '<ul class="tips">' + L(season.tips).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></section>' +
       '<section class="block"><div class="block-h"><h3>' + t('thisMonth') + '</h3><button class="link" data-tab-go="calendar">' + t('tabCal') + ic('next', 'ic sm') + '</button></div>' +
       '<div class="month-grid">' +
       '<div class="mg sow"><span class="dot"></span><b>' + t('sowNow') + '</b><div class="chips">' + chips(sow) + '</div></div>' +
       '<div class="mg plant"><span class="dot"></span><b>' + t('plantNow') + '</b><div class="chips">' + chips(plant) + '</div></div>' +
       '<div class="mg harvest"><span class="dot"></span><b>' + t('harvestNow') + '</b><div class="chips">' + chips(harv) + '</div></div>' +
       '</div></section>' +
-      '<section class="block"><div class="block-h"><h3>' + t('comingUp') + '</h3>' + (upcoming.length ? '<button class="link" data-tab-go="planner">' + t('seeAll') + ic('next', 'ic sm') + '</button>' : '') + '</div>' + tasksHtml + '</section>' +
-      '<section class="block card climate"><div class="block-h"><h3>' + ic('hot') + t('climateCheck') + '</h3></div><p class="muted small">' + t('climateSub') + '</p>' +
-      '<label class="slider"><span>' + t('temp') + '</span><input type="range" id="cT" min="-5" max="48" value="' + (isBD() ? 31 : 18) + '"><output id="cTo"></output></label>' +
-      '<label class="slider"><span>' + t('humidity') + '</span><input type="range" id="cH" min="10" max="100" value="' + (isBD() ? 78 : 65) + '"><output id="cHo"></output></label>' +
-      '<div id="cAdvice" class="advice"></div></section>' +
-      '<section class="block"><div class="block-h"><h3>' + t('quickGuide') + '</h3><button class="link" data-tab-go="guide">' + t('tabGuide') + ic('next', 'ic sm') + '</button></div><div class="quick-grid">' + quick + '</div></section>' +
+      '<section class="block card climate"><div class="block-h"><h3>' + ic('hot') + t('climateCheck') + '</h3></div><p class="muted">' + t('enterReading') + '</p>' +
+      '<div class="dims climate-dims">' + stepper('cT', t('temp'), cl.t != null ? cl.t : '', '°C', 1, 'placeholder="–"') + stepper('cH', t('humidity'), cl.h != null ? cl.h : '', '%', 5, 'placeholder="–"') + '</div>' +
+      '<div id="cAdvice" class="advice"></div><p class="muted small meter-note">' + t('noMeter') + '</p></section>' +
+      (isNew ? '' : '<section class="block"><div class="block-h"><h3>' + t('quickGuide') + '</h3><button class="link" data-tab-go="guide">' + t('tabGuide') + ic('next', 'ic sm') + '</button></div><div class="quick-grid">' + quick + '</div></section>') +
       '<section class="block card setup" data-ch="checklist"><div class="ring" style="--p:' + pct + '"><span>' + num(pct) + '%</span></div><div><h3>' + t('setup') + '</h3><p class="muted small">' + num(ckDone) + ' / ' + num(ckTotal) + ' ' + t('setupSub') + '</p></div>' + ic('next') + '</section>' +
+      (isNew ? '<section class="block"><div class="block-h"><h3>' + t('quickGuide') + '</h3><button class="link" data-tab-go="guide">' + t('tabGuide') + ic('next', 'ic sm') + '</button></div><div class="quick-grid">' + quick + '</div></section>' : '') +
       '<p class="foot muted small">' + ic('leaf', 'ic sm') + t('offline') + ' · ' + t('appName') + '</p>';
   }
   function climateAdvice() {
-    var tv = +$('#cT').value, hv = +$('#cH').value;
-    $('#cTo').textContent = num(tv) + ' °C'; $('#cHo').textContent = num(hv) + ' %';
-    var k = tv >= 36 ? 'cHot' : tv >= 31 ? 'cWarm' : tv >= 18 ? 'cGood' : tv >= 8 ? 'cCool' : 'cCold';
-    var hk = hv >= 85 ? 'cWet' : hv <= 40 ? 'cDry' : 'cHumOk';
-    var lvl = { cHot: 'bad', cWarm: 'warn', cGood: 'ok', cCool: 'warn', cCold: 'bad' }[k];
-    var hl = { cWet: 'bad', cDry: 'warn', cHumOk: 'ok' }[hk];
-    $('#cAdvice').innerHTML = '<p class="adv ' + lvl + '">' + ic('hot', 'ic sm') + t(k) + '</p><p class="adv ' + hl + '">' + ic('wet', 'ic sm') + t(hk) + '</p>';
+    var cl = S.climate || {}, out = [];
+    if (cl.t != null && cl.t !== '') {
+      var tv = +cl.t;
+      var k = tv >= 36 ? 'cHot' : tv >= 31 ? 'cWarm' : tv >= 18 ? 'cGood' : tv >= 8 ? 'cCool' : (isBD() ? 'cColdBD' : 'cCold');
+      var lvl = { cHot: 'bad', cWarm: 'warn', cGood: 'ok', cCool: 'warn', cCold: 'bad', cColdBD: 'warn' }[k];
+      out.push('<p class="adv ' + lvl + '">' + ic('hot', 'ic sm') + t(k) + '</p>');
+    }
+    if (cl.h != null && cl.h !== '') {
+      var hv = +cl.h, hk = hv >= 85 ? 'cWet' : hv <= 40 ? 'cDry' : 'cHumOk';
+      out.push('<p class="adv ' + { cWet: 'bad', cDry: 'warn', cHumOk: 'ok' }[hk] + '">' + ic('wet', 'ic sm') + t(hk) + '</p>');
+    }
+    var el = $('#cAdvice'); if (el) el.innerHTML = out.join('');
   }
 
   // ------------------------------------------------------------------ Guide
@@ -485,7 +570,8 @@
   function chTitle(c) { var g = guideLang(); return (c.title && (c.title[g] || c.title.en)) || c.id; }
   function renderGuide() {
     var g = guideLang();
-    var note = (S.region === 'de' && S.lang !== 'de') ? '<p class="note-line">' + ic('globe', 'ic sm') + t('deGuideNote') + '</p>' : '';
+    var nk = (S.region === 'de' && S.lang !== 'de') ? 'deGuideNote' : (S.region !== 'de' && S.lang === 'de') ? 'langNoteEn' : '';
+    var note = nk ? '<p class="note-line">' + ic('globe', 'ic sm') + t(nk) + '</p>' : '';
     return header(t('guideTitle'), t('guideSub')) +
       '<div class="pad">' + regionChip() + '</div>' + note +
       '<div class="search">' + ic('search') + '<input id="q" type="search" placeholder="' + t('search') + '" autocomplete="off"></div>' +
@@ -524,15 +610,23 @@
     $('.reader-title b', r).textContent = chTitle(ch);
     var nx = chapters()[idx + 1];
     $('#readerNext').hidden = !nx;
-    $('#readerFrame').src = 'guide/reader.html?ch=' + encodeURIComponent(id) + '&theme=dark' + (q ? '&q=' + encodeURIComponent(q) : '') + '&lang=' + guideLang();
+    $('#readerFrame').src = 'guide/reader.html?ch=' + encodeURIComponent(id) + '&theme=' + (isDark() ? 'dark' : 'light') + (q ? '&q=' + encodeURIComponent(q) : '') + '&lang=' + guideLang();
     r.hidden = false;
-    if (Native && Native.setTheme) Native.setTheme('dark');
     requestAnimationFrame(function () { r.classList.add('on'); });
   }
   function closeReader() {
     var r = $('#reader'); r.classList.remove('on'); readerOpen = null; applyTheme();
     setTimeout(function () { r.hidden = true; $('#readerFrame').src = 'about:blank'; }, 260);
-    if (S.tab === 'guide' || S.tab === 'today') render();
+    if (S.tab === 'guide') markRead(); else if (S.tab === 'today') render();
+  }
+  // Update read marks without redrawing, so the search text and scroll position stay.
+  function markRead() {
+    $$('#chList .ch-row').forEach(function (b) {
+      var id = b.getAttribute('data-ch');
+      if (!S.read[id] || b.classList.contains('read')) return;
+      b.classList.add('read');
+      var chev = $('.chev', b); if (chev) chev.outerHTML = '<span class="read-mark" title="' + t('read') + '">' + ic('check', 'ic sm') + '</span>';
+    });
   }
   window.addEventListener('message', function (e) {
     var d = e.data || {};
@@ -572,8 +666,8 @@
     };
     var from = c.seedling > 0 || !c.sow.length ? t('fromPlanting') : t('fromSowing');
     openSheet('<div class="crop-sheet"><div class="cs-top"><span class="emo xl">' + c.emoji + '</span><div><small class="eyebrow">' + regionName(c.region) + '</small><h2>' + esc(L(c.name)) + '</h2></div></div>' +
-      '<div class="stat-row"><div class="stat"><b>' + num(c.days[0]) + '–' + num(c.days[1]) + '</b><span>' + t('daysToHarvest') + ' ' + from + '</span></div>' +
-      (c.seedling ? '<div class="stat"><b>' + num(c.seedling) + '</b><span>' + t('seedlingAge') + ' ' + t('days') + '</span></div>' : '') + '</div>' +
+      '<div class="stat-row">' + (c.id === 'seedlings' ? '<div class="stat"><b>' + num(c.days[0]) + '–' + num(c.days[1]) + '</b><span>' + t('days') + ' ' + t('readyIn') + '</span></div>' : '<div class="stat"><b>' + num(c.days[0]) + '–' + num(c.days[1]) + '</b><span>' + t('daysToHarvest') + ' ' + from + '</span></div>') +
+      (c.seedling && c.id !== 'seedlings' ? '<div class="stat"><b>' + num(c.seedling) + '</b><span>' + t('seedlingAge') + ' ' + t('days') + '</span></div>' : '') + '</div>' +
       bar(c.sow, 's', t('legendSow')) + bar(c.plant, 'p', t('legendPlant')) + bar(c.harvest, 'h', t('legendHarvest')) +
       '<p class="cs-note">' + esc(L(c.note)) + '</p>' +
       '<button class="btn primary wide" data-act="planThis" data-crop="' + c.id + '">' + ic('plus') + t('addToPlanner') + '</button></div>');
@@ -638,14 +732,28 @@
       }).join('') + '</ul></section>' : '') +
       '<p class="muted small pad">' + t('roughNote') + '</p>';
   }
-  function stepper(id, label, val, unit, step) {
-    return '<div class="stepper"><span class="lbl-sm">' + label + ' (' + unit + ')</span><div class="st"><button data-step="' + id + '" data-d="-' + step + '" aria-label="−">−</button><input id="b_' + id + '" type="number" inputmode="decimal" min="0" step="' + step + '" value="' + val + '"><button data-step="' + id + '" data-d="' + step + '" aria-label="+">+</button></div></div>';
+  function stepper(id, label, val, unit, step, extra) {
+    var lim = STEP_LIM[id] || [0, sizeMax()];
+    return '<div class="stepper"><span class="lbl-sm" id="l_' + id + '">' + label + ' (' + unit + ')</span><div class="st"><button data-step="' + id + '" data-d="-' + step + '" aria-label="' + esc(label) + ' −">−</button><input id="b_' + id + '" aria-labelledby="l_' + id + '" type="number" inputmode="decimal" min="' + lim[0] + '" max="' + lim[1] + '" step="' + step + '" value="' + val + '"' + (extra ? ' ' + extra : '') + '><button data-step="' + id + '" data-d="' + step + '" aria-label="' + esc(label) + ' +">+</button></div></div>';
+  }
+  var STEP_LIM = { cT: [-20, 60], cH: [0, 100] };
+  function sizeMax() { return S.region === 'de' ? 100 : 500; }
+  function clampSize(v) { v = +v; if (!isFinite(v) || v < 0) v = 0; return Math.min(sizeMax(), Math.round(v * 10) / 10); }
+  function setClimate(k, v) {
+    S.climate = S.climate || {};
+    var key = k === 'cT' ? 't' : 'h', lim = STEP_LIM[k];
+    if (v === '' || v == null || !isFinite(+v)) delete S.climate[key];
+    else S.climate[key] = Math.max(lim[0], Math.min(lim[1], +v));
+    save(); climateAdvice();
   }
   function updateBudget() {
     var b = budgetState(), c = calc(b);
     var per = c.area ? [c.lo / c.area, c.hi / c.area] : [0, 0];
     var m2 = S.region === 'de' ? '' : ' · ≈ ' + num(c.area * 0.0929) + ' m²';
+    var inc = S.region === 'de' ? (b.extra ? 'extrasIn' : 'extrasOut') : (b.extra ? 'labourIn' : 'labourOut');
+    if (!c.area) { $('#bResult').innerHTML = '<small class="eyebrow">' + t('estimate') + '</small><p class="size-hint">' + t('sizeHint') + '</p>'; $('#bSplit').innerHTML = ''; return; }
     $('#bResult').innerHTML = '<small class="eyebrow">' + t('estimate') + '</small><div class="big">' + c.cur + ' ' + num(c.lo) + '<span> – </span>' + num(c.hi) + '</div>' +
+      '<p class="inc">' + ic(b.extra ? 'check' : 'x', 'ic xs') + t(inc) + '</p>' +
       '<p class="muted small">' + t('area') + ' ' + num(c.area, 1) + ' ' + c.unit + m2 + ' · ' + c.cur + ' ' + num(per[0]) + '–' + num(per[1]) + ' ' + t('perUnit') + ' ' + c.unit + '</p>';
     var R = S.region === 'de' ? window.RATES.de.split.de : (b.type === 'roof' ? window.RATES.bd.split.roof : window.RATES.bd.split.rural);
     if (S.region !== 'de' && !b.extra) R = R.filter(function (x) { return x[0] !== 'labour'; });
@@ -661,9 +769,11 @@
   function taskRow(tk) {
     var td = todayIso(), dd = diffDays(td, tk.date);
     var when = dd === 0 ? t('today') : fmtDate(tk.date, { weekday: 'short', day: 'numeric', month: 'short' });
-    return '<li class="task' + (tk.done ? ' done' : '') + (dd < 0 && !tk.done ? ' late' : '') + '"><button class="tick" data-tick="' + tk.id + '" aria-label="' + t('done') + '">' + ic('check', 'ic sm') + '</button>' +
-      '<div class="tk"><span class="tk-t">' + esc(taskTitle(tk)) + '</span><small>' + ic(taskIcon(tk), 'ic xs') + when + '</small></div>' +
-      (tk.type === 'custom' || tk.type === 'build' ? '<button class="icon-btn ghost" data-del-task="' + tk.id + '" aria-label="' + t('remove') + '">' + ic('trash', 'ic sm') + '</button>' : '') + '</li>';
+    var title = taskTitle(tk);
+    if (Math.abs(dd) > 300) when = fmtDate(tk.date, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+    return '<li class="task' + (tk.done ? ' done' : '') + (dd < 0 && !tk.done ? ' late' : '') + '"><button class="tick" data-tick="' + tk.id + '" aria-pressed="' + (tk.done ? 'true' : 'false') + '" aria-label="' + esc(t(tk.done ? 'markNotDone' : 'markDone') + ': ' + title) + '">' + ic('check', 'ic sm') + '</button>' +
+      '<button class="tk" data-edit="' + tk.id + '" aria-label="' + esc(t('editTask') + ': ' + title) + '"><span class="tk-t">' + esc(title) + '</span><small>' + ic(taskIcon(tk), 'ic xs') + when + '</small></button>' +
+      ic('next', 'ic sm chev') + '</li>';
   }
   function renderPlanner() {
     var tabs = '<div class="seg big" id="planSeg"><button data-pt="tasks" class="' + (S.planTab === 'tasks' ? 'on' : '') + '">' + t('tasks') + '</button><button data-pt="crops" class="' + (S.planTab === 'crops' ? 'on' : '') + '">' + t('myCrops') + '</button></div>';
@@ -685,7 +795,7 @@
       body = S.plantings.length ? '<ul class="plantings">' + S.plantings.slice().reverse().map(function (p) {
         var c = cropById(p.crop); if (!c) return '';
         var start = p.date, end = p.end || p.harvest || p.date, total = Math.max(1, diffDays(start, end)), gone = Math.min(total, Math.max(0, diffDays(start, todayIso())));
-        return '<li class="card planting"><div class="pl-top"><span class="emo">' + c.emoji + '</span><div><b>' + esc(L(c.name)) + (p.label ? ' · ' + esc(p.label) : '') + '</b><small>' + t('sown') + ' ' + fmtDate(p.date) + ' · ' + t('expected') + ' ' + fmtDate(p.harvest) + '</small></div><button class="icon-btn ghost" data-del-pl="' + p.id + '" aria-label="' + t('remove') + '">' + ic('trash', 'ic sm') + '</button></div>' +
+        return '<li class="card planting"><div class="pl-top"><span class="emo">' + c.emoji + '</span><div><b>' + esc(L(c.name)) + (p.label ? ' · ' + esc(p.label) : '') + '</b><small>' + t(c.sow.length ? 'sown' : 'planted') + ' ' + fmtFull(p.date) + ' · ' + t(c.id === 'seedlings' ? 'ready' : 'expected') + ' ' + fmtFull(p.harvest) + '</small></div><button class="icon-btn ghost" data-del-pl="' + p.id + '" aria-label="' + t('remove') + '">' + ic('trash', 'ic sm') + '</button></div>' +
           '<div class="pl-bar"><i style="width:' + (gone / total * 100).toFixed(1) + '%"></i>' + (p.plant && p.plant !== p.date ? '<b style="left:' + (diffDays(start, p.plant) / total * 100).toFixed(1) + '%"></b>' : '') + '<b class="hv" style="left:' + (Math.min(total, diffDays(start, p.harvest)) / total * 100).toFixed(1) + '%"></b></div></li>';
       }).join('') + '</ul>' : '<div class="empty big-empty">' + ic('sprout', 'ic huge') + '<p>' + t('noCrops') + '</p></div>';
     }
@@ -701,28 +811,70 @@
     $('.sheet-body', sh).innerHTML = '<button class="icon-btn sheet-x" data-act="close" aria-label="' + t('cancel') + '">' + ic('x', 'ic sm') + '</button>' + html; sh.hidden = false; sheetOpen = true;
     requestAnimationFrame(function () { sh.classList.add('on'); });
     if (onBind) onBind($('.sheet-body', sh));
+    pressed($('.sheet-body', sh));
+    if (!pressed._obs) { pressed._obs = new MutationObserver(function (ms) { ms.forEach(function (m) { if (m.target.matches && m.target.matches('.seg button, .lang-pick button, .region-pick button')) m.target.setAttribute('aria-pressed', m.target.classList.contains('on')); }); }); pressed._obs.observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class'] }); }
   }
   function closeSheet() {
     var sh = $('#sheet'); sh.classList.remove('on'); sheetOpen = false;
     setTimeout(function () { if (!sheetOpen) sh.hidden = true; }, 250);
   }
+  // The months in which the first task of a crop is normally done.
+  function startMonths(c) { return c.sow.length ? c.sow : c.plant; }
+  function inSeason(c, iso_) { return inMonth(startMonths(c), parse(iso_).getMonth() + 1); }
   function addCropSheet(preset) {
-    var crops = regionCrops(), first = preset || crops[0].id;
+    var td = todayIso(), minD = addDays(td, -120), maxD = addDays(td, 365);
+    var crops = regionCrops().slice().sort(function (a, b) { return (inSeason(b, td) ? 1 : 0) - (inSeason(a, td) ? 1 : 0); });
+    var first = preset || crops[0].id;
     openSheet('<h2>' + t('addCrop') + '</h2><p class="muted small">' + regionName() + '</p>' +
-      '<div class="crop-pick" id="cpick">' + crops.map(function (c) { return '<button data-c="' + c.id + '" class="' + (c.id === first ? 'on' : '') + '"><span class="emo">' + c.emoji + '</span><span>' + esc(L(c.name)) + '</span></button>'; }).join('') + '</div>' +
-      '<label class="field"><span id="dLbl">' + t('sowDate') + '</span><input type="date" id="pDate" value="' + todayIso() + '"></label>' +
+      '<div class="crop-pick" id="cpick">' + crops.map(function (c) {
+        var good = inSeason(c, td);
+        return '<button data-c="' + c.id + '" class="' + (c.id === first ? 'on' : '') + '" aria-pressed="' + (c.id === first) + '"><span class="emo">' + c.emoji + '</span><span>' + esc(L(c.name)) + '</span><small class="badge' + (good ? ' good' : '') + '">' + t(good ? 'goodNow' : 'offSeason') + '</small></button>';
+      }).join('') + '</div>' +
+      '<label class="field"><span id="dLbl">' + t('sowDate') + '</span><input type="date" id="pDate" value="' + td + '" min="' + minD + '" max="' + maxD + '"></label>' +
+      '<p class="warn-line" id="pWarn" hidden></p>' +
       '<label class="field"><span>' + t('bedLabel') + '</span><input type="text" id="pLabel" maxlength="40"></label>' +
       '<div class="row-btns"><button class="btn" data-act="close">' + t('cancel') + '</button><button class="btn primary" id="pAdd">' + t('add') + '</button></div>',
       function (root) {
         var sel = first;
-        function lbl() { var c = cropById(sel); $('#dLbl', root).textContent = t(c.sow.length ? 'sowDate' : 'plantDate'); }
-        lbl();
-        $$('#cpick button', root).forEach(function (b) { b.onclick = function () { sel = b.getAttribute('data-c'); $$('#cpick button', root).forEach(function (x) { x.classList.toggle('on', x === b); }); lbl(); }; });
+        function check() {
+          var c = cropById(sel), dv = $('#pDate', root).value, w = $('#pWarn', root), btn = $('#pAdd', root);
+          $('#dLbl', root).textContent = t(c.sow.length ? 'sowDate' : 'plantDate');
+          w.hidden = true; w.classList.remove('bad'); btn.disabled = false; btn.textContent = t('add');
+          if (!dv || dv < minD || dv > maxD) {
+            w.textContent = t('dateWarn', { a: fmtFull(minD), b: fmtFull(maxD) }); w.classList.add('bad'); w.hidden = false; btn.disabled = true; return;
+          }
+          if (!inSeason(c, dv)) { w.textContent = t('seasonWarn', { m: monthsText(startMonths(c)) }); w.hidden = false; btn.textContent = t('addAnyway'); }
+        }
+        check();
+        $('#pDate', root).addEventListener('input', check); $('#pDate', root).addEventListener('change', check);
+        $$('#cpick button', root).forEach(function (b) { b.onclick = function () { sel = b.getAttribute('data-c'); $$('#cpick button', root).forEach(function (x) { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); check(); }; });
         $('#pAdd', root).onclick = function () {
-          var d = $('#pDate', root).value || todayIso();
+          var d = $('#pDate', root).value || td;
+          if (d < minD || d > maxD) return;
           addPlanting(sel, d, $('#pLabel', root).value.trim());
-          closeSheet(); toast(t('added')); askNotify();
+          closeSheet(); askNotify();
+          var nx = nextReminderTask();
+          toast(t('added') + (nx && S.remind.on ? ' · ' + t('nextReminder', { d: fmtFull(nx.date) }) : ''));
           if (S.tab === 'planner' || S.tab === 'today') render();
+        };
+      });
+  }
+  function editTaskSheet(id) {
+    var tk = S.tasks.filter(function (x) { return x.id === id; })[0]; if (!tk) return;
+    var custom = tk.type === 'custom';
+    openSheet('<h2>' + t('editTask') + '</h2><p class="muted">' + esc(taskTitle(tk)) + '</p>' +
+      (custom ? '<label class="field"><span>' + t('taskText') + '</span><input type="text" id="eText" maxlength="120" value="' + esc(tk.text || '') + '"></label>' : '') +
+      '<label class="field"><span>' + t('date') + '</span><input type="date" id="eDate" value="' + tk.date + '" min="' + addDays(todayIso(), -365) + '" max="' + addDays(todayIso(), 730) + '"></label>' +
+      '<button class="btn wide" id="eDone">' + ic('check') + t(tk.done ? 'markNotDone' : 'markDone') + '</button>' +
+      '<div class="row-btns"><button class="btn" id="eDel">' + ic('trash') + t('remove') + '</button><button class="btn primary" id="eSave">' + t('saveChanges') + '</button></div>',
+      function (root) {
+        $('#eDone', root).onclick = function () { tk.done = !tk.done; save(); syncReminders(); closeSheet(); render(); };
+        $('#eDel', root).onclick = function () { closeSheet(); removeWithUndo(function () { S.tasks = S.tasks.filter(function (x) { return x.id !== id; }); }); };
+        $('#eSave', root).onclick = function () {
+          var dv = $('#eDate', root).value;
+          if (dv && diffDays(todayIso(), dv) >= -365 && diffDays(todayIso(), dv) <= 730) tk.date = dv;
+          if (custom) { var tx = $('#eText', root).value.trim(); if (tx) tk.text = tx; }
+          save(); syncReminders(); closeSheet(); render();
         };
       });
   }
@@ -778,7 +930,7 @@
       '<p class="lbl-sm">' + t('region') + '</p><button class="row-link" data-act="region">' + ic('pin') + '<span>' + regionName() + '</span>' + ic('next', 'ic sm') + '</button>' +
       '<p class="lbl-sm">' + t('theme') + '</p><div class="seg" id="themeSeg">' + [['light', 'light'], ['dark', 'dark'], ['auto', 'auto']].map(function (o) { return '<button data-th="' + o[0] + '" class="' + (S.theme === o[0] ? 'on' : '') + '">' + t(o[1]) + '</button>'; }).join('') + '</div>' +
       '<p class="lbl-sm">' + t('reminders') + '</p><label class="switch-row"><span>' + t('remindersSub') + '</span><input type="checkbox" id="remOn"' + (S.remind.on ? ' checked' : '') + '><i class="sw"></i></label>' +
-      '<label class="field inline"><span>' + t('remindAt') + '</span><select id="remHour">' + hours.join('') + '</select></label>' +
+      '<label class="field inline"><span>' + t('remindAt') + '</span><select id="remHour">' + hours.join('') + '</select></label>' + remStatus() +
       '<p class="lbl-sm">' + t('backup') + '</p><button class="row-link" data-act="backup">' + ic('share') + '<span>' + t('backupSub') + '</span>' + ic('next', 'ic sm') + '</button>' +
       '<label class="row-link file">' + ic('planner') + '<span>' + t('restore') + '</span><input type="file" id="restoreFile" accept="application/json,.json,text/plain"></label>' +
       '<button class="row-link" data-act="web">' + ic('globe') + '<span>' + t('website') + '</span>' + ic('ext', 'ic sm') + '</button>' +
@@ -786,8 +938,8 @@
       function (root) {
         $$('#langSeg button', root).forEach(function (b) { b.onclick = function () { S.lang = b.getAttribute('data-l'); save(); applyLang(); syncGuidePrefs(); syncReminders(); renderTabs(); render(); settingsSheet(); }; });
         $$('#themeSeg button', root).forEach(function (b) { b.onclick = function () { S.theme = b.getAttribute('data-th'); save(); applyTheme(); $$('#themeSeg button', root).forEach(function (x) { x.classList.toggle('on', x === b); }); }; });
-        $('#remOn', root).onchange = function () { S.remind.on = this.checked; save(); if (this.checked) askNotify(true); syncReminders(); };
-        $('#remHour', root).onchange = function () { S.remind.hour = +this.value; save(); syncReminders(); };
+        $('#remOn', root).onchange = function () { S.remind.on = this.checked; save(); if (this.checked) askNotify(true); syncReminders(); settingsSheet(); };
+        $('#remHour', root).onchange = function () { S.remind.hour = +this.value; save(); syncReminders(); settingsSheet(); };
         $('#restoreFile', root).onchange = function () {
           var f = this.files && this.files[0]; if (!f) return;
           var rd = new FileReader();
@@ -795,13 +947,26 @@
             try {
               var d = JSON.parse(rd.result);
               if (!d || d.app !== 'greenhouse-guide') throw 0;
-              ['plantings', 'tasks', 'estimates'].forEach(function (k) { if (Array.isArray(d[k])) S[k] = d[k]; });
-              save(); syncReminders(); closeSheet(); toast(t('restored')); render();
+              confirmSheet(t('restoreAsk'), t('yesReplace'), function () {
+                ['plantings', 'tasks', 'estimates'].forEach(function (k) { if (Array.isArray(d[k])) S[k] = d[k]; });
+                save(); syncReminders(); toast(t('restored')); render();
+              });
             } catch (e) { toast(t('badFile')); }
           };
           rd.readAsText(f);
         };
       });
+  }
+  function remStatus() {
+    if (!S.remind.on) return '';
+    if (Native && Native.notificationsAllowed && !Native.notificationsAllowed()) return '<button class="rem-status blocked" data-act="allowNotify">' + ic('bell', 'ic sm') + '<span>' + t('blocked') + '</span></button>';
+    var nx = nextReminderTask();
+    return '<p class="rem-status">' + ic('bell', 'ic sm') + '<span>' + (nx ? esc(t('nextReminder', { d: fmtFull(nx.date) + ', ' + new Date(2026, 0, 1, S.remind.hour).toLocaleTimeString(LOCALE[S.lang], { hour: 'numeric', minute: '2-digit' }) })) + ' · ' + esc(taskTitle(nx)) : t('noReminder')) + '</span></p>';
+  }
+  // The first open task whose reminder time has not passed yet.
+  function nextReminderTask() {
+    var td = todayIso(), late = new Date().getHours() >= S.remind.hour;
+    return S.tasks.filter(function (x) { return !x.done && (x.date > td || (x.date === td && !late)); }).sort(function (a, b) { return a.date < b.date ? -1 : 1; })[0];
   }
   var asked = false;
   function askNotify(force) {
@@ -810,9 +975,11 @@
     if (asked && !force) return; asked = true;
     Native.requestNotifications();
   }
+  var onbStep = null;
   function onboarding() {
     var step = 0;
     function draw() {
+      onbStep = { step: step, back: function () { step = 0; draw(); } };
       var html = '';
       if (step === 0) {
         html = '<div class="onb"><div class="onb-art">' + greenhouseArt() + '</div><h2>' + t('welcome') + '</h2><p class="muted">' + t('welcomeText') + '</p>' +
@@ -820,17 +987,18 @@
           '<button class="btn primary wide" id="onNext">' + t('next') + ic('next', 'ic sm') + '</button></div>';
       } else {
         var opts = [['rural', 'regionRural', 'regionRuralSub', '🌾'], ['city', 'regionCity', 'regionCitySub', '🏙'], ['de', 'regionDe', 'regionDeSub', '🏡']];
-        html = '<div class="onb"><h2>' + t('region') + '</h2><div class="region-pick">' + opts.map(function (o) {
+        html = '<div class="onb"><button class="onb-back" id="onBack">' + ic('back', 'ic sm') + t('back') + '</button><h2>' + t('region') + '</h2><div class="region-pick">' + opts.map(function (o) {
           return '<button data-r="' + o[0] + '" class="' + (S.region === o[0] ? 'on' : '') + '"><span class="emo xl">' + o[3] + '</span><span><b>' + t(o[1]) + '</b><small>' + t(o[2]) + '</small></span></button>';
         }).join('') + '</div>' + (Native && Native.notificationsAllowed && !Native.notificationsAllowed() ? '<p class="muted small">' + ic('bell', 'ic sm') + t('notifyAsk') + '</p>' : '') +
           '<button class="btn primary wide" id="onNext">' + t('start') + '</button></div>';
       }
       openSheet(html, function (root) {
-        $$('.lang-pick button', root).forEach(function (b) { b.onclick = function () { S.lang = b.getAttribute('data-l'); if (S.lang === 'de' && !S._regionTouched) S.region = 'de'; if (S.lang !== 'de' && S.region === 'de' && !S._regionTouched) S.region = 'rural'; applyLang(); renderTabs(); render(); draw(); }; });
-        $$('.region-pick button', root).forEach(function (b) { b.onclick = function () { S.region = b.getAttribute('data-r'); S._regionTouched = true; $$('.region-pick button', root).forEach(function (x) { x.classList.toggle('on', x === b); }); render(); }; });
+        $$('.lang-pick button', root).forEach(function (b) { b.onclick = function () { S.lang = b.getAttribute('data-l'); if (S.lang === 'de' && !S._regionTouched) S.region = 'de'; if (S.lang !== 'de' && S.region === 'de' && !S._regionTouched) S.region = 'rural'; save(); applyLang(); syncGuidePrefs(); renderTabs(); render(); draw(); }; });
+        $$('.region-pick button', root).forEach(function (b) { b.onclick = function () { S.region = b.getAttribute('data-r'); S._regionTouched = true; save(); $$('.region-pick button', root).forEach(function (x) { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); render(); }; });
+        var bk = $('#onBack', root); if (bk) bk.onclick = function () { step = 0; draw(); };
         $('#onNext', root).onclick = function () {
           if (step === 0) { step = 1; draw(); return; }
-          S.onboarded = true; delete S._regionTouched; save(); syncGuidePrefs(); closeSheet(); render(); askNotify(true);
+          S.onboarded = true; onbStep = null; delete S._regionTouched; save(); syncGuidePrefs(); closeSheet(); render(); askNotify(true);
         };
       });
       $('#sheet').classList.add('onboarding');
@@ -841,7 +1009,7 @@
   // ------------------------------------------------------------------ events
   var bind = {
     today: function (v) {
-      ['cT', 'cH'].forEach(function (id) { $('#' + id, v).addEventListener('input', climateAdvice); });
+      ['cT', 'cH'].forEach(function (id) { $('#b_' + id, v).addEventListener('input', function () { setClimate(id, this.value); }); });
       climateAdvice();
     },
     guide: function (v) {
@@ -851,7 +1019,9 @@
     budget: function (v) {
       var b = budgetState();
       ['len', 'wid'].forEach(function (k) {
-        $('#b_' + k, v).addEventListener('input', function () { b[k] = Math.max(0, +this.value || 0); save(); updateBudget(); });
+        var inp = $('#b_' + k, v);
+        inp.addEventListener('input', function () { b[k] = clampSize(this.value); save(); updateBudget(); });
+        inp.addEventListener('change', function () { this.value = b[k]; });
       });
       $('#bExtra', v).onchange = function () { b.extra = this.checked; save(); updateBudget(); };
       updateBudget();
@@ -872,12 +1042,26 @@
     if (d.crop && !d.act) { cropSheet(d.crop); return; }
     if (d.month) { S.calMonth = +d.month; save(); render(); return; }
     if (d.type && el.closest('#frameSeg')) { budgetState().type = d.type; save(); $$('#frameSeg button').forEach(function (x) { x.classList.toggle('on', x === el); }); updateBudget(); return; }
-    if (d.step) { var b = budgetState(), k = d.step; b[k] = Math.max(0, Math.round(((+b[k] || 0) + (+d.d)) * 10) / 10); $('#b_' + k).value = b[k]; save(); updateBudget(); return; }
+    if (d.step) {
+      var k = d.step;
+      if (k === 'cT' || k === 'cH') {
+        var cur = (S.climate || {})[k === 'cT' ? 't' : 'h'];
+        setClimate(k, (cur == null ? (k === 'cT' ? 28 : 70) : +cur + (+d.d)));
+        $('#b_' + k).value = S.climate[k === 'cT' ? 't' : 'h']; return;
+      }
+      var b = budgetState(); b[k] = clampSize((+b[k] || 0) + (+d.d)); $('#b_' + k).value = b[k]; save(); updateBudget(); return;
+    }
     if (d.pt) { S.planTab = d.pt; save(); render(); return; }
     if (d.tick) { var tk = S.tasks.filter(function (x) { return x.id === d.tick; })[0]; if (tk) { tk.done = !tk.done; save(); syncReminders(); var li = el.closest('li'); li && li.classList.toggle('done', tk.done); setTimeout(render, 380); } return; }
-    if (d.delTask) { S.tasks = S.tasks.filter(function (x) { return x.id !== d.delTask; }); save(); syncReminders(); render(); return; }
-    if (d.delPl) { if (window.confirm(t('removeCrop'))) { S.plantings = S.plantings.filter(function (x) { return x.id !== d.delPl; }); S.tasks = S.tasks.filter(function (x) { return x.pid !== d.delPl; }); save(); syncReminders(); render(); } return; }
-    if (d.delEst) { S.estimates = S.estimates.filter(function (x) { return x.id !== d.delEst; }); save(); render(); return; }
+    if (d.delTask) { removeWithUndo(function () { S.tasks = S.tasks.filter(function (x) { return x.id !== d.delTask; }); }); return; }
+    if (d.delPl) {
+      confirmSheet(t('removeCrop'), t('yesRemove'), function () {
+        removeWithUndo(function () { S.plantings = S.plantings.filter(function (x) { return x.id !== d.delPl; }); S.tasks = S.tasks.filter(function (x) { return x.pid !== d.delPl; }); });
+      });
+      return;
+    }
+    if (d.delEst) { removeWithUndo(function () { S.estimates = S.estimates.filter(function (x) { return x.id !== d.delEst; }); }); return; }
+    if (d.edit) { editTaskSheet(d.edit); return; }
     switch (d.act) {
       case 'settings': settingsSheet(); break;
       case 'region': regionSheet(); break;
@@ -885,6 +1069,8 @@
       case 'addCrop': addCropSheet(); break;
       case 'addTask': addTaskSheet(); break;
       case 'addBuild': addBuildSheet(); break;
+      case 'startBuild': addBuildSheet(); break;
+      case 'allowNotify': if (Native && Native.openNotificationSettings) Native.openNotificationSettings(); else if (Native && Native.requestNotifications) Native.requestNotifications(); closeSheet(); break;
       case 'planThis': closeSheet(); setTimeout(function () { addCropSheet(d.crop); }, 260); break;
       case 'saveEst': var bb = budgetState(); S.estimates.push({ id: uid(), region: bb.region, len: bb.len, wid: bb.wid, type: bb.type, extra: bb.extra, date: todayIso() }); save(); render(); toast(t('saveEstimate') + ' ✓'); break;
       case 'shareEst':
@@ -905,7 +1091,10 @@
 
   // Android back button: close the top layer first. Returns true when handled.
   window.appBack = function () {
-    if (sheetOpen) { if ($('#sheet').classList.contains('onboarding')) return false; closeSheet(); return true; }
+    if (sheetOpen) {
+      if ($('#sheet').classList.contains('onboarding')) { if (onbStep && onbStep.step > 0) { onbStep.back(); return true; } return false; }
+      closeSheet(); return true;
+    }
     if (readerOpen) { closeReader(); return true; }
     if (S.tab !== 'today') { go('today'); return true; }
     return false;
