@@ -6,9 +6,13 @@
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
 <title>Low-Budget Greenhouse Guide | কম খরচে গ্রিনহাউস গাইড | Low-Budget-Gewächshaus</title>
 <meta content="Practical, step-by-step guide to preparing a low-budget, small-scale greenhouse (polyhouse) farm in Bangladesh. English, Bangla and German." name="description"/>
+<meta content="Low-budget greenhouse guide with a 3D model, live weather advice, a monthly planner and a 2027 to 2029 plan. English, Bangla and German." property="og:description"/>
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,600&amp;family=Hind+Siliguri:wght@400;600;700&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap" rel="stylesheet"/>
-<link href="style.css?v=25" rel="stylesheet"/>
+<link href="style.css?v=27" rel="stylesheet"/>
+<link href="manifest.webmanifest" rel="manifest"/>
+<meta content="#12110f" name="theme-color"/>
+<link href="icon-192.png" rel="apple-touch-icon"/>
 <link href="data:image/svg+xml,&lt;svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'&gt;&lt;text y='.9em' font-size='90'&gt;🌱&lt;/text&gt;&lt;/svg&gt;" rel="icon"/>
 </head>
 <body class="lang-en">
@@ -19,6 +23,9 @@
 <div id="progress"><span></span></div>
 <nav aria-label="Chapters" id="dots"></nav>
 <button id="exploreBtn" type="button"><span lang="en">Explore 3D</span><span lang="de">3D erkunden</span><span lang="bn">৩ডি ঘুরে দেখুন</span></button>
+<button id="toolsBtn" type="button" aria-haspopup="dialog" aria-controls="toolSheet" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><span lang="en">Search &amp; tools</span><span lang="de">Suche &amp; Werkzeuge</span><span lang="bn">খুঁজুন ও টুল</span></button>
+<div id="toolSheet" role="dialog" aria-modal="false" hidden></div>
+<div id="toast" role="status" aria-live="polite"></div>
 <div id="loader"><div class="ring"></div><span>GREENHOUSE</span></div>
 <header class="top">
 <a class="brand" href="#"><span lang="en">🌱 Low-Budget Greenhouse</span><span lang="de">🌱 Low-Budget-Gewächshaus</span><span lang="bn">🌱 কম খরচে গ্রিনহাউস</span></a>
@@ -32,6 +39,7 @@
 <a href="#pests"><span lang="en">Pests</span><span lang="de">Schädlinge</span><span lang="bn">পোকামাকড়</span></a>
 <a href="#budget"><span lang="en">Budget</span><span lang="de">Budget</span><span lang="bn">বাজেট</span></a>
 <a href="#checklist"><span lang="en">Checklist</span><span lang="de">Checkliste</span><span lang="bn">চেকলিস্ট</span></a>
+<a href="#planner"><span lang="en">Planner</span><span lang="de">Planer</span><span lang="bn">প্ল্যানার</span></a>
 </nav>
 <div aria-label="Location" id="trackSwitch" role="group"><button data-track="city" type="button"><span lang="en">🏙 City roof</span><span lang="bn">🏙 শহরের ছাদ</span></button><button data-track="rural" type="button"><span lang="en">🌾 Rural</span><span lang="bn">🌾 গ্রাম</span></button></div><div aria-label="Gebiet und Jahreszeit" id="deSwitch" role="group"><button data-dearea="city" type="button">Stadt</button><button data-dearea="sub" type="button">Vorort</button><button data-dearea="vil" type="button">Dorf</button><span class="sep"></span><button data-deseason="winter" type="button" aria-label="Winter">❄ Winter</button><button data-deseason="summer" type="button" aria-label="Sommer">☀ Sommer</button></div><div aria-label="Language" id="langSwitch" role="group"><button data-lang="en" type="button">EN</button><button data-lang="bn" type="button">বাংলা</button><button data-lang="de" type="button">DE</button></div>
 </header>
@@ -647,7 +655,17 @@
 
 </div></section>
 <!-- FAQ -->
-<section class="chapter side-left" id="faq"><div class="panel"><span class="kicker">[12]</span><div lang="de">
+<!-- PLANNER (v26): live weather advice, this month, 2027 to 2029; filled by script.js -->
+<section class="chapter side-left wide" id="planner"><div class="panel"><span class="kicker">[12]</span>
+<h2 lang="en">Planner: weather, this month, 2027–2029</h2>
+<h2 lang="bn">প্ল্যানার: আবহাওয়া, এই মাস, ২০২৭–২০২৯</h2>
+<h2 lang="de">Planer: Wetter, dieser Monat, 2027–2029</h2>
+<div class="pl-tabs" role="tablist" id="plTabs"></div>
+<div class="pl-pane" id="plWeather" role="tabpanel"></div>
+<div class="pl-pane" id="plMonth" role="tabpanel" hidden></div>
+<div class="pl-pane" id="plYears" role="tabpanel" hidden></div>
+</div></section>
+<section class="chapter side-left" id="faq"><div class="panel"><span class="kicker">[13]</span><div lang="de">
 <h2>Häufige Fragen</h2>
 <details><summary>Brauche ich eine Baugenehmigung?</summary><p>Für kleine Gewächshäuser im Hausgarten meist nicht, die Grenzen hängen aber vom Bundesland ab (etwa 10 m² Grundfläche bis 75 m³ Brutto-Rauminhalt; ein Haus mit 2 × 3 m hat etwa 12 m³). Bebauungsplan, Grenzabstände und Nachbarrecht gelten trotzdem. Fragen Sie kurz beim Bauamt nach, bevor Sie kaufen.</p></details>
 <details><summary>Lohnt sich eine Heizung?</summary><p>Für Gemüse meist nicht. Ein Frostwächter, der nur bei Frost auf 3–5 °C heizt, reicht für den Frühstart. Dauerhaftes Heizen auf 15 °C kostet im Winter schnell mehrere hundert Euro Strom.</p></details>
@@ -674,7 +692,7 @@
 <p lang="bn">ফসল, দাম ও দক্ষতার উপর নির্ভর করে। অনেকে চারা ও অমৌসুমি সবজি বিক্রি করে ১–২ মৌসুমে বাঁশের ঘরের খরচ তুলতে চান। এটি একটি আনুমানিক লক্ষ্য, নিশ্চয়তা নয়।</p></details>
 </div></section>
 <!-- RESOURCES -->
-<section class="chapter side-right wide" id="resources"><div class="panel"><span class="kicker">[13]</span><div lang="de">
+<section class="chapter side-right wide" id="resources"><div class="panel"><span class="kicker">[14]</span><div lang="de">
 <h2>Nützliche Links</h2>
 <ul>
 <li><a href="https://www.lwg.bayern.de/gartenakademie/" rel="noopener" target="_blank">Bayerische Gartenakademie: Infoschriften zu Gemüse unter Glas</a></li>
@@ -694,12 +712,13 @@
 </div></section>
 </main>
 <footer>
+<p class="stamp"><span lang="en">Content checked: December 2026</span><span lang="bn">তথ্য যাচাই: ডিসেম্বর ২০২৬</span><span lang="de">Inhalte geprüft: Dezember 2026</span></p>
 <p lang="en">Free guide. Prices and figures are estimates; confirm locally before investing. Made with 🌱.</p>
 <p lang="bn">বিনামূল্যের গাইড। দাম ও সংখ্যাগুলো আনুমানিক; বিনিয়োগের আগে স্থানীয়ভাবে যাচাই করুন। 🌱</p>
 <p lang="de">Kostenloser Leitfaden. Preise und Regeln sind Schätzungen ohne Gewähr; vor Kauf und Bau vor Ort prüfen. Mit 🌱 gemacht.</p>
 </footer>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-<script src="script.js?v=25"></script>
-<script src="scene.js?v=25" type="module"></script>
+<script src="script.js?v=27"></script>
+<script src="scene.js?v=27" type="module"></script>
 </body>
 </html>

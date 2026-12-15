@@ -1,0 +1,14 @@
+{
+  "name": "Low-Budget Greenhouse Guide",
+  "short_name": "Greenhouse",
+  "description": "Step-by-step guide to a small, low-budget greenhouse with a 3D model, weather advice and a planner. English, Bangla and German.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#12110f",
+  "theme_color": "#12110f",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

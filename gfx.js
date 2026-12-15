@@ -5,7 +5,8 @@ import * as THREE from 'three';
 
 export const MOBILE = window.innerWidth < 860 || /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent);
 export const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const FORCE = new URLSearchParams(location.search).get('gfx');
+let savedGfx = null; try { savedGfx = localStorage.getItem('gh-gfx'); } catch (e) {}
+const FORCE = new URLSearchParams(location.search).get('gfx') || savedGfx;   // ?gfx=high|low, or the reader's choice under Search & tools
 export const HQ = FORCE === 'high' || (FORCE !== 'low' && !MOBILE && (navigator.hardwareConcurrency || 4) >= 4);
 export const FORCED = !!FORCE;
 const SIZE = MOBILE ? 256 : 512;
@@ -301,13 +302,13 @@ export function makeSky() {
   const u = {
     top: { value: new THREE.Color('#5d8fc4') }, horizon: { value: new THREE.Color('#e9b98a') },
     sunDir: { value: new THREE.Vector3(0, 1, 0) }, sunCol: { value: new THREE.Color('#fff1c9') },
-    cloud: { value: .5 }, time: { value: 0 }, sunSize: { value: 1 }
+    cloud: { value: .5 }, time: { value: 0 }, sunSize: { value: 1 }, night: { value: 0 }
   };
   const mat = new THREE.ShaderMaterial({
     uniforms: u, side: THREE.BackSide, depthWrite: false, fog: false,
     vertexShader: 'varying vec3 vDir; void main(){ vDir = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
     fragmentShader: `
-      uniform vec3 top, horizon, sunCol, sunDir; uniform float cloud, time, sunSize; varying vec3 vDir;
+      uniform vec3 top, horizon, sunCol, sunDir; uniform float cloud, time, sunSize, night; varying vec3 vDir;
       float h21(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
       float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f);
         return mix(mix(h21(i), h21(i+vec2(1,0)), f.x), mix(h21(i+vec2(0,1)), h21(i+vec2(1,1)), f.x), f.y); }
@@ -323,6 +324,8 @@ export function makeSky() {
         float fade = smoothstep(0.02, 0.28, d.y);
         vec3 cc = mix(horizon, vec3(1.0), 0.6) + sunCol * pow(sd, 3.0) * 0.2;
         col = mix(col, cc, c * fade * 0.9);
+        if (night > 0.01) { vec2 sp = d.xz / (d.y + 0.4) * 150.0; float stv = h21(floor(sp));
+          col += vec3(0.85, 0.92, 1.0) * step(0.9972, stv) * (0.5 + 0.5 * fract(stv * 91.7)) * smoothstep(0.03, 0.35, d.y) * night * (1.0 - c * fade) * 1.4; }
         col += sunCol * pow(sd, 1400.0 / sunSize) * 14.0 * (1.0 - c * fade);
         if (d.y < 0.0) col = mix(horizon, horizon * 0.55, min(1.0, -d.y * 3.0));
         gl_FragColor = vec4(col, 1.0);

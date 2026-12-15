@@ -8,7 +8,7 @@ import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { MOBILE, HQ, FORCED, T, rep, seamless, blob, makeSky, LEAF, leafMat, foliage, strip, cropGeo, rosetteGeo, uWind } from './gfx.js?v=25';
+import { MOBILE, HQ, FORCED, T, rep, seamless, blob, makeSky, LEAF, leafMat, foliage, strip, cropGeo, rosetteGeo, uWind } from './gfx.js?v=27';
 
 const __t0 = performance.now();
 const canvas = document.getElementById('scene');
@@ -64,6 +64,25 @@ const MT = (color, t, o = {}) => {
   const metres = tri === undefined ? t.map.userData.tri : tri;
   return metres ? seamless(m, metres) : m;
 };
+// ---------- night view: shared uniform, window glow on textured house fronts ----------
+const uNight = { value: 0 };
+let nwSeed = 0;
+function nightWin(m) {
+  const seed = (nwSeed++ * 7.31) % 97;
+  m.onBeforeCompile = sh => {
+    sh.uniforms.uNight = uNight; sh.uniforms.uSeed = { value: seed };
+    sh.fragmentShader = 'uniform float uNight, uSeed;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+      #ifdef USE_MAP
+      { vec2 cell = floor(vMapUv * vec2(2.0, 1.0)) + uSeed;
+        float on = step(0.5, fract(sin(dot(cell, vec2(12.9898, 78.233))) * 43758.5453));
+        float gl = step(sampledDiffuseColor.r * 1.6, sampledDiffuseColor.b) * step(0.004, sampledDiffuseColor.b);
+        float cool = step(0.82, fract(sin(dot(cell, vec2(39.3, 11.1))) * 9631.7));
+        totalEmissiveRadiance += uNight * on * gl * mix(vec3(1.0, 0.66, 0.32), vec3(0.75, 0.84, 1.0), cool) * 1.15; }
+      #endif`);
+  };
+  m.customProgramCacheKey = () => 'nw';
+  return m;
+}
 const LM = (color) => M(color, { vertexColors: true, roughness: 0.8 }); // leaves
 // leaf-card materials (alpha-cut textures): tree crowns, bamboo, crops, palms, bananas
 const crownMats = ['#ffffff', '#e6f0d2', '#d4e4c0'].map(c => leafMat(LEAF.cluster(), { color: c }));
@@ -144,7 +163,18 @@ const roadM = MT('#d8d8dc', T.asphalt(), { roughness: .9 }), markM = M('#ecebe4'
 const paveM = MT('#dcd8cf', T.pavers()), kerbM = MT('#d2cec5', T.concrete(), { tri: 1 });
 const gravelM = MT('#cbc2b1', T.earth(), { tri: 1.1 }), driveM = MT('#c4bdb2', T.pavers(), { tri: .9 });
 const poleM = M('#3b3f44', { metalness: .3, roughness: .5 }), lampHeadM = M('#f3e9c6', { emissive: '#3b3420' });
+const lampPts = [];
+const poolM = new THREE.MeshBasicMaterial({ map: (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), g = x.createRadialGradient(64, 64, 2, 64, 64, 64); g.addColorStop(0, 'rgba(255,214,150,1)'); g.addColorStop(.35, 'rgba(255,200,130,.42)'); g.addColorStop(1, 'rgba(255,190,120,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })(), transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
+// pools of light on the ground under a group's street lamps (night view)
+function lampPools(grp, pts) {
+  if (!pts.length) return;
+  const geo = new THREE.PlaneGeometry(11, 11); geo.rotateX(-Math.PI / 2);
+  const im = new THREE.InstancedMesh(geo, poolM, pts.length), o = new THREE.Object3D();
+  pts.forEach(([x, y, z], i) => { o.position.set(x, y + .2, z); o.updateMatrix(); im.setMatrixAt(i, o.matrix); });
+  im.userData.noAO = true; im.renderOrder = 3; im.frustumCulled = false; grp.add(im);
+}
 function lampAt(B, x, z, y0 = 0, ax = 0, az = 0) {   // (ax, az): direction of the arm, towards the road
+  lampPts.push([x + ax * .85, y0, z + az * .85]);
   B.box(poleM, .12, 4.6, .12, x, y0 + 2.3, z);
   B.box(poleM, ax ? .9 : .08, .08, az ? .9 : .08, x + ax * .45, y0 + 4.6, z + az * .45);
   B.box(lampHeadM, ax ? .55 : .26, .12, az ? .55 : .26, x + ax * .85, y0 + 4.52, z + az * .85);
@@ -185,7 +215,7 @@ function streetNet(grp, xs, zs, o = {}) {
       for (let x = Z.x - Z.a + .4; x + .5 < Z.x + Z.a - .2; x += 1) B.box(markM, .5, .02, p - .3, x + .25, y0 + H + .008, zc);
     }));
   });
-  (o.lamps || []).forEach(([x, z, ax, az]) => lampAt(B, x, z, y0, ax, az));
+  { const i0 = lampPts.length; (o.lamps || []).forEach(([x, z, ax, az]) => lampAt(B, x, z, y0, ax, az)); lampPools(grp, lampPts.slice(i0)); }
   if (!o.B) B.flush(grp, false);
   return B;
 }
@@ -235,6 +265,20 @@ for (let i = 0; i < 70; i++) {
   }
   g.position.set(x, 0, z);
   trees.add(g);
+}
+
+// keep the view clear (v26): a plant standing on the line from the camera to the greenhouse shrinks away,
+// so no camera (phones pull further back) ever ends up inside a crown
+const sightPlants = trees.children.map(g => ({ g, r: 4, top: 11.5, k: 1 }));
+function clearSight(cam, tgt, snap) {
+  const dx = tgt.x - cam.x, dy = tgt.y - cam.y, dz = tgt.z - cam.z, L2 = dx * dx + dz * dz || 1;
+  for (const p of sightPlants) {
+    const px = p.g.position.x - cam.x, pz = p.g.position.z - cam.z;
+    const u = Math.max(0, Math.min(.9, (px * dx + pz * dz) / L2));
+    const goal = (Math.hypot(px - dx * u, pz - dz * u) < p.r && cam.y + dy * u < p.top) ? .001 : 1;
+    p.k += (goal - p.k) * (snap ? 1 : .12);
+    p.g.scale.setScalar(p.k);
+  }
 }
 
 // ---------- grass tufts around the plot (one instanced mesh, sways in the wind) ----------
@@ -568,8 +612,8 @@ for (let i = 0; i < 26; i++) { const x = -9 + i * .7; if (Math.abs(x) > .9) vill
   seg(.6, 10, 9, 10, .065); seg(9, 10.4, 9.5, -2, .05); seg(9.5, -2, 11.6, -7, .065);   // → pond
   RB.box(brickRd, 1.8, .14, 1.4, 12, .07, -7.9, Math.atan2(2.1, -5));       // brick landing at the ghat
   RB.flush(village, false); }
-[[-11, 4], [-12, -2], [-17, -4], [11, 3], [16, -4], [9, -18], [-6, -17], [19, 8], [-19, 9], [4, -20]].forEach(([x, z]) => village.add(palm(x, z, 6 + rand() * 3)));
-[[-18.5, -3], [-7.5, -4.5], [-17.5, -14.5], [-6.5, -15.5], [10.5, 7.5], [12, 9]].forEach(([x, z]) => village.add(banana(x, z)));
+[[-11, 4], [-12, -2], [-17, -4], [11, 3], [16, -4], [9, -18], [-6, -17], [19, 8], [-19, 9], [4, -20]].forEach(([x, z]) => { const p = palm(x, z, 6 + rand() * 3); village.add(p); sightPlants.push({ g: p, r: 3.6, top: 12, k: 1 }); });
+[[-18.5, -3], [-7.5, -4.5], [-17.5, -14.5], [-6.5, -15.5], [10.5, 7.5], [12, 9]].forEach(([x, z]) => { const p = banana(x, z); village.add(p); sightPlants.push({ g: p, r: 2.6, top: 4.2, k: 1 }); });
 
 // ---------- Dhaka rooftop (city track) ----------
 const city = new THREE.Group(); scene.add(city);
@@ -581,7 +625,7 @@ const chhajja = [], acUnits = [], bands = [], pillars = [], balc = [];
 function building(w, h, d, x, topY, z, base, _wn, bd) {
   const fx = Math.max(1, Math.round(w / 3.2)), fz = Math.max(1, Math.round(d / 3.2)), fy = Math.max(1, Math.round(h / 3.1));
   const a = rep(T.facade(), fx, fy), b = rep(T.facade(), fz, fy);
-  const mw = MT(base, a), md = MT(base, b);
+  const mw = nightWin(MT(base, a)), md = nightWin(MT(base, b));
   const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), [md, md, topMat, topMat, mw, mw]);
   m.position.set(x, topY - h / 2, z); m.castShadow = m.receiveShadow = true;
   if (bd) {
@@ -738,14 +782,14 @@ const ROOF = { anth: '#5b5e63', clay: '#8d4c3c', brown: '#6e4639', slate: '#4c52
 function roofMat(c) { const m = MT(c, tileDe, { side: THREE.DoubleSide, roughness: 0.82 }); m.userData.base = m.color.clone(); roofMats.push(m); return m; }
 // shared materials for the German houses: zinc gutters and downpipes, window sills
 const zincM = M('#9aa1a4', { metalness: .6, roughness: .38, envMapIntensity: 1 }), sillM = M('#e9e5dc');
-const glassDe = M('#2c3a44', { roughness: .04, metalness: .75, envMapIntensity: 1.4 }), frameDe = M('#f4f2ec', { roughness: .5 });
+const glassDe = M('#2c3a44', { roughness: .04, metalness: .75, envMapIntensity: 1.4 }), glassLit = M('#2c3a44', { roughness: .04, metalness: .75, envMapIntensity: 1.4, emissive: '#ffc880', emissiveIntensity: 0 }), frameDe = M('#f4f2ec', { roughness: .5 });
 const sockelM = MT('#9e9b95', T.concrete()), boardM = M('#f1eee6', { roughness: .7 }), shutterM = M('#3d4146', { roughness: .6 }), capM = M('#4e5156', { roughness: .6 });
 // a casement window seen from outside: glass just proud of the wall, a white frame with a mullion and transom, a sill;
 // (x, y) is its centre on a wall whose outward normal is (nx, nz); along = position along that wall
 function deWindow(B, wx, wz, nx, nz, y, ww = 1.2, wh = 1.4, shutters = false) {
   const ry = nx ? Math.PI / 2 : 0, at = (o, a = 0) => [wx + nx * o + (nx ? 0 : a), wz + nz * o + (nx ? -a * nx : 0)];
   const P = (o, a, yy, sx, sy, sz, mat) => { const [px, pz] = at(o, a); B.box(mat, sx, sy, sz, px, yy, pz, ry); };
-  P(.02, 0, y, ww - .1, wh - .1, .03, glassDe);
+  P(.02, 0, y, ww - .1, wh - .1, .03, (Math.abs(Math.sin(wx * 12.9898 + wz * 78.233 + y * 37.719) * 43758.5453) % 1) > .45 ? glassLit : glassDe);   // some windows are lit in the night view
   [[0, wh / 2 - .04, ww, .08], [0, -wh / 2 + .04, ww, .08]].forEach(([a, dy, sx, sy]) => P(.045, a, y + dy, sx, sy, .07, frameDe));
   [-1, 1].forEach(k => P(.045, k * (ww / 2 - .04), y, .08, wh - .16, .07, frameDe));
   P(.05, 0, y, .06, wh - .16, .06, frameDe); P(.055, 0, y + wh * .22, ww - .16, .05, .06, frameDe);
@@ -845,7 +889,7 @@ function deHouse(w, d, h, wall, roofC, opts = {}) {
 // German apartment house (Mehrfamilienhaus): rendered storeys, ground floor plinth, cornice and a pitched roof
 function deBlock(w, h, d, x, z, wall, roofC) {
   const g = new THREE.Group(), B = batcher(), fy = Math.max(1, Math.round(h / 3.1));
-  const mw = MT(wall, rep(T.facadeDe(), Math.max(1, Math.round(w / 3.2)), fy)), md = MT(wall, rep(T.facadeDe(), Math.max(1, Math.round(d / 3.2)), fy));
+  const mw = nightWin(MT(wall, rep(T.facadeDe(), Math.max(1, Math.round(w / 3.2)), fy))), md = nightWin(MT(wall, rep(T.facadeDe(), Math.max(1, Math.round(d / 3.2)), fy)));
   const body = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), [md, md, topMat, topMat, mw, mw]); body.position.y = h / 2; body.castShadow = body.receiveShadow = true; g.add(body);
   B.box(sockelM, w + .1, .9, d + .1, 0, .45, 0);
   B.box(boardM, w + .3, .3, d + .3, 0, h - .1, 0);
@@ -1056,6 +1100,83 @@ const traps = [];
   t.position.set(x, 1.5, z); gh.add(t); traps.push(t);
 });
 
+// ---------- street life: a few vehicles keep moving along the streets, birds circle overhead ----------
+const headM = M('#fff6d8', { emissive: '#ffe9b0', emissiveIntensity: .2 }), tailM = M('#7a1612', { emissive: '#ff2a1a', emissiveIntensity: .15 });
+const tyreM = M('#1b1b1b'), cabM = M('#27333d', { roughness: .08, metalness: .85, envMapIntensity: 1.6 }), rackM = M('#2b2f33');
+const wheelGeo = new THREE.CylinderGeometry(1, 1, .24, 12);
+const traffic = [];
+// a simple car, bus or three-wheeler, built heading +x
+function vehicle(kind, color) {
+  const g = new THREE.Group(), B = batcher(), body = M(color, { roughness: .35, metalness: .45, envMapIntensity: 1.2 });
+  const [L, Wd, Hb, Hc] = kind === 'bus' ? [9, 2.3, 2.3, 0] : kind === 'van' ? [2.6, 1.3, .95, 0] : [4.1, 1.75, .8, .62];
+  if (kind === 'bus') { B.box(body, L, Hb, Wd, 0, .45 + Hb / 2, 0); B.box(cabM, L - .7, .8, Wd + .03, 0, 1.95, 0); }
+  else if (kind === 'van') {
+    B.box(body, L, Hb, Wd, 0, .35 + Hb / 2, 0); B.box(rackM, L - .2, .07, Wd + .1, 0, 1.98, 0);
+    [[-1, -1], [-1, 1], [1, -1], [1, 1]].forEach(([a, b]) => B.box(rackM, .05, .66, .05, a * (L / 2 - .12), 1.62, b * (Wd / 2 - .06)));
+  } else { B.box(body, L, Hb, Wd, 0, .3 + Hb / 2, 0); B.box(cabM, L * .52, Hc, Wd - .16, -.15, .3 + Hb + Hc / 2, 0); }
+  const ly = kind === 'bus' ? 1 : .64;
+  [-1, 1].forEach(k => { B.box(headM, .06, .16, .3, L / 2 + .012, ly, k * (Wd / 2 - .3)); B.box(tailM, .06, .14, .3, -L / 2 - .012, ly, k * (Wd / 2 - .3)); });
+  B.flush(g, true);
+  const wr = kind === 'bus' ? .48 : .32, wx = L / 2 - (kind === 'bus' ? 1.6 : .7);
+  [[-wx, 1], [wx, 1], [-wx, -1], [wx, -1]].forEach(([x, k]) => { const w = new THREE.Mesh(wheelGeo, tyreM); w.rotation.x = Math.PI / 2; w.scale.set(wr, 1, wr); w.position.set(x, wr, k * (Wd / 2 - .06)); g.add(w); });
+  return g;
+}
+// axis 'x' or 'z'; lane = the fixed coordinate; runs from a0 to a1 and starts again; speed < 0 drives the other way
+function drive(grp, kind, color, axis, lane, a0, a1, y, speed, phase = 0) {
+  const g = vehicle(kind, color); grp.add(g); traffic.push({ g, axis, lane, a0, a1, y, speed, phase });
+}
+// Germany drives on the right: heading +x keeps to the +z side, heading +z to the -x side
+for (const k in deNet) {
+  const [area, yard] = k.split('-'), g = deNet[k], cx = area === 'city' ? 27 : 36;
+  if (area === 'vil') { drive(g, 'car', '#7b3a30', 'z', -32 - 1.15, -80, 60, .06, 4.2, 20); continue; }
+  if (yard === 'front') { drive(g, 'car', '#c9cdd2', 'x', 15.4, -80, 80, .06, 6, 30); drive(g, 'car', '#34495c', 'x', 15.4, -80, 80, .06, 6, 112); }
+  drive(g, 'car', '#8c2f2a', 'x', -28.4, -80, 80, .06, -5.5, 50);
+  drive(g, 'car', '#d9d6cf', 'z', cx - 1.4, -80, 60, .06, 5, 15);
+  drive(g, 'bus', '#c9a227', 'z', -cx + 1.4, -80, 60, .06, -4.5, 70);
+}
+// Bangladesh drives on the left: heading +x keeps to the -z side, heading +z to the +x side
+{ const y = -ROOF_DROP + .06;
+  [-41, 17, 75].forEach((z, i) => {
+    drive(city, 'bus', i % 2 ? '#2e6a4a' : '#b23a2e', 'x', z - 1.8, -110, 110, y, 6, i * 61);
+    drive(city, 'car', ['#d8d4cc', '#5d636b', '#3a5a7a'][i], 'x', z + 1.8, -110, 110, y, -7, 40 + i * 83);
+    drive(city, 'van', '#2f7d4f', 'x', z - 1.8, -110, 110, y, 6, 110 + i * 47);
+    drive(city, 'van', '#2f7d4f', 'x', z + 1.8, -110, 110, y, -7, 150 + i * 29);
+  });
+  [-33, 33].forEach((x, i) => {
+    drive(city, 'car', i ? '#c9c2b4' : '#3f4a55', 'z', x + 1.8, -110, 110, y, 6.5, 25 + i * 90);
+    drive(city, 'van', '#2f7d4f', 'z', x - 1.8, -110, 110, y, -6, 70 + i * 55);
+  });
+  drive(village, 'van', '#2f7d4f', 'x', 18.2, -90, 90, .3, 3.2, 60);
+  drive(village, 'van', '#1f5f8a', 'x', 19.9, -90, 90, .3, -3, 10);
+}
+const shown = o => { for (let q = o; q; q = q.parent) if (!q.visible) return false; return true; };
+function moveTraffic(tt) {
+  traffic.forEach(v => {
+    if (!shown(v.g.parent)) return;
+    const len = v.a1 - v.a0, u = ((tt * Math.abs(v.speed) + v.phase) % len + len) % len, a = v.speed > 0 ? v.a0 + u : v.a1 - u;
+    if (v.axis === 'x') { v.g.position.set(a, v.y, v.lane); v.g.rotation.y = v.speed > 0 ? 0 : Math.PI; }
+    else { v.g.position.set(v.lane, v.y, a); v.g.rotation.y = v.speed > 0 ? -Math.PI / 2 : Math.PI / 2; }
+  });
+}
+// birds: a small flock circling high above; each is two wing triangles that flap by flipping their height
+const birdGeo = new THREE.BufferGeometry();
+birdGeo.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, -.13, 0, 0, .13, -.55, .17, .04, 0, 0, .13, 0, 0, -.13, .55, .17, .04], 3));
+const BIRD_N = 9, birds = new THREE.InstancedMesh(birdGeo, new THREE.MeshBasicMaterial({ color: '#23262b', side: THREE.DoubleSide }), BIRD_N);
+birds.frustumCulled = false; birds.userData.noAO = true; scene.add(birds);
+const birdO = new THREE.Object3D();
+function moveBirds(t) {
+  for (let i = 0; i < BIRD_N; i++) {
+    const a = t * .11 + (i % 3) * .07 + Math.floor(i / 3) * .1, r = 27 + (i % 3) * 2.2 - Math.floor(i / 3) * 1.6;
+    birdO.position.set(Math.cos(a) * r - 5, 15.5 + Math.floor(i / 3) * .9 + Math.sin(t * .6 + i) * .5, Math.sin(a) * r - 9);
+    birdO.rotation.y = -a; birdO.scale.set(1.25, Math.sin(t * 8.5 + i * 1.7), 1.25); birdO.updateMatrix(); birds.setMatrixAt(i, birdO.matrix);
+  }
+  birds.instanceMatrix.needsUpdate = true;
+}
+// night view: a warm light inside the greenhouse, moonlight, lit lamps and windows (the reader switches it on)
+const ghLight = new THREE.PointLight('#ffdcae', 0, 18, 2); ghLight.position.set(0, 2.3, 0); scene.add(ghLight);
+const MOON = new THREE.Color('#9db4de'), NIGHT_H = new THREE.Color('#151d2e'), NIGHT_T = new THREE.Color('#05080f'), LAMP_DAY = new THREE.Color('#3b3420'), LAMP_ON = new THREE.Color('#ffd39a'), HEMI_DAY = new THREE.Color('#fff4e0'), HEMI_NIGHT = new THREE.Color('#5d7bb5');
+let nightK = 0, hemiBase = .3, bloomPass = null;
+
 // ---------- chapter keyframes ----------
 // state: posts rafters roof vent net beds drip plants fruit shade heat bugs sun north traps
 const S = (o) => Object.assign({ posts: 1, rafters: 1, roof: 1, vent: .3, net: 1, beds: 1, drip: 1, plants: 1, fruit: 1, shade: 0, heat: 0, bugs: 0, sun: 0, north: 0, traps: 1, orbit: 0 }, o);
@@ -1073,10 +1194,14 @@ const KEYS = {
   budget:    { cam: [0.01, 24, 2], tgt: [0, 0, 0], st: S({ sun: .8 }) },
   timeline:  { cam: [13, 4, -8], tgt: [0, 1.6, 0], st: S({ sun: .4 }) },
   checklist: { cam: [-12, 6, 10], tgt: [0, 1.6, 0], st: S({ sun: .2, orbit: 1 }) },
+  planner:   { cam: [4, 6.5, 15], tgt: [0, 1.5, 0], st: S({ vent: .6, sun: .6 }) },
   faq:       { cam: [11, 6.5, 11], tgt: [0, 1.6, 0], st: S({ sun: .1, orbit: 1 }) },
   resources: { cam: [13, 7.5, 13], tgt: [0, 1.6, 0], st: S({ sun: 0, orbit: 1 }) },
 };
 const chapters = [...document.querySelectorAll('.chapter')].filter(c => KEYS[c.id]);
+
+// camera glide per frame (v27: slower and softer than the 0.08 used up to v26)
+const GLIDE = 0.045;
 
 function currentBlend() {
   const mid = window.scrollY + window.innerHeight * 0.5;
@@ -1186,7 +1311,7 @@ function applyTheme(key) {
   topA = winter ? SKY_TOP_WIN_A : SKY_TOP_WARM; topB = winter ? SKY_TOP_WIN_B : cityM ? SKY_TOP_CITY : SKY_TOP_NOON;
   sky.u.cloud.value = winter ? 0.8 : de ? 0.55 : cityM ? 0.3 : 0.45; sky.u.sunSize.value = winter ? 0.6 : 1;
   skyA = winter ? SKY_W_WARM : SKY_WARM; skyB = winter ? SKY_W_NOON : SKY_NOON;
-  hemi.intensity = winter ? 0.6 : 0.3;
+  hemiBase = winter ? 0.6 : 0.3;
   pad.material.color.set(de ? '#b5b0a6' : '#ffffff'); pad.material.map = de ? concPad.map : earthPad.map; pad.material.normalMap = de ? concPad.normalMap : earthPad.normalMap;
   bambooMat.color.copy(de ? ALU : cityM ? GI : BAMBOO); bambooMat.metalness = de || cityM ? 0.55 : 0; bambooMat.roughness = de || cityM ? 0.3 : 0.55; bambooMat.envMapIntensity = de || cityM ? 1.1 : 0.6;
   const bt = !(de || cityM); if (!!bambooMat.map !== bt) { bambooMat.map = bt ? bambooTex.map : null; bambooMat.normalMap = bt ? bambooTex.normalMap : null; bambooMat.needsUpdate = true; }
@@ -1227,7 +1352,7 @@ if (HQ) {
     ao.updateGtaoMaterial({ radius: 0.7, distanceExponent: 1.4, thickness: 1.2, scale: 1.15, samples: 12 });
     ao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 12 });
     composer.addPass(ao);
-    composer.addPass(new UnrealBloomPass(new THREE.Vector2(4, 4), 0.14, 0.4, 1.6));
+    bloomPass = new UnrealBloomPass(new THREE.Vector2(4, 4), 0.14, 0.4, 1.6); composer.addPass(bloomPass);
     composer.addPass(new OutputPass());
     composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(window.innerWidth, window.innerHeight);
     useComposer = true;
@@ -1282,8 +1407,22 @@ function apply(s, t) {
   scene.background.copy(skyA).lerp(skyB, s.sun);
   scene.fog.color.copy(scene.background);
   sky.u.horizon.value.copy(scene.background); sky.u.top.value.copy(topA).lerp(topB, s.sun);
+  // night view: moonlight, dark sky with stars, lamps, windows and the greenhouse light come on
+  const n = ease(clamp01(nightK));
+  if (n > .001) {
+    sun.color.lerp(MOON, n); sun.intensity *= 1 - .8 * n;
+    scene.background.lerp(NIGHT_H, n); scene.fog.color.copy(scene.background);
+    sky.u.horizon.value.copy(scene.background); sky.u.top.value.lerp(NIGHT_T, n);
+  }
+  hemi.intensity = hemiBase * (1 - .5 * n); hemi.color.copy(HEMI_DAY).lerp(HEMI_NIGHT, n);
+  sky.u.night.value = n; uNight.value = n; glassLit.emissiveIntensity = 1.6 * n; poolM.opacity = .5 * n; ghLight.intensity = 26 * n * Math.min(1, s.roof + .2);
+  lampHeadM.emissive.copy(LAMP_DAY).lerp(LAMP_ON, n); lampHeadM.emissiveIntensity = 1 + 5 * n;
+  headM.emissiveIntensity = .2 + 5 * n; tailM.emissiveIntensity = .15 + 3 * n;
+  renderer.toneMappingExposure = 1.1 - .1 * n; if (bloomPass) bloomPass.strength = .14 + .26 * n;
+  birds.visible = !reduced && n < .5; if (birds.visible) moveBirds(t);
+  moveTraffic(reduced ? 0 : t);
   sky.u.sunDir.value.copy(sun.position).normalize(); sky.u.sunCol.value.copy(sun.color); sky.u.time.value = t;
-  updateEnv(themeKey + '|' + Math.round(s.sun * (MOBILE ? 1 : 4)));
+  updateEnv(themeKey + '|' + Math.round(s.sun * (MOBILE ? 1 : 4)) + '|' + Math.round(n * 3));
   uTime.value = reduced ? 0 : t; uWind.value = reduced ? 0 : t;
   waterN.normalMap.offset.set(t * 0.012, t * 0.007);
 
@@ -1355,6 +1494,7 @@ function frame() {
     m = 'de-' + deArea + '-' + deYard + '-' + deSeason;
   }
   if (m !== themeKey) { themeKey = m; applyTheme(m); }
+  nightK += ((bc.contains('night') ? 1 : 0) - nightK) * (reduced ? 1 : .035);
   const [i, j, k] = currentBlend();
   const A = KEYS[chapters[i].id], B = KEYS[chapters[j].id];
   lerpState(A.st, B.st, k);
@@ -1366,8 +1506,8 @@ function frame() {
   const W = window.innerWidth, H = window.innerHeight, phone = W < 860;
   const goalShift = freeOffset(chapters[i], W) + (freeOffset(chapters[j], W) - freeOffset(chapters[i], W)) * k;
   const goalZoom = freeZoom(chapters[i], W) + (freeZoom(chapters[j], W) - freeZoom(chapters[i], W)) * k;
-  shift += (goalShift - shift) * (reduced ? 1 : 0.08);
-  zoomOut += (goalZoom - zoomOut) * (reduced ? 1 : 0.08);
+  shift += (goalShift - shift) * (reduced ? 1 : GLIDE);
+  zoomOut += (goalZoom - zoomOut) * (reduced ? 1 : GLIDE);
   camera.setViewOffset(W, H, shift, (phone && !exploring) ? H * 0.2 : 0, W, H);
   apply(st, t);
 
@@ -1384,20 +1524,21 @@ function frame() {
     mouse.sx += (mouse.x - mouse.sx) * 0.05; mouse.sy += (mouse.y - mouse.sy) * 0.05;
     if (!reduced) { goalCam.x += mouse.sx * 1.6; goalCam.y -= mouse.sy * 1.0; }
     if (zoomOut > 1.001) goalCam.sub(goalTgt).multiplyScalar(zoomOut).add(goalTgt);
-    const damp = reduced ? 1 : 0.08;
+    const damp = reduced ? 1 : GLIDE;
     curCam.lerp(goalCam, damp); curTgt.lerp(goalTgt, damp);
     camera.position.copy(curCam); camera.lookAt(curTgt);
   } else {
     controls.update();
     curCam.copy(camera.position); curTgt.copy(controls.target);
   }
+  if (mode === 'rural') clearSight(camera.position, curTgt, reduced);
   if (useComposer) composer.render(); else renderer.render(scene, camera);
   perfTick(performance.now());
   updateHotspots();
   requestAnimationFrame(frame);
 }
 
-if (/[?&]debug\b/.test(location.search)) window.__dbg = { scene, camera, renderer, applyTheme, groups: { germany, deCity, deSub, deVil, deFront, deBack, village, city, gh, trees }, get composer() { return composer; }, get use() { return useComposer; } };
+if (/[?&]debug\b/.test(location.search)) window.__dbg = { scene, camera, renderer, applyTheme, traffic, birds, groups: { germany, deCity, deSub, deVil, deFront, deBack, village, city, gh, trees }, get composer() { return composer; }, get use() { return useComposer; } };
 window.__sceneReady = true; window.__sceneMs = Math.round(performance.now() - __t0);
 camera.position.copy(curCam); camera.lookAt(curTgt);
 frame();
