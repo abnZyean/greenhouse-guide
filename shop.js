@@ -1,111 +1,146 @@
-// Spaceverse services for the greenhouse guide: paid design booking (model A) and
-// "where to buy" supplier links (model B). Static only: no accounts, no server.
-// Fill in CONFIG below; anything left empty falls back to WhatsApp or email.
+// Spaceverse services for the greenhouse guide, following the revised business policy (Dec 2026):
+// independent quote checks and planning before people buy, paid workshops for groups, and labelled
+// "where to buy" search links. The guide itself stays free. Static only: no accounts, no server.
+// Paid booking runs only on spaceverseltd.com (GitHub Pages does not allow commercial transactions):
+// on github.io the offer is shown and "Book" opens the same page on spaceverseltd.com.
 (function () {
   'use strict';
 
   // ---------------------------------------------------------------- CONFIG
   var CONFIG = {
-    // Orders go here. A Formspree (or similar) endpoint gets a copy of every request when set.
-    whatsapp: '',               // e.g. '8801XXXXXXXXX' (country code, no +)
-    email: '',                  // e.g. 'greenhouse@spaceverseltd.com'
-    formEndpoint: '',           // e.g. 'https://formspree.io/f/xxxxxxx'
-    // Bangladesh payment: bKash / Nagad merchant numbers (Payment, not Send Money)
-    bkash: '',                  // e.g. '01XXXXXXXXX'
+    // Orders go here (public Spaceverse contact details from spaceverseltd.com).
+    whatsapp: '8801571712253',
+    email: 'admin@spaceverseltd.com',
+    formEndpoint: '',           // optional, e.g. 'https://formspree.io/f/xxxxxxx' (gets a copy of every request)
+    // Bangladesh payment: bKash / Nagad merchant numbers (Payment, not Send Money). Empty = we send details on WhatsApp.
+    bkash: '',
     nagad: '',
-    // Germany payment: a Wise / Payoneer / PayPal / Stripe payment page. {amount} and {order} are filled in.
-    euPayLink: '',              // e.g. 'https://wise.com/pay/me/spaceverse'
-    // Affiliate tags for the "where to buy" links (optional)
-    amazonTag: '',              // Amazon.de PartnerNet tag, e.g. 'spaceverse-21'
+    // Germany payment: EUR bank transfer (SEPA) to the German business account. Empty = we send an invoice by email.
+    iban: '',
+    accountName: '',
+    // Where paid booking is allowed. Other hosts show the offer and send "Book" to bookUrl.
+    bookHosts: ['spaceverseltd.com', 'www.spaceverseltd.com', 'localhost', '127.0.0.1'],
+    bookUrl: 'https://spaceverseltd.com/greenhouse-guide/#ghDesign',
+    // Affiliate tags for the "where to buy" links (optional, test on accessories only)
+    amazonTag: '',
     // Local suppliers by region. Each: { name, phone, url, code, items: 'what they sell' }
     suppliers: { rural: [], city: [], de: [] }
   };
-  // Packages. id, price per market, and which regions can book them.
+  // Packages (launch prices to test). bdtFrom = price starts at this amount.
   var PACKS = [
-    { id: 'review', bdt: 1500, eur: 49, where: ['rural', 'city', 'de'] },
-    { id: 'plan', bdt: 5000, eur: 149, where: ['rural', 'city', 'de'] },
-    { id: 'visit', bdt: 15000, eur: 0, where: ['city'] },
-    { id: 'struct', bdt: 0, eur: 249, where: ['de'] }
+    { id: 'check', bdt: 750, eur: 29, where: ['rural', 'city', 'de'] },
+    { id: 'compare', bdt: 2500, eur: 79, where: ['rural', 'city', 'de'] },
+    { id: 'plan', bdt: 5500, eur: 149, where: ['rural', 'city', 'de'] },
+    { id: 'workshop', bdt: 12500, eur: 290, where: ['rural', 'city', 'de'] },
+    { id: 'visit', bdt: 3500, eur: 0, from: true, where: ['rural', 'city'] }
   ];
 
   // ---------------------------------------------------------------- text
   var T = {
     en: {
-      kicker: 'Spaceverse greenhouse design',
-      title: 'Want an architect to design yours?',
-      lede: 'The guide stays free. If you want a plan made for your own plot or roof, Spaceverse Ltd (architects, Dhaka) can design it for you.',
-      p_review: ['Quick plan review', '30-minute video or WhatsApp call on your own plan', 'within 3 days'],
-      p_plan: ['Custom plan + cost list', 'PDF drawing with sizes, materials and a shopping list', '7 days'],
-      p_visit: ['Rooftop check + site visit', 'Dhaka only: we check the roof, load and water, then send a report', '10 days'],
-      p_struct: ['Plan + footing sketch', 'For a German garden or roof: plan, footing and wind/snow notes (a guide sketch, not certified structural calculations)', '10 days'],
-      book: 'Book', cta: 'Get my greenhouse designed', cta_sub: 'Your planner and budget details go with the request.',
-      f_title: 'Book a greenhouse design', f_pack: 'Package', f_name: 'Your name', f_phone: 'Phone / WhatsApp', f_email: 'Email (optional)',
-      f_place: 'District / city', f_size: 'Size', f_crops: 'What do you want to grow?', f_note: 'Anything else (roof type, budget, timing)',
+      kicker: 'Spaceverse · independent greenhouse advice',
+      title: 'Check the cost before you buy',
+      lede: 'The guide stays free. Send us your plot or roof size and a shop’s quote. Spaceverse Ltd, a design studio in Dhaka, tells you what is missing, what it should really cost and what to ask, before you spend money. We sell no materials and take no commission on paid advice.',
+      p_check: ['Quick check', 'One question or one quote, 15-minute call and a short written summary', 'within 3 days'],
+      p_compare: ['Quote comparison', 'Two supplier offers side by side: missing items, fair prices, a marked-up sketch', 'within 5 days'],
+      p_plan: ['Concept design', 'Dimensioned layout, material quantities, 2 options and 1 revision', '7–10 days'],
+      p_workshop: ['Group workshop', 'For NGOs, nurseries, colleges and farmer groups: a session with a sample project and a buying exercise', 'by arrangement'],
+      p_visit: ['Site visit', 'We check the site or roof in person; travel is charged extra', 'by arrangement'],
+      from: 'from', book: 'Book', cta: 'Check my costs before I buy', cta_sub: 'Not sure the quote is fair? Send it with your planner and budget details.',
+      calc_cta: 'Not sure about a quote? Send it with your size: for ৳ 750 we tell you what is missing.',
+      calc_cta_de: 'Passt der Bausatz in Ihren Garten? Persönlicher Angebotscheck für 29 €.',
+      f_title: 'Book Spaceverse advice', f_pack: 'Service', f_name: 'Your name', f_phone: 'Phone / WhatsApp', f_email: 'Email (optional)',
+      f_place: 'District / city', f_size: 'Size', f_crops: 'What do you want to grow?', f_note: 'Anything else (roof type, budget, the quote you got)',
       f_next: 'Next: payment', f_back: 'Back', f_close: 'Close', req: 'Please fill in your name and phone number.',
       pay_title: 'Pay and send', order: 'Order no.', amount: 'Amount',
       pay_bd: 'Pay with bKash or Nagad: open the app, choose <b>Payment</b>, enter the number below and use your order number as the reference.',
-      pay_eu: 'Pay securely by card or bank transfer on the payment page, then come back and send your request.',
-      pay_open: 'Open payment page', trx: 'Transaction ID (TrxID)', paid_eu: 'I have paid',
-      pay_later: 'No payment details yet: send the request and we will send you payment details on WhatsApp.',
+      pay_eu: 'Pay by bank transfer in euro. Use your order number as the payment reference.',
+      trx: 'Transaction ID (TrxID)', paid_eu: 'I have paid',
+      pay_later: 'Send the request first. We confirm the scope and send payment details on WhatsApp. Work starts after payment.',
+      pay_later_de: 'Send the request first. We confirm the scope and email you an invoice in euro, payable by bank transfer. Work starts after payment.',
       send: 'Send request', send_wa: 'Send on WhatsApp', send_mail: 'Send by email',
-      done_title: 'Request ready', done: 'We reply within 24 hours on WhatsApp or email. Keep your order number.',
+      done_title: 'Request ready', done: 'Now send it on WhatsApp or by email. We reply within 24 hours. Keep your order number.',
       sent_ok: 'Sent. We will contact you within 24 hours.', sent_err: 'Could not send online. Please use WhatsApp or email below.',
-      preview: 'Preview: payment numbers and contact details are not set yet.',
+      offsite: 'Booking opens on spaceverseltd.com.',
+      terms_t: 'How it works',
+      terms: [
+        'The Quick check fee counts toward a bigger service if you upgrade within 7 days.',
+        'Full refund before work starts, or if we miss the agreed date. One free correction if our work is wrong or incomplete. Refunds are paid within 5 working days.',
+        'Our advice is a planning check, not structural engineering. A roof must be checked by a structural engineer before you build on it, and we need the owner’s written permission for rooftop work.',
+        'Paid reports never contain commission links, and no supplier can pay for a better recommendation.'
+      ],
       shop_title: 'Where to buy', shop_lede: 'Search links for the main items in the budget list. Compare 2–3 sellers before you buy.',
       shop_local: 'Local suppliers', shop_soon: 'Recommended local suppliers will be listed here.',
-      shop_ask: 'Ask Spaceverse for a supplier', disclose: 'Some links may earn this free guide a small commission. It does not change your price.',
+      shop_ask: 'Ask Spaceverse for a supplier', disclose: 'Search links to shops. Some may earn this free guide a small commission; it does not change your price or our advice.',
       code: 'code', call: 'Call', visit_s: 'Open'
     },
     bn: {
-      kicker: 'স্পেসভার্স গ্রিনহাউস ডিজাইন',
-      title: 'আপনার গ্রিনহাউস কি একজন স্থপতি দিয়ে ডিজাইন করাতে চান?',
-      lede: 'গাইডটি বিনামূল্যেই থাকবে। নিজের জমি বা ছাদের জন্য আলাদা নকশা চাইলে Spaceverse Ltd (স্থপতি, ঢাকা) আপনার জন্য তা তৈরি করে দেবে।',
-      p_review: ['দ্রুত প্ল্যান পর্যালোচনা', 'আপনার পরিকল্পনা নিয়ে ৩০ মিনিটের ভিডিও বা হোয়াটসঅ্যাপ কল', '৩ দিনের মধ্যে'],
-      p_plan: ['নিজস্ব নকশা + খরচের তালিকা', 'মাপ, উপকরণ ও কেনাকাটার তালিকাসহ পিডিএফ ড্রয়িং', '৭ দিন'],
-      p_visit: ['ছাদ পরীক্ষা + সরেজমিন পরিদর্শন', 'শুধু ঢাকায়: ছাদ, ভার ও পানি দেখে রিপোর্ট', '১০ দিন'],
-      p_struct: ['নকশা + ফাউন্ডেশন স্কেচ', 'জার্মানির বাগান বা ছাদের জন্য', '১০ দিন'],
-      book: 'বুক করুন', cta: 'আমার গ্রিনহাউস ডিজাইন করান', cta_sub: 'আপনার প্ল্যানার ও বাজেটের তথ্য অনুরোধের সাথে যাবে।',
-      f_title: 'গ্রিনহাউস ডিজাইন বুক করুন', f_pack: 'প্যাকেজ', f_name: 'আপনার নাম', f_phone: 'ফোন / হোয়াটসঅ্যাপ', f_email: 'ইমেইল (ঐচ্ছিক)',
-      f_place: 'জেলা / শহর', f_size: 'মাপ', f_crops: 'কী চাষ করতে চান?', f_note: 'আর কিছু (ছাদের ধরন, বাজেট, সময়)',
+      kicker: 'স্পেসভার্স · নিরপেক্ষ গ্রিনহাউস পরামর্শ',
+      title: 'কেনার আগে খরচ মিলিয়ে নিন',
+      lede: 'গাইডটি বিনামূল্যেই থাকবে। জায়গা বা ছাদের মাপ আর দোকানের কোটেশন পাঠান। ঢাকার ডিজাইন স্টুডিও Spaceverse Ltd জানাবে কোন খরচ বাদ পড়েছে, আসল খরচ কত হওয়া উচিত আর দোকানে কী জিজ্ঞেস করবেন। আমরা কোনো উপকরণ বিক্রি করি না এবং পরামর্শে কোনো কমিশন নিই না।',
+      p_check: ['দ্রুত যাচাই', 'একটি প্রশ্ন বা একটি কোটেশন, ১৫ মিনিটের কল ও ছোট লিখিত সারাংশ', '৩ দিনের মধ্যে'],
+      p_compare: ['কোটেশন তুলনা', 'দুটি দোকানের দাম পাশাপাশি: বাদ পড়া জিনিস, ন্যায্য দাম, চিহ্নিত স্কেচ', '৫ দিনের মধ্যে'],
+      p_plan: ['নকশা (কনসেপ্ট ডিজাইন)', 'মাপসহ লেআউট, উপকরণের পরিমাণ, ২টি বিকল্প ও ১ বার সংশোধন', '৭–১০ দিন'],
+      p_workshop: ['দলগত কর্মশালা', 'এনজিও, নার্সারি, কলেজ ও কৃষক দলের জন্য: নমুনা প্রকল্প ও কেনাকাটার অনুশীলনসহ সেশন', 'আলোচনা সাপেক্ষে'],
+      p_visit: ['সরেজমিন পরিদর্শন', 'জায়গা বা ছাদ নিজে গিয়ে দেখা; যাতায়াত খরচ আলাদা', 'আলোচনা সাপেক্ষে'],
+      from: 'থেকে শুরু', book: 'বুক করুন', cta: 'কেনার আগে খরচ যাচাই করান', cta_sub: 'কোটেশন ঠিক আছে কি না নিশ্চিত নন? প্ল্যানার ও বাজেটের তথ্যসহ পাঠান।',
+      calc_cta: 'কেনার আগে খরচ মিলিয়ে নিন। জায়গার মাপ আর দোকানের কোটেশন পাঠান। ৭৫০ টাকায় আমরা জানাব কোন খরচ বাদ পড়েছে।',
+      f_title: 'স্পেসভার্সের পরামর্শ বুক করুন', f_pack: 'সেবা', f_name: 'আপনার নাম', f_phone: 'ফোন / হোয়াটসঅ্যাপ', f_email: 'ইমেইল (ঐচ্ছিক)',
+      f_place: 'জেলা / শহর', f_size: 'মাপ', f_crops: 'কী চাষ করতে চান?', f_note: 'আর কিছু (ছাদের ধরন, বাজেট, পাওয়া কোটেশন)',
       f_next: 'পরের ধাপ: পেমেন্ট', f_back: 'পেছনে', f_close: 'বন্ধ', req: 'অনুগ্রহ করে নাম ও ফোন নম্বর লিখুন।',
       pay_title: 'পেমেন্ট করে পাঠান', order: 'অর্ডার নং', amount: 'পরিমাণ',
       pay_bd: 'বিকাশ বা নগদে পেমেন্ট: অ্যাপ খুলে <b>Payment</b> বেছে নিন, নিচের নম্বর দিন এবং রেফারেন্সে অর্ডার নম্বর লিখুন।',
-      pay_eu: 'পেমেন্ট পেজে কার্ড বা ব্যাংক ট্রান্সফারে পেমেন্ট করে ফিরে এসে অনুরোধ পাঠান।',
-      pay_open: 'পেমেন্ট পেজ খুলুন', trx: 'ট্রানজ্যাকশন আইডি (TrxID)', paid_eu: 'আমি পেমেন্ট করেছি',
-      pay_later: 'পেমেন্টের তথ্য এখনো যোগ হয়নি: অনুরোধ পাঠান, আমরা হোয়াটসঅ্যাপে পেমেন্টের তথ্য পাঠাব।',
+      pay_eu: 'ইউরোতে ব্যাংক ট্রান্সফার করুন। রেফারেন্সে অর্ডার নম্বর লিখুন।',
+      trx: 'ট্রানজ্যাকশন আইডি (TrxID)', paid_eu: 'আমি পেমেন্ট করেছি',
+      pay_later: 'আগে অনুরোধ পাঠান। আমরা কাজের পরিধি নিশ্চিত করে হোয়াটসঅ্যাপে পেমেন্টের তথ্য পাঠাব। পেমেন্টের পর কাজ শুরু হবে।',
       send: 'অনুরোধ পাঠান', send_wa: 'হোয়াটসঅ্যাপে পাঠান', send_mail: 'ইমেইলে পাঠান',
-      done_title: 'অনুরোধ প্রস্তুত', done: 'আমরা ২৪ ঘণ্টার মধ্যে হোয়াটসঅ্যাপ বা ইমেইলে উত্তর দেব। অর্ডার নম্বরটি রেখে দিন।',
+      done_title: 'অনুরোধ প্রস্তুত', done: 'এখন হোয়াটসঅ্যাপ বা ইমেইলে পাঠান। আমরা ২৪ ঘণ্টার মধ্যে উত্তর দেব। অর্ডার নম্বরটি রেখে দিন।',
       sent_ok: 'পাঠানো হয়েছে। ২৪ ঘণ্টার মধ্যে আমরা যোগাযোগ করব।', sent_err: 'অনলাইনে পাঠানো যায়নি। নিচে হোয়াটসঅ্যাপ বা ইমেইল ব্যবহার করুন।',
-      preview: 'প্রিভিউ: পেমেন্ট নম্বর ও যোগাযোগের তথ্য এখনো যোগ হয়নি।',
+      offsite: 'বুকিং spaceverseltd.com-এ খুলবে।',
+      terms_t: 'যেভাবে কাজ করে',
+      terms: [
+        '৭ দিনের মধ্যে বড় সেবা নিলে দ্রুত যাচাইয়ের টাকা সেখানে বাদ দেওয়া হবে।',
+        'কাজ শুরুর আগে বাতিল করলে বা আমরা নির্ধারিত তারিখ মিস করলে পুরো টাকা ফেরত। আমাদের কাজে ভুল বা ঘাটতি থাকলে একবার বিনামূল্যে সংশোধন। ফেরতের টাকা ৫ কর্মদিবসের মধ্যে দেওয়া হয়।',
+        'আমাদের পরামর্শ পরিকল্পনা যাচাই, স্ট্রাকচারাল ইঞ্জিনিয়ারিং নয়। ছাদে কিছু বানানোর আগে স্ট্রাকচারাল ইঞ্জিনিয়ার দিয়ে ছাদ পরীক্ষা করাতে হবে, আর ছাদের কাজে মালিকের লিখিত অনুমতি লাগবে।',
+        'টাকা দিয়ে নেওয়া রিপোর্টে কোনো কমিশন লিংক থাকে না, আর কোনো বিক্রেতা টাকা দিয়ে ভালো সুপারিশ কিনতে পারে না।'
+      ],
       shop_title: 'কোথায় কিনবেন', shop_lede: 'বাজেট তালিকার প্রধান উপকরণগুলোর খোঁজার লিংক। কেনার আগে ২–৩ জন বিক্রেতার দাম মিলিয়ে নিন।',
       shop_local: 'স্থানীয় বিক্রেতা', shop_soon: 'নির্ভরযোগ্য স্থানীয় বিক্রেতাদের তালিকা এখানে যোগ হবে।',
-      shop_ask: 'বিক্রেতার খোঁজ চান? স্পেসভার্সকে জিজ্ঞেস করুন', disclose: 'কিছু লিংক থেকে এই বিনামূল্যের গাইড সামান্য কমিশন পেতে পারে। এতে আপনার দাম বাড়ে না।',
+      shop_ask: 'বিক্রেতার খোঁজ চান? স্পেসভার্সকে জিজ্ঞেস করুন', disclose: 'দোকানের খোঁজার লিংক। কিছু লিংক থেকে এই বিনামূল্যের গাইড সামান্য কমিশন পেতে পারে; এতে আপনার দাম বা আমাদের পরামর্শ বদলায় না।',
       code: 'কোড', call: 'কল', visit_s: 'খুলুন'
     },
     de: {
-      kicker: 'Gewächshaus-Planung von Spaceverse',
-      title: 'Soll ein Architekt Ihr Gewächshaus planen?',
-      lede: 'Der Leitfaden bleibt kostenlos. Wer einen Plan für den eigenen Garten oder das eigene Dach möchte, bekommt ihn von Spaceverse Ltd (Architekturbüro, Dhaka).',
-      p_review: ['Kurze Planprüfung', '30 Minuten Videoanruf zu Ihrem eigenen Plan', 'innerhalb von 3 Tagen'],
-      p_plan: ['Eigener Plan + Kostenliste', 'PDF-Zeichnung mit Maßen, Material und Einkaufsliste', '7 Tage'],
-      p_visit: ['Dachprüfung vor Ort', 'nur Dhaka', '10 Tage'],
-      p_struct: ['Plan + Fundamentskizze', 'Plan, Fundament und Hinweise zu Wind und Schnee für Garten oder Dach (Orientierung, ersetzt keine Statik)', '10 Tage'],
-      book: 'Buchen', cta: 'Mein Gewächshaus planen lassen', cta_sub: 'Ihre Angaben aus Planer und Kostenrechner gehen mit der Anfrage mit.',
-      f_title: 'Gewächshaus-Planung buchen', f_pack: 'Paket', f_name: 'Ihr Name', f_phone: 'Telefon / WhatsApp', f_email: 'E-Mail',
-      f_place: 'Ort', f_size: 'Größe', f_crops: 'Was möchten Sie anbauen?', f_note: 'Sonstiges (Standort, Budget, Zeitplan)',
+      kicker: 'Spaceverse · unabhängige Gewächshaus-Beratung',
+      title: 'Vor dem Kauf die Kosten prüfen',
+      lede: 'Der Leitfaden bleibt kostenlos. Schicken Sie uns Gartenmaße und das Angebot des Händlers. Spaceverse Ltd, ein Designstudio aus Dhaka, zeigt Ihnen, was fehlt, was es realistisch kostet und was Sie fragen sollten. Wir verkaufen nichts und nehmen für bezahlte Beratung keine Provision.',
+      p_check: ['Angebotscheck', 'Eine Frage oder ein Angebot, 15 Minuten Gespräch und eine kurze schriftliche Zusammenfassung', 'innerhalb von 3 Tagen'],
+      p_compare: ['Angebotsvergleich', 'Zwei Angebote nebeneinander: fehlende Posten, faire Preise, eine kommentierte Skizze', 'innerhalb von 5 Tagen'],
+      p_plan: ['Konzeptplan', 'Bemaßter Lageplan, Materialmengen, 2 Varianten und 1 Überarbeitung (ersetzt keine Statik)', '7–10 Tage'],
+      p_workshop: ['Gruppen-Workshop', 'Für Vereine, Kleingartenanlagen und Schulen: Termin mit Beispielprojekt und Kaufübung', 'nach Absprache'],
+      from: 'ab', book: 'Buchen', cta: 'Kosten vor dem Kauf prüfen lassen', cta_sub: 'Unsicher, ob das Angebot passt? Senden Sie es mit Ihren Angaben aus Planer und Kostenrechner.',
+      calc_cta: 'Passt der Bausatz in Ihren Garten? Wir prüfen die Maße und zeigen, welche Kosten im Angebot fehlen könnten. Persönlicher Angebotscheck für 29 €.',
+      f_title: 'Beratung bei Spaceverse buchen', f_pack: 'Leistung', f_name: 'Ihr Name', f_phone: 'Telefon / WhatsApp', f_email: 'E-Mail',
+      f_place: 'Ort', f_size: 'Größe', f_crops: 'Was möchten Sie anbauen?', f_note: 'Sonstiges (Standort, Budget, vorhandenes Angebot)',
       f_next: 'Weiter: Bezahlung', f_back: 'Zurück', f_close: 'Schließen', req: 'Bitte Name und Telefon oder E-Mail angeben.',
       pay_title: 'Bezahlen und senden', order: 'Bestellnr.', amount: 'Betrag',
       pay_bd: 'Bezahlung mit bKash oder Nagad.',
-      pay_eu: 'Bezahlen Sie sicher per Karte oder Überweisung auf der Zahlungsseite und senden Sie danach Ihre Anfrage.',
-      pay_open: 'Zahlungsseite öffnen', trx: 'Transaktions-ID', paid_eu: 'Ich habe bezahlt',
-      pay_later: 'Noch keine Zahlungsdaten hinterlegt: Senden Sie die Anfrage, wir schicken Ihnen eine Rechnung.',
+      pay_eu: 'Bezahlung per Überweisung in Euro. Bitte die Bestellnummer als Verwendungszweck angeben.',
+      trx: 'Transaktions-ID', paid_eu: 'Ich habe überwiesen',
+      pay_later: 'Senden Sie zuerst die Anfrage. Wir bestätigen den Umfang und schicken Ihnen eine Rechnung in Euro per E-Mail, zahlbar per Überweisung. Die Arbeit beginnt nach Zahlungseingang.',
       send: 'Anfrage senden', send_wa: 'Per WhatsApp senden', send_mail: 'Per E-Mail senden',
-      done_title: 'Anfrage bereit', done: 'Wir antworten innerhalb von 24 Stunden per WhatsApp oder E-Mail. Bitte notieren Sie Ihre Bestellnummer.',
+      done_title: 'Anfrage bereit', done: 'Senden Sie sie jetzt per E-Mail oder WhatsApp. Wir antworten innerhalb von 24 Stunden. Bitte notieren Sie Ihre Bestellnummer.',
       sent_ok: 'Gesendet. Wir melden uns innerhalb von 24 Stunden.', sent_err: 'Online-Versand fehlgeschlagen. Bitte unten per WhatsApp oder E-Mail senden.',
-      preview: 'Vorschau: Zahlungs- und Kontaktdaten sind noch nicht eingetragen.',
+      offsite: 'Die Buchung öffnet sich auf spaceverseltd.com.',
+      terms_t: 'So funktioniert es',
+      terms: [
+        'Der Angebotscheck wird angerechnet, wenn Sie innerhalb von 7 Tagen eine größere Leistung buchen.',
+        'Volle Erstattung vor Arbeitsbeginn oder wenn wir den vereinbarten Termin nicht halten. Eine kostenlose Korrektur bei fehlerhafter oder unvollständiger Leistung. Erstattungen innerhalb von 5 Werktagen.',
+        'Als Verbraucher haben Sie ein 14-tägiges Widerrufsrecht. Soll die Arbeit vorher beginnen, fragen wir Ihre ausdrückliche Zustimmung ab.',
+        'Unsere Beratung ist eine Planungshilfe, keine Statik und keine Architektenleistung nach deutschem Recht. Bezahlte Berichte enthalten keine Partnerlinks; kein Händler kann eine bessere Empfehlung kaufen.'
+      ],
       shop_title: 'Wo kaufen', shop_lede: 'Suchlinks für die wichtigsten Posten der Kostenliste. Vergleichen Sie vor dem Kauf 2–3 Anbieter.',
       shop_local: 'Empfohlene Händler', shop_soon: 'Empfohlene Händler werden hier ergänzt.',
-      shop_ask: 'Händler-Empfehlung bei Spaceverse anfragen', disclose: 'Werbehinweis: Einige Links sind Partnerlinks. Bei einem Kauf erhält dieser kostenlose Leitfaden eine kleine Provision; Ihr Preis ändert sich nicht.',
+      shop_ask: 'Händler-Empfehlung bei Spaceverse anfragen', disclose: 'Werbehinweis: Suchlinks zu Shops. Einige können Partnerlinks sein; bei einem Kauf erhält dieser kostenlose Leitfaden eine kleine Provision. Ihr Preis und unsere Empfehlung ändern sich dadurch nicht.',
       code: 'Code', call: 'Anrufen', visit_s: 'Öffnen'
     }
   };
@@ -145,7 +180,10 @@
   function t(k) { var l = T[lang()]; return (l && l[k] != null) ? l[k] : T.en[k]; }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function num(n) { return n.toLocaleString({ en: 'en-US', bn: 'bn-BD', de: 'de-DE' }[lang()]); }
-  function price(p) { return region() === 'de' ? '€ ' + num(p.eur) : '৳ ' + num(p.bdt); }
+  function price(p) {
+    var v = region() === 'de' ? '€ ' + num(p.eur) : '৳ ' + num(p.bdt);
+    return !p.from ? v : lang() === 'bn' ? v + ' ' + t('from') : t('from') + ' ' + v;
+  }
   function packs() { var r = region(); return PACKS.filter(function (p) { return p.where.indexOf(r) >= 0 && (r === 'de' ? p.eur : p.bdt); }); }
   function val(id) { var el = document.getElementById(id); return el ? el.value : ''; }
   function store(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || 'null'); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } }
@@ -163,6 +201,12 @@
     return (region() === 'de' ? '€ ' : '৳ ') + r(c[0]).toLocaleString('en-US') + '–' + r(c[1]).toLocaleString('en-US');
   }
   function configured() { return !!(CONFIG.whatsapp || CONFIG.email || CONFIG.formEndpoint); }
+  function canBook() { return location.protocol !== 'file:' && CONFIG.bookHosts.indexOf(location.hostname) >= 0; }
+  function bookLink(id) { return CONFIG.bookUrl.replace('#', '?gsbook=' + encodeURIComponent(id) + '&gslang=' + lang() + '&gsregion=' + region() + '#'); }
+  function bookBtn(id, label, cls) {
+    if (canBook()) return '<button type="button" class="gs-btn' + (cls ? ' ' + cls : '') + '" data-gs-book="' + id + '">' + esc(label) + '</button>';
+    return '<a class="gs-btn' + (cls ? ' ' + cls : '') + '" href="' + esc(bookLink(id)) + '" target="_blank" rel="noopener">' + esc(label) + ' ↗</a>';
+  }
 
   // ---------------------------------------------------------------- styles (kept here so this feature is one file)
   var css = document.createElement('style');
@@ -198,6 +242,8 @@
     '.gs-sum b{font-family:var(--mono);font-weight:500}.gs-num{font-family:var(--mono);font-size:1.15rem;color:var(--amber);letter-spacing:.04em}',
     '.gs-pv{font-size:.78rem;color:var(--amber);margin:.2rem 0 .4rem}',
     '.gx .panel ul.gs-shop>li,.gx .panel ul.gs-sup>li{padding-left:0!important;margin:0!important}.gx .panel ul.gs-shop>li::before,.gx .panel ul.gs-sup>li::before{content:none!important;display:none!important}',
+    '.gs-terms{margin:.4rem 0 0;padding-left:1.1rem;font-size:.84rem;color:#d9d3c8}.gs-terms li{margin:.25rem 0}',
+    '.gs-calc{margin-top:.9rem}',
     '@media print{.gs-box,.gs-cta,.gs-dlg{display:none!important}}'
   ].join('');
   document.head.appendChild(css);
@@ -207,12 +253,16 @@
     var el = document.getElementById('ghServe'); if (!el) return;
     var r = region();
     el.innerHTML =
+      '<div class="gs-cta gs-calc"><span>' + esc(t('calc_cta')) + '</span>' + bookBtn('check', t('book')) + '</div>' +
       '<div class="gs-box" id="ghDesign"><div class="gs-k">' + esc(t('kicker')) + '</div><h3>' + esc(t('title')) + '</h3><p>' + esc(t('lede')) + '</p>' +
       '<div class="gs-packs">' + packs().map(function (p) {
         var x = t('p_' + p.id);
         return '<div class="gs-pack"><b>' + esc(x[0]) + '</b><small>' + esc(x[1]) + '</small><span class="gs-pr">' + price(p) + '</span><span class="gs-d">' + esc(x[2]) + '</span>' +
-          '<button type="button" class="gs-btn" data-gs-book="' + p.id + '">' + esc(t('book')) + '</button></div>';
-      }).join('') + '</div></div>' +
+          bookBtn(p.id, t('book')) + '</div>';
+      }).join('') + '</div>' +
+      (canBook() ? '' : '<p class="gs-fine">' + esc(t('offsite')) + '</p>') +
+      '<div class="gs-k" style="margin-top:1rem">' + esc(t('terms_t')) + '</div><ul class="gs-terms">' +
+      t('terms').map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>' +
       '<div class="gs-box" id="ghShop"><h3>' + esc(t('shop_title')) + '</h3><p>' + esc(t('shop_lede')) + '</p>' +
       '<ul class="gs-shop">' + ITEMS[r].map(function (it) {
         var name = lang() === 'bn' && it[1] ? it[1] : lang() === 'de' ? it[2] : it[0];
@@ -240,7 +290,7 @@
   }
   function renderCtas() {
     document.querySelectorAll('[data-gs-cta]').forEach(function (el) {
-      el.innerHTML = '<div class="gs-cta"><span>' + esc(t('cta_sub')) + '</span><button type="button" class="gs-btn" data-gs-book="plan">' + esc(t('cta')) + '</button></div>';
+      el.innerHTML = '<div class="gs-cta"><span>' + esc(t('cta_sub')) + '</span>' + bookBtn('check', t('cta')) + '</div>';
     });
   }
   function contactUrl(text) {
@@ -300,17 +350,18 @@
         h += '<p>' + t('pay_bd') + '</p><div class="gs-sum">' +
           (CONFIG.bkash ? '<span>bKash</span><b>' + esc(CONFIG.bkash) + '</b>' : '') +
           (CONFIG.nagad ? '<span>Nagad</span><b>' + esc(CONFIG.nagad) + '</b>' : '') + '</div>' + field('trx', t('trx'));
-      } else if (de && CONFIG.euPayLink) {
-        var link = CONFIG.euPayLink.replace('{amount}', p.eur).replace('{order}', encodeURIComponent(state.order));
-        h += '<p>' + esc(t('pay_eu')) + '</p><p><a class="gs-btn gs-ghost" href="' + esc(link) + '" target="_blank" rel="noopener">' + esc(t('pay_open')) + ' ↗</a></p>' +
+      } else if (de && CONFIG.iban) {
+        h += '<p>' + esc(t('pay_eu')) + '</p><div class="gs-sum">' +
+          (CONFIG.accountName ? '<span>' + (lang() === 'de' ? 'Empfänger' : 'Account') + '</span><b>' + esc(CONFIG.accountName) + '</b>' : '') +
+          '<span>IBAN</span><b>' + esc(CONFIG.iban) + '</b></div>' +
           '<label style="display:flex;gap:.5rem;align-items:center;color:var(--ink)"><input type="checkbox" name="paid" style="width:auto;min-height:0"' + (state.paid ? ' checked' : '') + '/>' + esc(t('paid_eu')) + '</label>';
       } else {
-        h += '<p class="gs-pv">' + esc(t('pay_later')) + '</p>';
+        h += '<p class="gs-pv">' + esc(de && lang() !== 'de' && T[lang()].pay_later_de ? t('pay_later_de') : t('pay_later')) + '</p>';
       }
       h += '<p class="gs-err" role="alert"></p><div class="gs-acts"><button type="button" class="gs-btn gs-ghost" data-gs="back">← ' + esc(t('f_back')) + '</button>' +
         '<button type="button" class="gs-btn" data-gs="send">' + esc(t('send')) + '</button></div>';
     } else {
-      var msg = summary(), wa = CONFIG.whatsapp ? contactUrl(msg) : '', mail = CONFIG.email ? 'mailto:' + CONFIG.email + '?subject=' + encodeURIComponent(state.order + ' greenhouse design') + '&body=' + encodeURIComponent(msg) : '';
+      var msg = summary(), wa = CONFIG.whatsapp ? contactUrl(msg) : '', mail = CONFIG.email ? 'mailto:' + CONFIG.email + '?subject=' + encodeURIComponent(state.order + ' greenhouse advice') + '&body=' + encodeURIComponent(msg) : '';
       h = head(t('done_title')) + '<div class="gs-sum"><span>' + esc(t('order')) + '</span><span class="gs-num">' + esc(state.order) + '</span></div>' +
         '<p>' + esc(state.sentMsg || t('done')) + '</p>' +
         (configured() ? '' : '<p class="gs-pv">' + esc(t('preview')) + '</p>') +
@@ -328,14 +379,14 @@
   function summary() {
     var p = pack();
     return [
-      'Greenhouse design request ' + state.order,
-      'Package: ' + T.en['p_' + p.id][0] + ' (' + (region() === 'de' ? 'EUR ' + p.eur : 'BDT ' + p.bdt) + ')',
+      'Greenhouse advice request ' + state.order,
+      'Service: ' + T.en['p_' + p.id][0] + ' (' + (p.from ? 'from ' : '') + (region() === 'de' ? 'EUR ' + p.eur : 'BDT ' + p.bdt) + ')',
       'Region: ' + { rural: 'Rural Bangladesh', city: 'Dhaka rooftop', de: 'Germany' }[region()] + ' · language ' + lang(),
       'Name: ' + state.name, 'Phone: ' + state.phone, state.email ? 'Email: ' + state.email : '',
       state.place ? 'Place: ' + state.place : '', state.size ? 'Size: ' + state.size : '',
       costGuess() ? 'Budget estimate from guide: ' + costGuess() : '',
       state.crops ? 'Crops: ' + state.crops : '', state.note ? 'Notes: ' + state.note : '',
-      state.trx ? 'Payment TrxID: ' + state.trx : (state.paid ? 'Paid online (please confirm)' : 'Payment: not yet')
+      state.trx ? 'Payment TrxID: ' + state.trx : (state.paid ? 'Paid by bank transfer (please confirm)' : 'Payment: not yet')
     ].filter(Boolean).join('\n');
   }
   function send() {
@@ -365,7 +416,9 @@
   document.addEventListener('change', function (e) { if (dlg && e.target.name === 'pack' && dlg.contains(e.target)) state.pack = e.target.value; });
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-gs-book]'); if (!b) return;
-    e.preventDefault(); open(b.getAttribute('data-gs-book'));
+    e.preventDefault();
+    if (canBook()) open(b.getAttribute('data-gs-book'));
+    else window.open(bookLink(b.getAttribute('data-gs-book')), '_blank', 'noopener');
   });
 
   // ---------------------------------------------------------------- keep in step with language and region
@@ -377,4 +430,11 @@
     if (dlg && dlg.open && state) { collect(); if (!packs().some(function (p) { return p.id === state.pack; })) state.pack = packs()[0].id; draw(); }
   }).observe(body, { attributes: true, attributeFilter: ['class'] });
   window.ghBook = open;
+  // Arrived from the github.io copy with ?gsbook=…: open the booking form for that service.
+  (function () {
+    var q = new URLSearchParams(location.search), id = q.get('gsbook'); if (!id || !canBook()) return;
+    var l = q.get('gslang'), r = q.get('gsregion'), lb = l && document.querySelector('[data-lang="' + l + '"]'), tb = r && document.querySelector('[data-track="' + r + '"]');
+    if (lb) lb.click(); if (tb && r !== 'de') tb.click();
+    setTimeout(function () { var el = document.getElementById('ghDesign'); if (el) el.scrollIntoView(); open(id); }, 900);
+  })();
 })();
