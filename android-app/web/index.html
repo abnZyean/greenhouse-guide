@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f3eee5">
+<title>Greenhouse Guide</title>
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body class="lang-en theme-light">
+<div id="app">
+  <main id="view" tabindex="-1"></main>
+  <nav id="tabs" aria-label="Main"></nav>
+</div>
+<div id="sheet" hidden><div class="sheet-scrim"></div><div class="sheet-card" role="dialog" aria-modal="true"><div class="sheet-grip"></div><div class="sheet-body"></div></div></div>
+<div id="reader" hidden>
+  <header class="reader-bar">
+    <button class="icon-btn" id="readerBack" aria-label="Back"></button>
+    <div class="reader-title"><small></small><b></b></div>
+    <button class="icon-btn" id="readerNext" aria-label="Next chapter"></button>
+  </header>
+  <iframe id="readerFrame" title="Guide chapter"></iframe>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="data/chapters.js"></script>
+<script src="data/crops.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
