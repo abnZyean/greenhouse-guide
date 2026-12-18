@@ -21,6 +21,9 @@ fs.mkdirSync(path.join(out, 'data'), { recursive: true });
 const html = fs.readFileSync(path.join(site, 'index.html'), 'utf8');
 fs.copyFileSync(path.join(site, 'style.css'), path.join(out, 'guide/site.css'));
 fs.copyFileSync(path.join(site, 'script.js'), path.join(out, 'guide/site.js'));
+// Design service and supplier links (website's shop.js). In the app, "Book" opens spaceverseltd.com in the browser.
+const hasShop = fs.existsSync(path.join(site, 'shop.js'));
+if (hasShop) fs.copyFileSync(path.join(site, 'shop.js'), path.join(out, 'guide/shop.js'));
 
 // ---- reader.html: the website page without the 3D scene and without anything loaded from the internet
 const doc = parse(html, { comment: false });
@@ -37,7 +40,7 @@ head.insertAdjacentHTML('beforeend', `
 <script src="reader-pre.js"></script>`);
 const body = doc.querySelector('body');
 body.setAttribute('class', (body.getAttribute('class') || '') + ' no-webgl app-reader');
-body.insertAdjacentHTML('beforeend', '<script src="site.js"></script>\n<script src="reader.js"></script>');
+body.insertAdjacentHTML('beforeend', '<script src="site.js"></script>\n' + (hasShop ? '<script src="shop.js"></script>\n' : '') + '<script src="reader.js"></script>');
 fs.writeFileSync(path.join(out, 'guide/reader.html'), '<!DOCTYPE html>\n' + doc.querySelector('html').toString());
 
 // ---- chapters.js: titles, one-line summaries and plain text for search, per language
@@ -52,7 +55,7 @@ function textFor(sectionHtml, lang) {
   return sec;
 }
 const chapters = [];
-const meta = { checklist: {} };
+const meta = { checklist: {}, shop: hasShop };
 for (const sec of parse(html).querySelectorAll('section.chapter')) {
   const id = sec.getAttribute('id');
   const ch = { id, title: {}, sum: {}, text: {} };

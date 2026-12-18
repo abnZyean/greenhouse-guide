@@ -14,9 +14,23 @@
     if (!a) return;
     var href = a.getAttribute('href');
     e.preventDefault();
-    if (href.charAt(0) === '#') { if (href.length > 1 && document.getElementById(href.slice(1))) tell({ type: 'gg-open', ch: href.slice(1) }); return; }
+    if (href.charAt(0) === '#') {
+      var el = href.length > 1 && document.getElementById(href.slice(1)); if (!el) return;
+      var ch = el.classList.contains('chapter') ? el : el.closest('.chapter');
+      if (!ch) return;
+      if (ch === el) tell({ type: 'gg-open', ch: ch.id });
+      else if (ch.id === G.ch) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      else tell({ type: 'gg-open', ch: ch.id, a: el.id });
+      return;
+    }
     if (/^https?:/i.test(href)) tell({ type: 'gg-url', url: href });
   });
+
+  // Opened at a place inside the chapter (e.g. the design service box in the budget chapter).
+  if (G.a) {
+    var go = function (n) { var t = document.getElementById(G.a); if (t && t.offsetParent) t.scrollIntoView({ block: 'start' }); else if (n < 20) setTimeout(function () { go(n + 1); }, 120); };
+    setTimeout(function () { go(0); }, 60);
+  }
 
   // Search hit: mark the first match and scroll to it.
   if (G.q) {

@@ -73,6 +73,8 @@
     fAlu: { en: 'Aluminium + twin-wall', bn: 'অ্যালুমিনিয়াম + টুইন-ওয়াল', de: 'Alu + Stegplatten' },
     fGlass: { en: 'Aluminium + glass', bn: 'অ্যালুমিনিয়াম + কাচ', de: 'Alu + Glas (ESG)' },
     labour: { en: 'Add workers’ wages', bn: 'শ্রমিকের মজুরি যোগ করুন', de: 'Angestellte Arbeitskraft einrechnen' },
+    designTitle: { en: 'Get your quote checked or your greenhouse designed', bn: 'খরচ যাচাই বা গ্রিনহাউস ডিজাইন করিয়ে নিন', de: 'Angebot prüfen oder Gewächshaus planen lassen' },
+    designSub: { en: 'Paid service by Spaceverse Ltd. Booking opens on spaceverseltd.com.', bn: 'স্পেসভার্স লিমিটেডের পেইড সেবা। বুকিং spaceverseltd.com-এ খুলবে।', de: 'Kostenpflichtiger Service von Spaceverse Ltd. Die Buchung öffnet sich auf spaceverseltd.com.' },
     labourOut: { en: 'Workers’ wages not included', bn: 'শ্রমিকের মজুরি ধরা হয়নি', de: 'Ohne Arbeitskraft' },
     labourIn: { en: 'Includes workers’ wages', bn: 'শ্রমিকের মজুরি সহ', de: 'Mit Arbeitskraft' },
     extrasOut: { en: 'Kit only, without foundation and accessories', bn: 'শুধু কিট, ভিত ও সরঞ্জাম ছাড়া', de: 'Nur Bausatz, ohne Fundament und Zubehör' },
@@ -599,7 +601,7 @@
 
   // Reader: the website's chapter, offline, in an iframe.
   var readerOpen = null;
-  function openChapter(id, q) {
+  function openChapter(id, q, anchor) {
     var ch = chapterById(id); if (!ch) return;
     syncGuidePrefs();
     readerOpen = id;
@@ -610,7 +612,7 @@
     $('.reader-title b', r).textContent = chTitle(ch);
     var nx = chapters()[idx + 1];
     $('#readerNext').hidden = !nx;
-    $('#readerFrame').src = 'guide/reader.html?ch=' + encodeURIComponent(id) + '&theme=' + (isDark() ? 'dark' : 'light') + (q ? '&q=' + encodeURIComponent(q) : '') + '&lang=' + guideLang();
+    $('#readerFrame').src = 'guide/reader.html?ch=' + encodeURIComponent(id) + '&theme=' + (isDark() ? 'dark' : 'light') + (q ? '&q=' + encodeURIComponent(q) : '') + (anchor ? '&a=' + encodeURIComponent(anchor) : '') + '&lang=' + guideLang();
     r.hidden = false;
     requestAnimationFrame(function () { r.classList.add('on'); });
   }
@@ -630,7 +632,7 @@
   }
   window.addEventListener('message', function (e) {
     var d = e.data || {};
-    if (d.type === 'gg-open' && d.ch) openChapter(d.ch);
+    if (d.type === 'gg-open' && d.ch) openChapter(d.ch, null, d.a);
     if (d.type === 'gg-url' && d.url) openUrl(d.url);
   });
 
@@ -730,6 +732,7 @@
         var c = calc(e);
         return '<li><div><b>' + c.cur + ' ' + num(c.lo) + '–' + num(c.hi) + '</b><small>' + num(e.len, 1) + ' × ' + num(e.wid, 1) + ' ' + (de ? 'm' : 'ft') + ' · ' + t((frameOpts().filter(function (o) { return o[0] === e.type; })[0] || ['', 'frame'])[1]) + ' · ' + fmtDate(e.date) + '</small></div><button class="icon-btn" data-del-est="' + e.id + '" aria-label="' + t('remove') + '">' + ic('trash') + '</button></li>';
       }).join('') + '</ul></section>' : '') +
+      (chapterById('budget') && window.GUIDE_META && window.GUIDE_META.shop ? '<button class="block card design-card" data-act="design">' + ic('structure', 'ic big') + '<span><b>' + t('designTitle') + '</b><small>' + t('designSub') + '</small></span>' + ic('next', 'ic sm') + '</button>' : '') +
       '<p class="muted small pad">' + t('roughNote') + '</p>';
   }
   function stepper(id, label, val, unit, step, extra) {
@@ -1083,6 +1086,7 @@
         else { var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], { type: 'application/json' })); a.download = 'greenhouse-guide-backup-' + todayIso() + '.json'; a.click(); }
         break;
       case 'web': openUrl('https://abnzyean.github.io/greenhouse-guide/'); break;
+      case 'design': openChapter('budget', null, 'ghDesign'); break;
     }
   });
   $('#readerBack').innerHTML = ic('back'); $('#readerNext').innerHTML = ic('next');
