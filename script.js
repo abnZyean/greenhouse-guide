@@ -40,9 +40,11 @@
   var savedTrack = null;
   try { savedTrack = localStorage.getItem('gh-track'); } catch (e) {}
 
-  // Cost estimator: rough BDT per ft2 ranges (materials), from the sample budget table.
-  var rates = { bamboo: [62, 117], mix: [80, 150], gi: [110, 210], roof: [163, 320] };
-  var labour = [6, 12];
+  // Cost estimator: BDT per ft2 ranges taken from the sample budget tables, so the calculator and the
+  // tables give the same totals. Rural (bamboo) table: 500 ft2, materials 33,500-61,000, labour 3,000-6,000.
+  // Rooftop table: 150 ft2, materials 24,500-48,000, labour 2,000-4,000. Prices last checked Dec 2026.
+  var rates = { bamboo: [67, 122], mix: [85, 155], gi: [115, 215], roof: [24500 / 150, 48000 / 150] };
+  var labourBy = { bamboo: [6, 12], mix: [6, 12], gi: [6, 12], roof: [2000 / 150, 4000 / 150] };
   function fmt(n) { return Math.round(n / 500) * 500; }
   function updateCalc() {
     var L = +document.getElementById('len').value || 0;
@@ -50,6 +52,7 @@
     var t = document.getElementById('type').value;
     var lab = document.getElementById('labour').checked;
     var a = L * W, r = rates[t];
+    var labour = labourBy[t];
     var lo = a * (r[0] + (lab ? labour[0] : 0)), hi = a * (r[1] + (lab ? labour[1] : 0));
     var l = body.classList.contains('lang-bn') ? 'bn' : body.classList.contains('lang-de') ? 'de' : 'en';
     var loc = { en: 'en-US', bn: 'bn-BD', de: 'de-DE' }[l];
