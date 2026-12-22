@@ -59,6 +59,7 @@
       pay_later: 'Send the request first. We confirm the scope and send payment details on WhatsApp. Work starts after payment.',
       pay_later_de: 'Send the request first. We confirm the scope and email you an invoice in euro, payable by bank transfer. Work starts after payment.',
       send: 'Send request', send_wa: 'Send on WhatsApp', send_mail: 'Send by email',
+      attach: '📎 After you press Send, attach photos of your roof or plot and of the shop’s quote in the same WhatsApp chat (or reply to our email with them). We check the quote from those photos.',
       done_title: 'Request ready', done: 'Now send it on WhatsApp or by email. We reply within 24 hours. Keep your order number.',
       sent_ok: 'Sent. We will contact you within 24 hours.', sent_err: 'Could not send online. Please use WhatsApp or email below.',
       offsite: 'Booking opens on spaceverseltd.com.',
@@ -94,6 +95,7 @@
       trx: 'ট্রানজ্যাকশন আইডি (TrxID)', paid_eu: 'আমি পেমেন্ট করেছি',
       pay_later: 'আগে অনুরোধ পাঠান। আমরা কাজের পরিধি নিশ্চিত করে হোয়াটসঅ্যাপে পেমেন্টের তথ্য পাঠাব। পেমেন্টের পর কাজ শুরু হবে।',
       send: 'অনুরোধ পাঠান', send_wa: 'হোয়াটসঅ্যাপে পাঠান', send_mail: 'ইমেইলে পাঠান',
+      attach: '📎 পাঠানোর পর একই হোয়াটসঅ্যাপ চ্যাটে ছাদ বা জমির ছবি আর দোকানের কোটেশনের ছবি পাঠান (অথবা আমাদের ইমেইলের উত্তরে যুক্ত করুন)। এই ছবি দেখেই আমরা কোটেশন যাচাই করি।',
       done_title: 'অনুরোধ প্রস্তুত', done: 'এখন হোয়াটসঅ্যাপ বা ইমেইলে পাঠান। আমরা ২৪ ঘণ্টার মধ্যে উত্তর দেব। অর্ডার নম্বরটি রেখে দিন।',
       sent_ok: 'পাঠানো হয়েছে। ২৪ ঘণ্টার মধ্যে আমরা যোগাযোগ করব।', sent_err: 'অনলাইনে পাঠানো যায়নি। নিচে হোয়াটসঅ্যাপ বা ইমেইল ব্যবহার করুন।',
       offsite: 'বুকিং spaceverseltd.com-এ খুলবে।',
@@ -128,6 +130,7 @@
       trx: 'Transaktions-ID', paid_eu: 'Ich habe überwiesen',
       pay_later: 'Senden Sie zuerst die Anfrage. Wir bestätigen den Umfang und schicken Ihnen eine Rechnung in Euro per E-Mail, zahlbar per Überweisung. Die Arbeit beginnt nach Zahlungseingang.',
       send: 'Anfrage senden', send_wa: 'Per WhatsApp senden', send_mail: 'Per E-Mail senden',
+      attach: '📎 Schicken Sie nach dem Absenden Fotos vom Standort und vom Angebot des Händlers im selben WhatsApp-Chat (oder als Antwort auf unsere E-Mail). Anhand dieser Fotos prüfen wir das Angebot.',
       done_title: 'Anfrage bereit', done: 'Senden Sie sie jetzt per E-Mail oder WhatsApp. Wir antworten innerhalb von 24 Stunden. Bitte notieren Sie Ihre Bestellnummer.',
       sent_ok: 'Gesendet. Wir melden uns innerhalb von 24 Stunden.', sent_err: 'Online-Versand fehlgeschlagen. Bitte unten per WhatsApp oder E-Mail senden.',
       offsite: 'Die Buchung öffnet sich auf spaceverseltd.com.',
@@ -309,13 +312,14 @@
     dlg.addEventListener('close', function () { body.classList.remove('sheet-open'); });
     return dlg;
   }
-  function open(packId) {
+  function open(packId, pre) {
+    pre = pre || {};
     ensureDialog();
     var saved = store('gh-order-draft') || {};
     state = {
       step: 1, pack: packs().some(function (p) { return p.id === packId; }) ? packId : packs()[0].id,
       name: saved.name || '', phone: saved.phone || '', email: saved.email || '', place: saved.place || '',
-      size: sizeGuess(), crops: saved.crops || '', note: '', order: orderNo(), trx: '', paid: false
+      size: pre.size || sizeGuess(), crops: saved.crops || '', note: pre.note || '', order: orderNo(), trx: '', paid: false
     };
     draw();
     if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
@@ -340,7 +344,7 @@
         '<div class="gs-two">' + field('name', t('f_name')) + field('phone', t('f_phone'), 'tel') + '</div>' +
         '<div class="gs-two">' + field('email', t('f_email'), 'email') + field('place', t('f_place')) + '</div>' +
         '<div class="gs-two">' + field('size', t('f_size')) + field('crops', t('f_crops')) + '</div>' +
-        field('note', t('f_note'), 'area') +
+        field('note', t('f_note'), 'area') + '<p class="gs-pv">' + esc(t('attach')) + '</p>' +
         '<p class="gs-err" role="alert"></p><div class="gs-acts"><button type="button" class="gs-btn" data-gs="next">' + esc(t('f_next')) + ' →</button></div>';
     } else if (state.step === 2) {
       var p = pack(), de = region() === 'de', amt = price(p);
@@ -363,7 +367,7 @@
     } else {
       var msg = summary(), wa = CONFIG.whatsapp ? contactUrl(msg) : '', mail = CONFIG.email ? 'mailto:' + CONFIG.email + '?subject=' + encodeURIComponent(state.order + ' greenhouse advice') + '&body=' + encodeURIComponent(msg) : '';
       h = head(t('done_title')) + '<div class="gs-sum"><span>' + esc(t('order')) + '</span><span class="gs-num">' + esc(state.order) + '</span></div>' +
-        '<p>' + esc(state.sentMsg || t('done')) + '</p>' +
+        '<p>' + esc(state.sentMsg || t('done')) + '</p><p class="gs-pv">' + esc(t('attach')) + '</p>' +
         (configured() ? '' : '<p class="gs-pv">' + esc(t('preview')) + '</p>') +
         '<div class="gs-acts">' + (wa ? '<a class="gs-btn" href="' + esc(wa) + '" target="_blank" rel="noopener">' + esc(t('send_wa')) + '</a>' : '') +
         (mail ? '<a class="gs-btn gs-ghost" href="' + esc(mail) + '">' + esc(t('send_mail')) + '</a>' : '') +
@@ -429,7 +433,7 @@
     var now = lang() + region(); if (now === last) return; last = now; renderAll();
     if (dlg && dlg.open && state) { collect(); if (!packs().some(function (p) { return p.id === state.pack; })) state.pack = packs()[0].id; draw(); }
   }).observe(body, { attributes: true, attributeFilter: ['class'] });
-  window.ghBook = open;
+  window.ghBook = open; window.ghCanBook = canBook; window.ghBookLink = bookLink;
   // Arrived from the github.io copy with ?gsbook=…: open the booking form for that service.
   (function () {
     var q = new URLSearchParams(location.search), id = q.get('gsbook'); if (!id || !canBook()) return;

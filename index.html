@@ -9,7 +9,7 @@
 <meta content="Low-budget greenhouse guide with a 3D model, live weather advice, a monthly planner and a 2027 to 2029 plan. English, Bangla and German." property="og:description"/>
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,600&amp;family=Hind+Siliguri:wght@400;600;700&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap" rel="stylesheet"/>
-<link href="style.css?v=28" rel="stylesheet"/>
+<link href="style.css?v=29" rel="stylesheet"/>
 <link href="manifest.webmanifest" rel="manifest"/>
 <meta content="#12110f" name="theme-color"/>
 <link href="icon-192.png" rel="apple-touch-icon"/>
@@ -723,8 +723,25 @@
 <p lang="de">Kostenloser Leitfaden. Preise und Regeln sind Schätzungen ohne Gewähr; vor Kauf und Bau vor Ort prüfen. Mit 🌱 gemacht.</p>
 </footer>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-<script src="script.js?v=28"></script>
-<script src="shop.js?v=2"></script>
-<script src="scene.js?v=28" type="module"></script>
+<script>
+/* Light page for cheap phones and slow internet: no 3D download, native scrolling, text first.
+   Auto when the phone has little memory, Data Saver is on or the network is 2G/3G; the visitor can switch in Search & tools. */
+(function () {
+  var s = null; try { s = localStorage.getItem('gh-lite'); } catch (e) {}
+  var c = navigator.connection || {}, mem = navigator.deviceMemory;
+  var weak = (mem && mem <= 2) || c.saveData === true || /2g|3g/.test(c.effectiveType || '');
+  var lite = s === '1' || (s !== '0' && weak);
+  if (lite) {
+    document.body.classList.add('lite', 'no-webgl');
+    document.getElementById('loader').classList.add('done');
+    window.__sceneReady = true;
+  }
+  window.__ghLite = lite;
+})();
+</script>
+<script src="script.js?v=29"></script>
+<script src="shop.js?v=3"></script>
+<script src="plan.js?v=1"></script>
+<script>if (!window.__ghLite) { var gs = document.createElement('script'); gs.type = 'module'; gs.src = 'scene.js?v=29'; document.body.appendChild(gs); }</script>
 </body>
 </html>

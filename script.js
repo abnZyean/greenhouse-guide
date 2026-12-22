@@ -432,6 +432,8 @@
     night_on: { en: 'Switch to night view', bn: 'রাতের দৃশ্য দেখুন', de: 'Nachtansicht einschalten' },
     night_off: { en: 'Switch to day view', bn: 'দিনের দৃশ্য দেখুন', de: 'Tagansicht einschalten' },
     quality: { en: '3D quality', bn: '৩ডি মান', de: '3D-Qualität' },
+    page: { en: 'Page', bn: 'পেজ', de: 'Seite' },
+    p_lite: { en: '⚡ Light', bn: '⚡ হালকা', de: '⚡ Leicht' }, p_3d: { en: '3D', bn: '৩ডি', de: '3D' },
     q_auto: { en: 'Auto', bn: 'অটো', de: 'Auto' }, q_low: { en: 'Light', bn: 'হালকা', de: 'Leicht' }, q_high: { en: 'High', bn: 'উচ্চ', de: 'Hoch' },
     read: { en: 'Read this chapter aloud', bn: 'এই অধ্যায় পড়ে শোনান', de: 'Kapitel vorlesen' },
     read_stop: { en: 'Stop reading', bn: 'পড়া থামান', de: 'Vorlesen stoppen' },
@@ -584,8 +586,9 @@
       '<div class="ts-head"><input id="tsQ" type="search" autocomplete="off" placeholder="' + esc(t('search_ph')) + '" aria-label="' + esc(t('search_ph')) + '"/><button type="button" class="ts-x" aria-label="' + esc(t('close')) + '">×</button></div>' +
       '<ul id="tsHits" hidden></ul>' +
       '<div class="ts-row"><span>' + t('text_size') + '</span>' + seg('fs', [[0, '<span style="font-size:.85em">A</span>'], [1, 'A'], [2, '<span style="font-size:1.2em">A</span>']], fs) + '</div>' +
-      '<div class="ts-row"><span>' + t('view') + '</span>' + seg('night', [[0, '☀ ' + t('day')], [1, '☾ ' + t('night')]], body.classList.contains('night') ? 1 : 0) + '</div>' +
-      '<div class="ts-row"><span>' + t('quality') + '</span>' + seg('gfx', [['', t('q_auto')], ['low', t('q_low')], ['high', t('q_high')]], store('gh-gfx') || '') + '</div>' +
+      '<div class="ts-row"><span>' + t('page') + '</span>' + seg('lite', [['', t('q_auto')], ['1', t('p_lite')], ['0', t('p_3d')]], store('gh-lite') || '') + '</div>' +
+      (body.classList.contains('lite') ? '' : '<div class="ts-row"><span>' + t('view') + '</span>' + seg('night', [[0, '☀ ' + t('day')], [1, '☾ ' + t('night')]], body.classList.contains('night') ? 1 : 0) + '</div>' +
+      '<div class="ts-row"><span>' + t('quality') + '</span>' + seg('gfx', [['', t('q_auto')], ['low', t('q_low')], ['high', t('q_high')]], store('gh-gfx') || '') + '</div>') +
       '<div class="ts-acts">' +
       (synth ? '<button type="button" id="tsRead">' + (speaking ? '■ ' + t('read_stop') : '🔊 ' + t('read')) + '</button>' : '') +
       '<button type="button" id="tsShare">' + t('share') + '</button><button type="button" id="tsPrint">' + t('print') + '</button>' +
@@ -637,6 +640,7 @@
       if (k === 'fs') { fs = setFs(v); renderSheet(); }
       else if (k === 'night') setNight(v === '1');
       else if (k === 'gfx') { store('gh-gfx', v || null); location.reload(); }
+      else if (k === 'lite') { store('gh-lite', v || null); location.reload(); }
       return;
     }
     if (b.id === 'tsRead') readAloud();
@@ -887,7 +891,7 @@
 (function () {
   var body = document.body, root = document.documentElement;
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (reduced) return;
+  if (reduced || body.classList.contains('lite')) return;   // light page: plain native scrolling
   root.style.scrollBehavior = 'auto';           // CSS smooth stays only as a fallback if this script fails
   var WHEEL = 0.62, FOLLOW = 0.055;             // wheel distance factor and per-frame follow (60 fps)
   var cur = window.scrollY, target = cur, raf = 0, last = 0, anim = null, gliding = false;
