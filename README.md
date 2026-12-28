@@ -4,8 +4,12 @@ A static, single-page website with practical steps for preparing a low-cost gree
 
 All prices are rough estimates; confirm locally.
 
+Files: `index.html`, `style.css`, `script.js` (guide, calculators, tools), `scene.js` + `gfx.js` (3D scene), `shop.js` (Spaceverse services and booking), `plan.js` ("Get my plan" in 3 steps, printable plan, example quote-check reports, WhatsApp button, light-page styles), `sw.js`, `manifest.webmanifest`, icons.
+
+Light page: phones with little memory, Data Saver or a 2G/3G connection get a text-first page without the 3D download. Visitors can switch in the hero or in Search & tools (stored as `gh-lite`). When the budget tables are re-checked, update `PRICES_CHECKED` in `plan.js`; after 60 days the Budget chapter warns that prices are old.
+
 ## Publish free on GitHub Pages
 1. Create a public repository named `<your-username>.github.io`.
-2. Upload `index.html`, `style.css`, `script.js` (and this README) to the main branch.
+2. Upload all the files above to the main branch.
 3. In Settings → Pages, set Source to "Deploy from a branch", branch `main`, folder `/ (root)`.
 4. The site appears at `https://<your-username>.github.io` within a few minutes.
