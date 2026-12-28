@@ -316,4 +316,41 @@ body.lang-bn .start-h { font-weight: 600; }
 .design-card { width: calc(100% - 36px); display: flex; align-items: center; gap: 14px; text-align: left; border: 1.5px solid var(--sand); }
 .design-card > .ic:first-child { color: var(--sand); flex: none; }
 .design-card span { flex: 1; display: grid; gap: 2px; } .design-card small { color: var(--muted); font-size: .86rem; line-height: 1.35; }
+/* read aloud, help, plan, logs (v3) */
+.say-row { display: flex; padding: 0 18px 14px; }
+.chip.say { min-height: 44px; font-size: .92rem; }
+.chip.say .ic { color: var(--sage); }
+.say.on { background: var(--sage); color: var(--on-sage); border-color: transparent; }
+.say.on .ic { color: var(--on-sage); }
+.h-acts { display: inline-flex; align-items: center; gap: 2px; }
+.climate-btns .btn { flex: 1 1 0; }
+.clog { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
+.clog .lbl-sm { margin: 0 0 6px; }
+.clog-l { display: flex; align-items: center; gap: 6px; font-weight: 600; font-size: .95rem; }
+.clog-list { margin-top: 6px; display: grid; gap: 2px; }
+.clog-list li { display: flex; justify-content: space-between; gap: 10px; font-size: .88rem; color: var(--muted); }
+.clog-list b { color: var(--ink); font-family: var(--mono); font-size: .86rem; }
+.help-card { display: flex; gap: 14px; align-items: flex-start; }
+.help-card h3 { font-size: 1.1rem; font-weight: 600; }
+.help-card .btn { margin-top: 10px; }
+.help-ic { width: 52px; height: 52px; border-radius: 16px; background: var(--sage-soft); color: var(--sage-ink); display: grid; place-items: center; flex: none; }
+.plan-card { width: calc(100% - 36px); display: flex; align-items: center; gap: 14px; text-align: left; background: var(--sage); color: var(--on-sage); border: 0; }
+.plan-card span { flex: 1; display: grid; gap: 2px; } .plan-card small { opacity: .88; font-size: .88rem; line-height: 1.35; }
+.pl-log { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; font-size: .9rem; font-weight: 600; }
+.pl-log span { display: inline-flex; align-items: center; gap: 5px; }
+.money-sum { padding: 16px 16px 0; }
+.ms-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+.ms { background: var(--bg); border-radius: 14px; padding: 10px 12px; display: grid; }
+.ms small { color: var(--muted); font-size: .84rem; font-weight: 600; }
+.ms b { font-family: var(--serif); font-size: 1.35rem; font-weight: 500; }
+.ms.big.pos { background: var(--sage-soft); color: var(--sage-ink); } .ms.big.neg { background: var(--clay-soft); }
+.money-sum .say-row { padding: 0 0 14px; }
+.by-crop { padding: 4px 14px; } .by-crop li { display: flex; justify-content: space-between; gap: 10px; padding: 10px 0; font-size: .95rem; }
+.by-crop li + li { border-top: 1px solid var(--line); }
+.log-list .mv { font-family: var(--mono); font-weight: 600; font-size: .9rem; white-space: nowrap; }
+.log-list .mv.h { color: var(--sage-ink); } .log-list .mv.c { color: var(--clay); }
+.log-list li > div { flex: 1; min-width: 0; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
+.sheet-p { margin: 8px 0 4px; line-height: 1.55; }
+#planSeg button { padding: 6px 4px; font-size: .9rem; }
 .btn:disabled { opacity: .45; pointer-events: none; }

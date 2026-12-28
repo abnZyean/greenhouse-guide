@@ -165,7 +165,9 @@ window.BUILD_PLANS = {
 
 /* Cost estimator rates, the same as on the website (rough estimates; confirm locally). */
 window.RATES = {
-  bd: { unit: 'ft', cur: '৳', frames: { bamboo: [62, 117], mix: [80, 150], gi: [110, 210], roof: [163, 320] }, labour: [6, 12],
+  bd: { unit: 'ft', cur: '৳', frames: { bamboo: [67, 122], mix: [85, 155], gi: [115, 215], roof: [24500 / 150, 48000 / 150] },
+    // hired labour per ft², same as the website's plan.js (v29)
+    labour: { bamboo: [6, 12], mix: [6, 12], gi: [6, 12], roof: [2000 / 150, 4000 / 150] },
     // approximate split of the sample budgets (mid-points of each line)
     split: {
       rural: [['frame', 11000], ['cover', 7000], ['nets', 8500], ['fix', 2750], ['water', 7500], ['soil', 4500], ['seed', 3500], ['labour', 4500]],

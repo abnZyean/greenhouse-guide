@@ -32,6 +32,12 @@
     setTimeout(function () { go(0); }, 60);
   }
 
+  // Opened from the app's "Get my plan" button: open the website's 3-step plan dialog.
+  if (G.act === 'plan') {
+    var tries = 0;
+    (function openPlan() { var b = document.querySelector('[data-gp-open]'); if (b) b.click(); else if (tries++ < 25) setTimeout(openPlan, 120); })();
+  }
+
   // Search hit: mark the first match and scroll to it.
   if (G.q) {
     var sec = document.getElementById(G.ch), q = G.q.toLowerCase();

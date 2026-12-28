@@ -11,6 +11,9 @@ import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.print.PrintAttributes;
+import android.print.PrintManager;
+import android.speech.tts.TextToSpeech;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowInsets;
@@ -29,6 +32,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.Locale;
 
 /**
  * One screen: a WebView that shows the app's offline pages from the assets folder.
@@ -47,6 +51,9 @@ public class MainActivity extends Activity {
     private FrameLayout root;
     private String pendingBackup;
     private ValueCallback<Uri[]> fileCallback;
+    private TextToSpeech tts;
+    private boolean ttsReady;
+    private WebView printWeb;
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
@@ -90,19 +97,7 @@ public class MainActivity extends Activity {
         web.setWebViewClient(new WebViewClient() {
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
-                Uri u = request.getUrl();
-                if (!HOST.equals(u.getHost())) {
-                    // Offline app: never fetch anything from the network.
-                    return new WebResourceResponse("text/plain", "utf-8", 404, "Not found", null, null);
-                }
-                String path = u.getPath();
-                if (path == null || path.equals("/")) path = "/index.html";
-                try {
-                    InputStream in = getAssets().open("www" + path);
-                    return new WebResourceResponse(mime(path), isText(path) ? "utf-8" : null, in);
-                } catch (IOException e) {
-                    return new WebResourceResponse("text/plain", "utf-8", 404, "Not found", null, null);
-                }
+                return serve(request.getUrl());
             }
 
             @Override
@@ -132,8 +127,51 @@ public class MainActivity extends Activity {
         });
 
         Reminders.createChannel(this);
+        // Read-aloud uses the phone's own text-to-speech engine (works offline once a voice is installed).
+        tts = new TextToSpeech(this, status -> ttsReady = status == TextToSpeech.SUCCESS);
         if (savedInstanceState != null) web.restoreState(savedInstanceState);
         else web.loadUrl(START);
+    }
+
+    /** Pages and files from the assets folder; nothing is ever fetched from the network. */
+    private WebResourceResponse serve(Uri u) {
+        if (!HOST.equals(u.getHost())) return new WebResourceResponse("text/plain", "utf-8", 404, "Not found", null, null);
+        String path = u.getPath();
+        if (path == null || path.equals("/")) path = "/index.html";
+        try {
+            InputStream in = getAssets().open("www" + path);
+            return new WebResourceResponse(mime(path), isText(path) ? "utf-8" : null, in);
+        } catch (IOException e) {
+            return new WebResourceResponse("text/plain", "utf-8", 404, "Not found", null, null);
+        }
+    }
+
+    private static Locale locale(String lang) {
+        if ("bn".equals(lang)) return new Locale("bn", "BD");
+        if ("de".equals(lang)) return Locale.GERMANY;
+        return Locale.UK;
+    }
+
+    /** Lays out a page in a hidden WebView and hands it to the phone's print / save-as-PDF screen. */
+    @SuppressLint("SetJavaScriptEnabled")
+    private void printPage(String html, String title) {
+        printWeb = new WebView(this);
+        printWeb.getSettings().setJavaScriptEnabled(false);
+        printWeb.setWebViewClient(new WebViewClient() {
+            @Override
+            public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                return serve(request.getUrl());
+            }
+
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                PrintManager pm = (PrintManager) getSystemService(PRINT_SERVICE);
+                if (pm == null) return;
+                String name = title == null || title.isEmpty() ? "Greenhouse plan" : title;
+                pm.print(name, view.createPrintDocumentAdapter(name), new PrintAttributes.Builder().setMediaSize(PrintAttributes.MediaSize.ISO_A4).build());
+            }
+        });
+        printWeb.loadDataWithBaseURL("https://" + HOST + "/guide/reader.html", html, "text/html", "utf-8", null);
     }
 
     private static boolean isText(String path) {
@@ -195,6 +233,12 @@ public class MainActivity extends Activity {
     protected void onPause() {
         web.onPause();
         super.onPause();
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (tts != null) tts.shutdown();
+        super.onDestroy();
     }
 
     @Override
@@ -262,6 +306,72 @@ public class MainActivity extends Activity {
                     startActivity(i);
                 } catch (Exception e) { /* no settings screen: nothing to do */ }
             });
+        }
+
+        /** 0 = no engine, 1 = voice must be downloaded, 2 = ready. */
+        @JavascriptInterface
+        public int speechStatus(String lang) {
+            if (tts == null || !ttsReady) return 0;
+            int r = tts.isLanguageAvailable(locale(lang));
+            if (r == TextToSpeech.LANG_MISSING_DATA) return 1;
+            return r >= TextToSpeech.LANG_AVAILABLE ? 2 : 0;
+        }
+
+        @JavascriptInterface
+        public void speak(String text, String lang) {
+            if (tts == null || !ttsReady || text == null) return;
+            runOnUiThread(() -> {
+                tts.setLanguage(locale(lang));
+                tts.setSpeechRate(0.9f);
+                int max = Math.max(200, TextToSpeech.getMaxSpeechInputLength() - 100);
+                String rest = text.trim();
+                boolean first = true;
+                while (!rest.isEmpty()) {
+                    String part = rest.length() <= max ? rest : rest.substring(0, max);
+                    if (rest.length() > max) {
+                        int cut = Math.max(part.lastIndexOf('।'), Math.max(part.lastIndexOf('.'), part.lastIndexOf(' ')));
+                        if (cut > max / 2) part = rest.substring(0, cut + 1);
+                    }
+                    tts.speak(part, first ? TextToSpeech.QUEUE_FLUSH : TextToSpeech.QUEUE_ADD, null, "gg" + rest.length());
+                    first = false;
+                    rest = rest.substring(part.length()).trim();
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void stopSpeaking() {
+            if (tts != null) runOnUiThread(() -> tts.stop());
+        }
+
+        @JavascriptInterface
+        public boolean isSpeaking() {
+            return tts != null && tts.isSpeaking();
+        }
+
+        @JavascriptInterface
+        public void openVoiceSettings() {
+            runOnUiThread(() -> {
+                try {
+                    startActivity(new Intent("com.android.settings.TTS_SETTINGS").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                } catch (ActivityNotFoundException e) {
+                    try { startActivity(new Intent(TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA)); } catch (ActivityNotFoundException ignored) { }
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void dial(String number) {
+            if (number == null || !number.matches("[0-9+]{3,16}")) return;
+            runOnUiThread(() -> {
+                try { startActivity(new Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + number))); } catch (ActivityNotFoundException ignored) { }
+            });
+        }
+
+        @JavascriptInterface
+        public void printHtml(String html, String title) {
+            if (html == null) return;
+            runOnUiThread(() -> printPage(html, title));
         }
 
         @JavascriptInterface

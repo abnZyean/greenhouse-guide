@@ -18,3 +18,7 @@ html.theme-light mark.gg-hit { background: #3a4a6e; color: #fff; }
 /* The website's floating tools button and its sheet are not needed inside the app. */
 body.app-reader #toolsBtn, body.app-reader #toolSheet { display: none !important; }
 body.app-reader #plTabs > :first-child, body.app-reader #plWeather { display: none !important; }
+
+/* Printing (the hidden print copy has class theme-print): no light-mode inversion, no app chrome. */
+@media print { html.theme-light body.app-reader { filter: none !important; } }
+html.theme-print body.app-reader { filter: none !important; }
