@@ -11,6 +11,7 @@
     body.classList.remove('lang-en', 'lang-bn', 'lang-de');
     body.classList.add('lang-' + l);
     document.documentElement.lang = l;
+    document.title = { en: 'Low-Budget Greenhouse Guide: plan, costs, build', bn: 'কম খরচে গ্রিনহাউস গাইড: পরিকল্পনা, খরচ, নির্মাণ', de: 'Low-Budget-Gewächshaus: planen, Kosten, bauen' }[l];
     btns.forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-lang') === l); });
     var opts = document.querySelectorAll('#type option');
     opts.forEach(function (o, i) { o.textContent = OPTS[l][i]; });
@@ -69,7 +70,10 @@
     var el = document.getElementById(id);
     el.addEventListener('input', updateCalc); el.addEventListener('change', updateCalc);
   });
-  setLang(saved || (nav === 'bn' ? 'bn' : nav === 'de' ? 'de' : 'en'));
+  // ?lang=bn|de|en in a shared link wins over the saved choice (search engines and Facebook groups get the right language)
+  var urlLang = null; try { urlLang = new URLSearchParams(location.search).get('lang'); } catch (e) {}
+  if (LANGS.indexOf(urlLang) < 0) urlLang = null;
+  setLang(urlLang || saved || (nav === 'bn' ? 'bn' : nav === 'de' ? 'de' : 'en'));
   setTrack(savedTrack || 'rural');
 
   // Germany calculator (m², €). Rough € per m² ranges incl. kit; extras = foundation, openers, barrel, drip, soil etc.
@@ -646,7 +650,7 @@
     if (b.id === 'tsRead') readAloud();
     else if (b.id === 'tsPrint') { closeSheet(); window.print(); }
     else if (b.id === 'tsShare') {
-      var url = location.href.split('#')[0].split('?')[0];
+      var url = location.href.split('#')[0].split('?')[0] + '?lang=' + lang();   // shared link opens in the same language
       if (navigator.share) navigator.share({ title: document.title, url: url }).catch(function () {});
       else if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { toast(t('copied')); });
     }
