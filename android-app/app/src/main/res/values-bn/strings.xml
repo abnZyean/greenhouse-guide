@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">গ্রিনহাউস গাইড</string>
+    <string name="channel_tasks">বাগানের কাজ</string>
+    <string name="channel_tasks_desc">বীজ বোনা, রোপণ, সার ও ফসল তোলার রিমাইন্ডার</string>
+    <string name="more_tasks">%d টি কাজ বাকি</string>
+</resources>

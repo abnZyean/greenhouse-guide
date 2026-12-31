@@ -1,0 +1,13 @@
+{
+  "name": "greenhouse-guide-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Builds the offline web bundle of the Greenhouse Guide Android app from the website's own files.",
+  "scripts": {
+    "build:web": "node tools/build-web.mjs",
+    "preview": "node tools/build-web.mjs && npx --yes serve app/src/main/assets/www"
+  },
+  "dependencies": {
+    "node-html-parser": "^6.1.13"
+  }
+}

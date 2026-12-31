@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Greenhouse Guide</string>
+    <string name="channel_tasks">Garden tasks</string>
+    <string name="channel_tasks_desc">Reminders to sow, transplant, feed and harvest</string>
+    <string name="more_tasks">%d tasks are due</string>
+</resources>

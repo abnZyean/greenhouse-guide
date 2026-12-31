@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Gewächshaus-Ratgeber</string>
+    <string name="channel_tasks">Gartenaufgaben</string>
+    <string name="channel_tasks_desc">Erinnerungen an Säen, Pflanzen, Düngen und Ernten</string>
+    <string name="more_tasks">%d Aufgaben sind fällig</string>
+</resources>
