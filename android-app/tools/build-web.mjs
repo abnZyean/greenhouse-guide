@@ -1,6 +1,7 @@
 // Builds the app's offline web bundle.
 //   web/            the app shell (Today, Guide, Calendar, Budget, Planner)
-//   ../index.html   the website: its chapters become the offline guide (reader.html) and the search index
+//   ../src/index.html  the website's full guide in all three languages (../index.html on older layouts):
+//                      its chapters become the offline guide (reader.html) and the search index
 // Output: app/src/main/assets/www
 import fs from 'node:fs';
 import path from 'node:path';
@@ -18,7 +19,11 @@ fs.cpSync(web, out, { recursive: true });
 fs.mkdirSync(path.join(out, 'guide'), { recursive: true });
 fs.mkdirSync(path.join(out, 'data'), { recursive: true });
 
-const html = fs.readFileSync(path.join(site, 'index.html'), 'utf8');
+// Since v31 the root index.html is a generated English-only page; src/index.html holds all three languages.
+// Links that start with "@" point to the short web pages: open them on the live site.
+const SITE_URL = 'https://spaceverseltd.com/greenhouse-guide/';
+const srcPage = fs.existsSync(path.join(site, 'src/index.html')) ? 'src/index.html' : 'index.html';
+const html = fs.readFileSync(path.join(site, srcPage), 'utf8').replace(/(href=")@/g, '$1' + SITE_URL);
 fs.copyFileSync(path.join(site, 'style.css'), path.join(out, 'guide/site.css'));
 fs.copyFileSync(path.join(site, 'script.js'), path.join(out, 'guide/site.js'));
 // The website's other local scripts (shop.js: design service, plan.js: "Get my plan", …) run in the reader too,
