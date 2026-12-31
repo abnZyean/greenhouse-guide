@@ -1,0 +1,25 @@
+/* Short text pages (src/pages): no web fonts, no scripts, same colours as the guide. */
+* { box-sizing: border-box; }
+body { margin: 0; background: #12110f; color: #f1ece3; font: 1.06rem/1.7 "Hind Siliguri", "Noto Sans Bengali", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+header, main, footer { max-width: 46rem; margin: 0 auto; padding: 0 1.1rem; }
+header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding-top: 1rem; padding-bottom: 1rem; }
+header nav a { margin-left: 1rem; }
+a { color: #d6bb8a; text-underline-offset: .18em; }
+.brand { color: #f1ece3; font-weight: 600; text-decoration: none; }
+.crumb { font-size: .9rem; color: #b5ad9f; margin: .6rem 0; }
+h1, h2, h3 { font-family: Georgia, "Hind Siliguri", "Noto Serif Bengali", serif; font-weight: 500; line-height: 1.25; text-wrap: balance; }
+h1 { font-size: clamp(1.8rem, 6vw, 2.6rem); margin: .4rem 0; }
+h2 { font-size: 1.5rem; margin: 2.4rem 0 .6rem; }
+h3 { font-size: 1.15rem; margin: 1.4rem 0 .3rem; }
+.upd { font-size: .9rem; color: #b5ad9f; }
+img { display: block; width: 100%; height: auto; border-radius: 12px; margin: 1.2rem 0; }
+.answer { font-size: 1.15rem; border-left: 3px solid #b4c39f; padding: .2rem 0 .2rem 1rem; }
+.tw { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; vertical-align: top; padding: .55rem .7rem .55rem 0; border-bottom: 1px solid rgba(255, 248, 235, .16); }
+th { color: #b4c39f; font-weight: 600; }
+td:last-child, th:last-child { padding-right: 0; }
+.num { text-align: right; white-space: nowrap; }
+li { margin: .35rem 0; }
+.cta a { display: inline-block; background: #b4c39f; color: #1b1d17; padding: .7rem 1.2rem; border-radius: 999px; text-decoration: none; font-weight: 600; margin-top: 1rem; }
+footer { border-top: 1px solid rgba(255, 248, 235, .16); margin-top: 3rem; padding-top: 1rem; padding-bottom: 2rem; color: #b5ad9f; font-size: .9rem; }

@@ -1,16 +1,25 @@
 (function () {
-  var body = document.body, btns = document.querySelectorAll('#langSwitch button');
+  var body = document.body, btns = document.querySelectorAll('#langSwitch [data-lang]');
   var LANGS = ['en', 'bn', 'de'];
   var OPTS = {
     en: ['Bamboo', 'Bamboo + GI pipe', 'Full GI pipe', 'Rooftop net house (GI)'],
     bn: ['বাঁশ', 'বাঁশ + জিআই পাইপ', 'পুরো জিআই পাইপ', 'ছাদের নেট হাউস (জিআই)'],
     de: ['Bambus', 'Bambus + verzinktes Rohr', 'Nur verzinktes Rohr', 'Dach-Netzhaus']
   };
+  // Published pages hold one language each (/, /bn/, /de/; made by tools/build.py) and say so in <html data-page-lang>.
+  // Choosing another language there opens that language's page. src/index.html has all three and switches in place.
+  var PAGE = document.documentElement.getAttribute('data-page-lang'), ROOT = PAGE && PAGE !== 'en' ? '../' : './';
+  function langUrl(l) {
+    var q = new URLSearchParams(location.search); q.delete('lang'); q = q.toString();
+    return ROOT + (l === 'en' ? '' : l + '/') + (q ? '?' + q : '') + location.hash;
+  }
   function setLang(l) {
     if (LANGS.indexOf(l) < 0) l = 'en';
+    if (PAGE && l !== PAGE) { location.href = langUrl(l); return; }
     body.classList.remove('lang-en', 'lang-bn', 'lang-de');
     body.classList.add('lang-' + l);
     document.documentElement.lang = l;
+    if (!PAGE) document.title = { en: 'Low-Budget Greenhouse Guide: plan, costs, build', bn: 'কম খরচে গ্রিনহাউস গাইড: পরিকল্পনা, খরচ, নির্মাণ', de: 'Low-Budget-Gewächshaus: planen, Kosten, bauen' }[l];
     btns.forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-lang') === l); });
     var opts = document.querySelectorAll('#type option');
     opts.forEach(function (o, i) { o.textContent = OPTS[l][i]; });
@@ -20,7 +29,12 @@
   var saved = null;
   try { saved = localStorage.getItem('gh-lang'); } catch (e) {}
   var nav = (navigator.language || '').slice(0, 2);
-  btns.forEach(function (b) { b.addEventListener('click', function () { setLang(b.getAttribute('data-lang')); }); });
+  btns.forEach(function (b) { b.addEventListener('click', function (e) {
+    if (e.ctrlKey || e.metaKey || e.shiftKey) return;   // links on the published pages: let "open in new tab" work
+    e.preventDefault();
+    try { localStorage.setItem('gh-lang-pick', b.getAttribute('data-lang')); } catch (e) {}
+    setLang(b.getAttribute('data-lang'));
+  }); });
 
   // City rooftop / Rural track (English and Bangla)
   function setTrack(t) {
@@ -69,7 +83,18 @@
     var el = document.getElementById(id);
     el.addEventListener('input', updateCalc); el.addEventListener('change', updateCalc);
   });
-  setLang(saved || (nav === 'bn' ? 'bn' : nav === 'de' ? 'de' : 'en'));
+  // ?lang=bn|de|en in a shared link wins over the saved choice (search engines and Facebook groups get the right language)
+  var urlLang = null; try { urlLang = new URLSearchParams(location.search).get('lang'); } catch (e) {}
+  if (LANGS.indexOf(urlLang) < 0) urlLang = null;
+  if (PAGE) {
+    // An old ?lang= link, or a direct visit (typed, bookmark, home-screen icon) to the main address, opens the reader's own
+    // language. A visitor who comes from a search result or a link always stays on the page they chose.
+    var pick = null; try { pick = localStorage.getItem('gh-lang-pick'); } catch (e) {}
+    var own = pick || (nav === 'bn' || nav === 'de' ? nav : 'en');
+    var want = urlLang || (PAGE === 'en' && !document.referrer && !location.hash && !/[?&]gsbook=/.test(location.search) ? own : PAGE);
+    if (want !== PAGE) location.replace(langUrl(want));
+    setLang(PAGE);
+  } else setLang(urlLang || saved || (nav === 'bn' ? 'bn' : nav === 'de' ? 'de' : 'en'));
   setTrack(savedTrack || 'rural');
 
   // Germany calculator (m², €). Rough € per m² ranges incl. kit; extras = foundation, openers, barrel, drip, soil etc.
@@ -115,7 +140,7 @@
     setDe(k, sv, true);
   });
   var lsArea = null; try { lsArea = localStorage.getItem('gh-de-area'); } catch (e) {}
-  if (lsArea) { var Ls = DE_SIZE[lsArea]; if (Ls) { document.getElementById('lenDe').value = Ls[0]; document.getElementById('widDe').value = Ls[1]; document.getElementById('typeDe').value = Ls[2]; updateCalcDe(); } }
+  if (lsArea) { var Ls = DE_SIZE[lsArea]; if (Ls && document.getElementById('lenDe')) { document.getElementById('lenDe').value = Ls[0]; document.getElementById('widDe').value = Ls[1]; document.getElementById('typeDe').value = Ls[2]; updateCalcDe(); } }
 
   // Checklist persistence (one saved list per checklist)
   document.querySelectorAll('ul.check').forEach(function (list) {
@@ -175,6 +200,8 @@
       document.getElementById('loader').classList.add('done');
     }
   }, 7000);
+  // The text never waits for the 3D: lift the loading screen early and let the scene appear behind the page.
+  setTimeout(function () { document.getElementById('loader').classList.add('done'); }, 600);
 })();
 
 // ---------- graphic layout: icons, steppers, charts, cards (works on the existing text in every language) ----------
@@ -320,13 +347,13 @@
     var multi = !!t.querySelector('[lang="bn"]');
     var dayCol = -1, monCol = -1;
     ths.forEach(function (th, i) {
-      var s = th.textContent.toLowerCase();
+      var s = (th.getAttribute('data-en') || th.textContent).toLowerCase();
       if (/days|tage/.test(s)) dayCol = i;
       else if (/season|ernte/.test(s)) monCol = i;
     });
     var rows = Array.prototype.filter.call(t.querySelectorAll('tr'), function (tr) { return tr.cells.length && tr.cells[0].tagName === 'TD'; });
     var max = 0;
-    if (dayCol >= 0) rows.forEach(function (tr) { var r = rangeOf(tr.cells[dayCol].textContent); if (r) max = Math.max(max, r[1]); });
+    if (dayCol >= 0) rows.forEach(function (tr) { var r = rangeOf(tr.cells[dayCol].getAttribute('data-en') || tr.cells[dayCol].textContent); if (r) max = Math.max(max, r[1]); });
     max = Math.ceil(max / 15) * 15;
     t.classList.add('tcards', 'crop-cards');
     rows.forEach(function (tr) {
@@ -337,11 +364,11 @@
         var lab = '<span class="tc-l">' + ths[i].innerHTML + '</span>';
         if (i === monCol) {
           var src = td.querySelector('[lang="en"]') || td;
-          var on = months(src.textContent);
+          var on = months(td.getAttribute('data-en') || src.textContent);
           td.insertAdjacentHTML('beforeend', on ? strip(on, multi) : '');
         }
         if (i === dayCol && max) {
-          var r = rangeOf(td.textContent);
+          var r = rangeOf(td.getAttribute('data-en') || td.textContent);
           if (r) td.insertAdjacentHTML('beforeend', '<span class="rbar" title="' + r[0] + '–' + r[1] + '"><i style="left:' + (r[0] / max * 100).toFixed(1) + '%;width:' + Math.max(2, (r[1] - r[0]) / max * 100).toFixed(1) + '%"></i><em>0</em><em>' + max + '</em></span>');
         }
         td.insertAdjacentHTML('afterbegin', lab);
@@ -398,7 +425,7 @@
     }
     ul.addEventListener('change', upd); progs.push(upd); upd();
   });
-  document.querySelectorAll('#langSwitch button').forEach(function (b) { b.addEventListener('click', function () { setTimeout(function () { progs.forEach(function (f) { f(); }); }, 0); }); });
+  document.querySelectorAll('#langSwitch [data-lang]').forEach(function (b) { b.addEventListener('click', function () { setTimeout(function () { progs.forEach(function (f) { f(); }); }, 0); }); });
 
   // 8. Resources: link cards with the website name
   document.querySelectorAll('#resources ul').forEach(function (ul) {
@@ -646,7 +673,7 @@
     if (b.id === 'tsRead') readAloud();
     else if (b.id === 'tsPrint') { closeSheet(); window.print(); }
     else if (b.id === 'tsShare') {
-      var url = location.href.split('#')[0].split('?')[0];
+      var url = location.href.split('#')[0].split('?')[0] + (root.hasAttribute('data-page-lang') ? '' : '?lang=' + lang());   // shared link opens in the same language
       if (navigator.share) navigator.share({ title: document.title, url: url }).catch(function () {});
       else if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { toast(t('copied')); });
     }
@@ -880,7 +907,7 @@
 
   // ----- offline: keep a copy of the guide after the first visit -----
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
-    window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+    window.addEventListener('load', function () { navigator.serviceWorker.register(/^(bn|de)$/.test(root.getAttribute('data-page-lang')) ? '../sw.js' : 'sw.js').catch(function () {}); });
   }
 })();
 

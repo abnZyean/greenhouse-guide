@@ -72,7 +72,22 @@
       lite_on: '⚡ Slow phone or internet? Open the light page', lite_off: 'Show the 3D view',
       stale: 'These prices were checked more than 2 months ago. Ask 2–3 shops for today’s prices before you buy.',
       ex_title: 'What a quote check looks like', ex_sub: 'Example reports. The customers and shops are made up for illustration; the checks are the ones we really do.',
-      ex_label: 'Example'
+      ex_label: 'Example',
+      oc_cta: 'Check a shop’s offer yourself (free)', oc_cta_sub: 'Tick what the offer includes and type its price: we show what is missing and whether the price looks fair.',
+      oc_title: 'Check an offer', oc_size: 'Size in the offer', oc_frame: 'Type', oc_inc: 'What does the offer include?', oc_price: 'Price of the offer',
+      oc_none: 'Tick at least one item the offer includes.', oc_should: 'The ticked items usually cost', oc_fair: 'Looks fair for what it includes.',
+      oc_high: 'Looks high. Ask for an item-by-item price and compare 2–3 shops.', oc_low: 'Looks low. Ask what is left out and check the quality (film thickness, pipe wall, UV rating).',
+      oc_missing: 'Missing from this offer', oc_real: 'Realistic total with the missing items', oc_allin: 'Nothing important is missing.',
+      oc_paid: 'Want us to check it properly?', oc_note: 'Rough estimates from the budget tables, checked December 2026.', oc_open: 'Check an offer',
+      r_delivery: 'Delivery', r_assembly: 'Assembly by the shop (kits up to about 10 m²)',
+      about_t: 'About this guide', about: [
+        'Made by Spaceverse Ltd, an architecture and design studio in Dhaka, Bangladesh. The guide is free and stays free.',
+        'Independent: we sell no greenhouses or materials, no supplier can pay for a better place, and paid reports never contain commission links.',
+        'Prices: rough estimates from shops, online sellers and maker price lists, last checked December 2026. The site warns when they are more than 2 months old.',
+        'Sources: Department of Agricultural Extension (DAE), BARI, Bangladesh Meteorological Department, Bayerische Gartenakademie, Deutscher Wetterdienst and state building rules. See the links above.',
+        'Not a replacement for a structural engineer, your local agriculture office or the building authority.'
+      ],
+      report: 'Found a wrong or old price? Tell us on WhatsApp', report_msg: 'Hello Spaceverse, a price in the greenhouse guide looks wrong or old: (item, the price you saw, the shop or website, your area)'
     },
     bn: {
       cta: '৩ ধাপে আমার পরিকল্পনা', cta_sub: 'জায়গা, মাপ, বাজেট দিন: আমরা মানানসই একটি গ্রিনহাউস, তার খরচ আর প্রিন্ট করার মতো উপকরণের তালিকা দেখাব।',
@@ -107,7 +122,22 @@
       lite_on: '⚡ ফোন বা ইন্টারনেট ধীর? হালকা পেজ খুলুন', lite_off: '৩ডি দৃশ্য দেখুন',
       stale: 'এই দামগুলো ২ মাসের বেশি আগে যাচাই করা। কেনার আগে ২–৩টি দোকানে আজকের দাম জেনে নিন।',
       ex_title: 'কোটেশন যাচাই দেখতে কেমন', ex_sub: 'নমুনা রিপোর্ট। গ্রাহক আর দোকান বোঝানোর জন্য বানানো; যাচাইয়ের ধাপগুলো আমরা সত্যিই এভাবে করি।',
-      ex_label: 'নমুনা'
+      ex_label: 'নমুনা',
+      oc_cta: 'দোকানের কোটেশন নিজেই যাচাই করুন (বিনামূল্যে)', oc_cta_sub: 'কোটেশনে কী কী আছে টিক দিন আর দাম লিখুন: কী বাদ পড়েছে আর দাম ন্যায্য কি না, আমরা দেখাব।',
+      oc_title: 'কোটেশন যাচাই', oc_size: 'কোটেশনের মাপ', oc_frame: 'ধরন', oc_inc: 'কোটেশনে কী কী আছে?', oc_price: 'কোটেশনের দাম',
+      oc_none: 'কোটেশনে আছে এমন অন্তত একটি উপকরণে টিক দিন।', oc_should: 'টিক দেওয়া উপকরণের সাধারণ দাম', oc_fair: 'যা আছে তার তুলনায় দাম ন্যায্য মনে হচ্ছে।',
+      oc_high: 'দাম বেশি মনে হচ্ছে। প্রতিটি উপকরণের আলাদা দাম চান আর ২–৩টি দোকানে মিলিয়ে দেখুন।', oc_low: 'দাম কম মনে হচ্ছে। কী বাদ পড়েছে জিজ্ঞেস করুন আর মান যাচাই করুন (পলিথিনের পুরুত্ব, পাইপের দেয়াল, ইউভি)।',
+      oc_missing: 'কোটেশনে যা নেই', oc_real: 'বাদ পড়া উপকরণসহ আসল মোট খরচ', oc_allin: 'জরুরি কিছু বাদ পড়েনি।',
+      oc_paid: 'আমরা ভালো করে যাচাই করে দেব?', oc_note: 'বাজেট টেবিল থেকে আনুমানিক হিসাব, দাম যাচাই ডিসেম্বর ২০২৬।', oc_open: 'কোটেশন যাচাই',
+      r_delivery: 'ডেলিভারি', r_assembly: 'দোকানের লোক দিয়ে বসানো (প্রায় ১০ বর্গমিটার পর্যন্ত)',
+      about_t: 'এই গাইড সম্পর্কে', about: [
+        'তৈরি করেছে স্পেসভার্স লিমিটেড, ঢাকার একটি স্থাপত্য ও ডিজাইন স্টুডিও। গাইডটি বিনামূল্যে, বিনামূল্যেই থাকবে।',
+        'নিরপেক্ষ: আমরা গ্রিনহাউস বা উপকরণ বিক্রি করি না, কোনো সরবরাহকারী টাকা দিয়ে ভালো জায়গা নিতে পারে না, আর পেইড রিপোর্টে কমিশন লিংক থাকে না।',
+        'দাম: দোকান, অনলাইন বিক্রেতা আর প্রস্তুতকারকের তালিকা থেকে আনুমানিক, সর্বশেষ যাচাই ডিসেম্বর ২০২৬। দাম ২ মাসের বেশি পুরনো হলে সাইট সতর্ক করে।',
+        'সূত্র: কৃষি সম্প্রসারণ অধিদপ্তর (DAE), বারি, আবহাওয়া অধিদপ্তর, বাভারিয়ান গার্ডেন একাডেমি, জার্মান আবহাওয়া সংস্থা ও নির্মাণ বিধি। লিংকগুলো উপরে।',
+        'স্ট্রাকচারাল ইঞ্জিনিয়ার, স্থানীয় কৃষি অফিস বা নির্মাণ কর্তৃপক্ষের বিকল্প নয়।'
+      ],
+      report: 'কোনো দাম ভুল বা পুরনো? হোয়াটসঅ্যাপে জানান', report_msg: 'আসসালামু আলাইকুম স্পেসভার্স, গ্রিনহাউস গাইডের একটি দাম ভুল বা পুরনো মনে হচ্ছে: (উপকরণ, যে দাম দেখেছেন, দোকান বা ওয়েবসাইট, আপনার এলাকা)'
     },
     de: {
       cta: 'Mein Plan in 3 Schritten', cta_sub: 'Standort, Größe, Budget: Wir zeigen ein passendes Gewächshaus, die Kosten und eine Materialliste zum Ausdrucken.',
@@ -142,7 +172,22 @@
       lite_on: '⚡ Langsames Handy oder Internet? Leichte Seite öffnen', lite_off: '3D-Ansicht zeigen',
       stale: 'Diese Preise wurden vor mehr als 2 Monaten geprüft. Fragen Sie vor dem Kauf 2–3 Händler nach aktuellen Preisen.',
       ex_title: 'So sieht ein Angebotscheck aus', ex_sub: 'Beispielberichte. Kunden und Händler sind zur Veranschaulichung erfunden; die Prüfschritte machen wir wirklich so.',
-      ex_label: 'Beispiel'
+      ex_label: 'Beispiel',
+      oc_cta: 'Angebot selbst prüfen (kostenlos)', oc_cta_sub: 'Haken Sie an, was das Angebot enthält, und geben Sie den Preis ein: Wir zeigen, was fehlt und ob der Preis passt.',
+      oc_title: 'Angebot prüfen', oc_size: 'Größe laut Angebot', oc_frame: 'Bauart', oc_inc: 'Was ist im Angebot enthalten?', oc_price: 'Preis des Angebots',
+      oc_none: 'Haken Sie mindestens einen Posten an, der im Angebot enthalten ist.', oc_should: 'Die angehakten Posten kosten üblicherweise', oc_fair: 'Wirkt fair für den Umfang.',
+      oc_high: 'Wirkt hoch. Fragen Sie nach Einzelpreisen und vergleichen Sie 2–3 Händler.', oc_low: 'Wirkt niedrig. Fragen Sie, was fehlt, und prüfen Sie die Qualität (Plattenstärke, Profile, Schneelast).',
+      oc_missing: 'Fehlt im Angebot', oc_real: 'Realistische Gesamtkosten mit den fehlenden Posten', oc_allin: 'Es fehlt nichts Wichtiges.',
+      oc_paid: 'Sollen wir es genau prüfen?', oc_note: 'Grobe Schätzung aus den Budget-Tabellen, Preise geprüft im Dezember 2026.', oc_open: 'Angebot prüfen',
+      r_delivery: 'Lieferung', r_assembly: 'Montage durch den Händler (Bausätze bis ca. 10 m²)',
+      about_t: 'Über diesen Leitfaden', about: [
+        'Erstellt von Spaceverse Ltd, einem Planungs- und Designbüro in Dhaka (Bangladesch). Der Leitfaden ist kostenlos und bleibt es.',
+        'Unabhängig: Wir verkaufen keine Gewächshäuser und kein Material, kein Händler kann sich eine bessere Platzierung kaufen, und bezahlte Berichte enthalten keine Provisionslinks.',
+        'Preise: grobe Schätzungen aus Baumärkten, Online-Handel und Herstellerlisten, zuletzt geprüft im Dezember 2026. Die Seite warnt, wenn sie älter als 2 Monate sind.',
+        'Quellen: Bayerische Gartenakademie, Deutscher Wetterdienst, Landesbauordnungen, NABU sowie für Bangladesch DAE, BARI und der Wetterdienst BMD. Siehe Links oben.',
+        'Ersetzt keine Statik, keine Beratung durch das Bauamt und keine Fachberatung vor Ort.'
+      ],
+      report: 'Preis falsch oder veraltet? Schreiben Sie uns per WhatsApp', report_msg: 'Hallo Spaceverse, ein Preis im Gewächshaus-Leitfaden scheint falsch oder veraltet: (Posten, gesehener Preis, Händler oder Website, Ihre Region)'
     }
   };
   function lang() { return body.classList.contains('lang-bn') ? 'bn' : body.classList.contains('lang-de') ? 'de' : 'en'; }
@@ -242,8 +287,12 @@
       var lab = document.getElementById('labour'); if (lab && lab.checked !== !!s.labour) { lab.checked = !!s.labour; lab.dispatchEvent(new Event('change', { bubbles: true })); }
     }
   }
-  function setLangFor(place) {
+  // On a one-language page the click opens another page: remember what was open and carry on there.
+  function setLangFor(place, kind) {
     var l = lang();
+    if (document.documentElement.hasAttribute('data-page-lang') && (place === 'de') !== (l === 'de')) {
+      try { sessionStorage.setItem('gp-resume', JSON.stringify([kind, place])); } catch (e) {}
+    }
     if (place === 'de' && l !== 'de') { var b = document.querySelector('#langSwitch [data-lang="de"]'); if (b) b.click(); }
     if (place !== 'de' && l === 'de') { var e = document.querySelector('#langSwitch [data-lang="en"]'); if (e) e.click(); }
   }
@@ -257,7 +306,7 @@
     if (saved && saved.place && SIZES[saved.place]) { s.place = saved.place; s.len = saved.len; s.wid = saved.wid; s.labour = saved.labour !== false; s.budget = saved.budget || ''; }
     return s;
   }
-  function openPlan(startAt) {
+  function ensureDlg() {
     if (!dlg) {
       dlg = document.createElement('dialog'); dlg.className = 'gs-dlg gp-dlg'; dlg.id = 'gpDialog';
       body.appendChild(dlg);
@@ -265,10 +314,89 @@
       dlg.addEventListener('input', onInput); dlg.addEventListener('change', onInput);
       dlg.addEventListener('close', function () { body.classList.remove('sheet-open'); });
     }
-    st = fresh(); if (startAt) st.step = startAt;
+  }
+  function show() {
     draw();
-    if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
-    body.classList.add('sheet-open');
+    if (!dlg.open) { if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', ''); }
+    body.classList.add('sheet-open'); dlg.scrollTop = 0;
+  }
+  function openPlan(startAt) {
+    ensureDlg();
+    st = fresh(); if (startAt) st.step = startAt;
+    show();
+  }
+
+  // ------------------------------------------------------------ free offer checker
+  var DE_OFFER_EXTRA = [['delivery', 0, 100], ['assembly', 400, 900]];
+  function pageVal(id) { var el = document.getElementById(id); return el ? el.value : null; }
+  function freshOffer(from) {
+    var place = from ? from.place : lang() === 'de' ? 'de' : body.classList.contains('track-city') ? 'city' : 'rural';
+    var o = { mode: 'offer', place: place, inc: {}, price: '' };
+    if (from) { o.len = from.len; o.wid = from.wid; o.k = from.k; }
+    else if (place === 'de') { o.len = +pageVal('lenDe') || 3; o.wid = +pageVal('widDe') || 2; o.k = pageVal('typeDe') || 'alu'; }
+    else { o.len = +pageVal('len') || SIZES[place][1][0]; o.wid = +pageVal('wid') || SIZES[place][1][1]; o.k = place === 'city' ? 'roof' : (pageVal('type') || 'bamboo'); }
+    if (place !== 'city' && o.k === 'roof') o.k = 'bamboo';
+    if (place === 'city') o.k = 'roof';
+    o.inc[place === 'de' ? 'kit' : place === 'city' ? 'giframe' : 'frame'] = true;
+    return o;
+  }
+  function offerRows(o) {
+    var r = rows({ place: o.place, labour: o.place !== 'de' }, o.k, o.len * o.wid);
+    if (o.place === 'de') DE_OFFER_EXTRA.forEach(function (x) { r.push(x); });
+    return r;
+  }
+  function openOffer(from) { ensureDlg(); st = freshOffer(from); show(); }
+  function offerKinds(place) { return place === 'de' ? ['foil', 'alu', 'glass'] : place === 'city' ? ['roof'] : ['bamboo', 'mix', 'gi']; }
+  function drawOffer() {
+    var o = st, cur = o.place === 'de' ? '€' : '৳', step = o.place === 'de' ? '0.5' : '1';
+    var h = '<div class="gs-head"><h3>' + esc(t('oc_title')) + '</h3><button type="button" class="gs-x" data-gp="close" aria-label="' + esc(t('close')) + '">×</button></div>' +
+      '<div class="gp-seg">' + ['city', 'rural', 'de'].map(function (p) { return '<button type="button" data-gp="oc-place" data-v="' + p + '" class="' + (o.place === p ? 'on' : '') + '">' + esc(t('p_' + p)) + '</button>'; }).join('') + '</div>' +
+      '<div class="gs-two"><label>' + esc(t('len')) + ' (' + esc(unit(o.place)) + ')<input name="oc_len" type="number" inputmode="decimal" min="1" step="' + step + '" value="' + esc(o.len) + '"/></label>' +
+      '<label>' + esc(t('wid')) + ' (' + esc(unit(o.place)) + ')<input name="oc_wid" type="number" inputmode="decimal" min="1" step="' + step + '" value="' + esc(o.wid) + '"/></label></div>' +
+      (offerKinds(o.place).length > 1 ? '<label>' + esc(t('oc_frame')) + '<select name="oc_k">' + offerKinds(o.place).map(function (k) { return '<option value="' + k + '"' + (k === o.k ? ' selected' : '') + '>' + esc(typeName(k)) + '</option>'; }).join('') + '</select></label>' : '') +
+      '<p class="gp-q">' + esc(t('oc_inc')) + '</p><div class="gp-inc" id="ocInc"></div>' +
+      '<label>' + esc(t('oc_price')) + ' (' + cur + ')<input name="oc_price" type="number" inputmode="numeric" min="0" value="' + esc(o.price) + '"/></label>' +
+      '<div id="ocOut" aria-live="polite"></div>';
+    dlg.innerHTML = h; offerItems(); offerOut();
+  }
+  // Only the item list and the result are re-drawn while typing, so the field in use keeps focus
+  // and a tap on a button is never lost to a re-render.
+  function offerItems() {
+    var box = dlg.querySelector('#ocInc'); if (!box) return;
+    box.innerHTML = offerRows(st).map(function (r) {
+      return '<label class="gp-check"><input type="checkbox" name="oc_inc" value="' + r[0] + '"' + (st.inc[r[0]] ? ' checked' : '') + '/> <span>' + esc(t('r_' + r[0])) + '</span><small>' + esc(num(r[1]) + ' – ' + num(r[2])) + '</small></label>';
+    }).join('');
+  }
+  function offerCalc() {
+    var o = st, all = offerRows(o), inc = [0, 0], mis = [0, 0], missing = [];
+    all.forEach(function (r) { if (o.inc[r[0]]) { inc[0] += r[1]; inc[1] += r[2]; } else { mis[0] += r[1]; mis[1] += r[2]; missing.push(r); } });
+    var p = +o.price || 0, verdict = '';
+    if (p && inc[1]) verdict = p > inc[1] * 1.1 ? 'high' : p < inc[0] * 0.85 ? 'low' : 'fair';
+    return { inc: inc, mis: mis, missing: missing, p: p, verdict: verdict, any: inc[1] > 0 };
+  }
+  function offerOut() {
+    var out = dlg.querySelector('#ocOut'); if (!out) return;
+    var o = st, c = offerCalc(), h = '';
+    if (!c.any) { out.innerHTML = '<p class="gp-s">' + esc(t('oc_none')) + '</p>'; return; }
+    h += '<div class="gp-res"><p class="gp-cost"><span>' + esc(t('oc_should')) + '</span><b>' + esc(range(o.place, c.inc)) + '</b></p>';
+    if (c.verdict) h += '<p class="gp-verdict ' + { fair: 'ok', high: 'bad', low: 'mid' }[c.verdict] + '">' + esc(t('oc_price')) + ' ' + esc(money(o.place, c.p)) + ': ' + esc(t('oc_' + c.verdict)) + '</p>';
+    h += '</div>';
+    if (c.missing.length) {
+      h += '<h4>' + esc(t('oc_missing')) + '</h4><table class="gp-tbl"><tbody>' + c.missing.map(function (r) { return '<tr><td>' + esc(t('r_' + r[0])) + '</td><td class="num">' + esc(num(r[1]) + ' – ' + num(r[2])) + '</td></tr>'; }).join('') + '</tbody></table>';
+      if (c.p) h += '<p class="gp-cost" style="margin-top:.6rem"><span>' + esc(t('oc_real')) + '</span><b>' + esc(range(o.place, [c.p + c.mis[0], c.p + c.mis[1]])) + '</b></p>';
+    } else h += '<p class="gp-verdict ok">' + esc(t('oc_allin')) + '</p>';
+    h += '<p class="gp-s">' + esc(t('oc_note')) + '</p>' +
+      '<div class="gp-offer"><p>' + esc(t('oc_paid')) + ' ' + esc(t('quote_s')) + '</p><button type="button" class="gs-btn" data-gp="oc-quote">' + esc(t('quote')) + ' · ' + (o.place === 'de' ? '29 €' : '৳ ' + num(750)) + '</button></div>' +
+      '<div class="gs-acts gp-acts"><a class="gs-btn gs-ghost" href="' + esc(waUrl(offerText())) + '" target="_blank" rel="noopener">' + esc(t('wa')) + '</a></div>';
+    out.innerHTML = h;
+  }
+  function offerText() {
+    var o = st, c = offerCalc(), all = offerRows(o);
+    var lines = [t('wa_plan'), '', t('oc_title') + ': ' + typeName(o.k) + ', ' + dims(o.place, o.len, o.wid) + ' (' + areaTxt(o.place, o.len * o.wid) + ')'];
+    if (c.p) lines.push(t('oc_price') + ': ' + money(o.place, c.p));
+    lines.push(t('oc_inc') + ' ' + all.filter(function (r) { return o.inc[r[0]]; }).map(function (r) { return t('r_' + r[0]); }).join(', '));
+    if (c.missing.length) lines.push(t('oc_missing') + ': ' + c.missing.map(function (r) { return t('r_' + r[0]); }).join(', '));
+    return lines.join('\n');
   }
   function head(title) {
     var n = st.step <= 3 ? '<span class="gp-n">' + esc(t('step')) + ' ' + num(st.step) + ' ' + esc(t('of')) + ' ' + num(3) + '</span>' : '';
@@ -276,6 +404,7 @@
       (st.step <= 3 ? '<div class="gp-bar"><i style="width:' + (st.step * 33.4) + '%"></i></div>' : '');
   }
   function draw() {
+    if (st.mode === 'offer') { drawOffer(); return; }
     var h = '', s = st, cur = s.place === 'de' ? '€' : '৳';
     if (s.step === 1) {
       h = head(t('title')) + '<p class="gp-q">' + esc(t('q1')) + '</p><div class="gp-places">' +
@@ -330,6 +459,7 @@
     h += '<div class="gp-offer"><p>' + esc(t('quote_s')) + '</p><button type="button" class="gs-btn" data-gp="quote">' + esc(t('quote')) + ' · ' + (place === 'de' ? '29 €' : '৳ ' + num(750)) + '</button></div>' +
       '<div class="gs-acts gp-acts"><button type="button" class="gs-btn gs-ghost" data-gp="print">' + esc(t('print')) + '</button>' +
       '<a class="gs-btn gs-ghost" href="' + esc(waUrl(planText(res))) + '" target="_blank" rel="noopener">' + esc(t('wa')) + '</a>' +
+      '<button type="button" class="gs-btn gs-ghost" data-gp="oc-open">' + esc(t('oc_open')) + '</button>' +
       '<button type="button" class="gs-btn gs-ghost" data-gp="full">' + esc(t('full')) + '</button>' +
       '<button type="button" class="gs-btn gs-ghost" data-gp="again">' + esc(t('again')) + '</button></div>';
     return h;
@@ -344,6 +474,17 @@
   function waUrl(text) { return 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(text); }
   function onInput(e) {
     var el = e.target; if (!el.name) return;
+    if (st.mode === 'offer') {
+      if (e.type === 'change' && el.name !== 'oc_k') return;   // 'input' already handled it
+      if (el.name === 'oc_inc') { st.inc[el.value] = el.checked; offerOut(); }
+      else if (el.name === 'oc_price') { st.price = el.value; offerOut(); }
+      else if (el.name === 'oc_k') { if (st.k !== el.value) { st.k = el.value; offerItems(); offerOut(); } }
+      else if (el.name === 'oc_len' || el.name === 'oc_wid') {
+        st[el.name.slice(3)] = el.value;
+        if (+st.len > 0 && +st.wid > 0 && +st.len * +st.wid <= (st.place === 'de' ? 200 : 20000)) { offerItems(); offerOut(); }
+      }
+      return;
+    }
     if (el.name === 'labour') st.labour = el.checked;
     else if (el.name === 'len' || el.name === 'wid') { st[el.name] = el.value; dlg.querySelectorAll('.gp-size').forEach(function (b) { b.classList.remove('on'); }); }
     else st[el.name] = el.value;
@@ -354,10 +495,19 @@
     var b = e.target.closest('[data-gp]'); if (!b) return;
     var a = b.getAttribute('data-gp');
     if (a === 'close') { dlg.close(); return; }
+    if (a === 'oc-place') { var np = b.getAttribute('data-v'); setLangFor(np, 'offer'); st = freshOffer({ place: np, len: SIZES[np][1][0], wid: SIZES[np][1][1], k: offerKinds(np)[0] }); drawOffer(); return; }
+    if (a === 'oc-open') { var rr = compute(st); openOffer({ place: st.place, len: +st.len, wid: +st.wid, k: rr.pick }); return; }
+    if (a === 'oc-quote') {
+      var o = st, pre = { size: dims(o.place, o.len, o.wid) + ' (' + areaTxt(o.place, o.len * o.wid) + ')', note: offerText().split('\n').slice(2).join('; ') };
+      dlg.close();
+      if (window.ghCanBook && window.ghCanBook() && window.ghBook) window.ghBook('check', pre);
+      else if (window.ghBookLink) window.open(window.ghBookLink('check'), '_blank', 'noopener');
+      return;
+    }
     if (a === 'place') {
       var p = b.getAttribute('data-v');
       if (p !== st.place) { st.place = p; st.len = SIZES[p][1][0]; st.wid = SIZES[p][1][1]; st.budget = ''; }
-      setLangFor(p); st.step = 2; draw(); return;
+      setLangFor(p, 'plan'); st.step = 2; draw(); return;
     }
     if (a === 'size') { var z = SIZES[st.place][+b.getAttribute('data-i')]; st.len = z[0]; st.wid = z[1]; draw(); return; }
     if (a === 'back') { st.step = Math.max(1, st.step - 1); draw(); return; }
@@ -431,7 +581,13 @@
     var serve = document.getElementById('ghServe');
     var b = slot('gpBudget', budPanel, serve);
     if (b) b.innerHTML = ctaHtml('budget');
+    var oc = slot('gpOffer', budPanel); if (oc) oc.innerHTML = '<div class="gp-cta"><button type="button" class="gp-go gp-go2" data-gp-offer="1">' + esc(t('oc_cta')) + ' →</button><p>' + esc(t('oc_cta_sub')) + '</p></div>';
     var ex = slot('gpExamples', budPanel); if (ex) ex.innerHTML = examplesHtml();
+    var resPanel = document.querySelector('#resources .panel'), ab = slot('gpAbout', resPanel);
+    if (ab) ab.innerHTML = '<div class="gp-about"><h3>' + esc(t('about_t')) + '</h3><ul>' + t('about').map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' +
+      '<p><a href="' + esc(waUrl(t('report_msg'))) + '" target="_blank" rel="noopener">' + esc(t('report')) + ' →</a></p></div>';
+    var rp = slot('gpReport', budPanel, document.getElementById('gpOffer'));
+    if (rp) rp.innerHTML = '<p class="gp-s gp-report"><a href="' + esc(waUrl(t('report_msg'))) + '" target="_blank" rel="noopener">' + esc(t('report')) + ' →</a></p>';
     var stale = (Date.now() - PRICES_CHECKED.getTime()) / 864e5 > STALE_DAYS;
     var sw = slot('gpStale', budPanel, budPanel && budPanel.children[1]);
     if (sw) sw.innerHTML = stale ? '<p class="gp-stale" role="note">⚠ ' + esc(t('stale')) + '</p>' : '';
@@ -445,6 +601,7 @@
 
   document.addEventListener('click', function (e) {
     var o = e.target.closest('[data-gp-open]'); if (o) { e.preventDefault(); openPlan(); return; }
+    var oc = e.target.closest('[data-gp-offer]'); if (oc) { e.preventDefault(); openOffer(); return; }
     var l = e.target.closest('[data-gp-lite]');
     if (l) { store('gh-lite', body.classList.contains('lite') ? '0' : '1'); location.reload(); }
   });
@@ -454,7 +611,13 @@
     var now = lang(); if (now === last) return; last = now; renderPage();
     if (dlg && dlg.open && st) draw();
   }).observe(body, { attributes: true, attributeFilter: ['class'] });
-  window.ghPlan = openPlan;
+  window.ghPlan = openPlan; window.ghOffer = openOffer;
+  (function () {
+    var v = null; try { v = JSON.parse(sessionStorage.getItem('gp-resume')); sessionStorage.removeItem('gp-resume'); } catch (e) {}
+    if (!v || !SIZES[v[1]] || (v[1] === 'de') !== (lang() === 'de')) return;
+    var b = document.querySelector('#trackSwitch [data-track="' + v[1] + '"]'); if (b) b.click();
+    if (v[0] === 'offer') openOffer(); else { openPlan(2); st.place = v[1]; st.len = SIZES[v[1]][1][0]; st.wid = SIZES[v[1]][1][1]; st.budget = ''; draw(); }
+  })();
 
   // ------------------------------------------------------------ styles (self-contained, reuses shop.js dialog look)
   var css = [
@@ -482,6 +645,11 @@
     '.gp-notes{margin:0;padding-left:1.1rem;font-size:.84rem}.gp-notes li{margin:.25rem 0}',
     '.gp-offer{margin:1rem 0 .2rem;padding:.8rem .9rem;border-radius:12px;border:1px dashed var(--amber)}.gp-offer p{margin:0 0 .6rem;font-size:.86rem}',
     '.gp-acts{flex-wrap:wrap}',
+    '.gp-go2{background:transparent;color:var(--leaf-hi);border:1px solid var(--leaf)}.gp-go2:hover{background:rgba(var(--leaf-rgb),.15)}',
+    '.gp-seg{display:flex;flex-wrap:wrap;gap:.35rem;margin:.2rem 0 .4rem}.gp-seg button{font:inherit;font-size:.8rem;padding:.4rem .7rem;min-height:36px;border-radius:999px;border:1px solid var(--glass-line);background:none;color:var(--ink);cursor:pointer}.gp-seg button.on{border-color:var(--leaf);background:rgba(var(--leaf-rgb),.15)}',
+    '.gp-inc{display:grid;gap:.15rem}.gp-inc .gp-check{display:grid!important;grid-template-columns:auto 1fr auto;gap:.5rem;align-items:center;padding:.35rem 0;border-bottom:1px solid var(--glass-line);margin:0!important;font-size:.86rem}.gp-inc small{color:var(--muted);white-space:nowrap;font-size:.78rem}',
+    '.gp-about{margin-top:1.6rem;padding:1rem 1.1rem;border:1px solid var(--glass-line);border-radius:14px;background:rgba(255,255,255,.03)}.gp-about h3{margin:0 0 .4rem}.gp-about ul{margin:0;padding-left:1.1rem;font-size:.9rem}.gp-about li{margin:.3rem 0}.gp-about p{margin:.7rem 0 0}',
+    '.gp-report{margin:.2rem 0 0}',
     '.gp-ex{margin-top:1.6rem}.gp-ex h3{margin:0 0 .2rem}.gp-card{margin:.6rem 0;border:1px solid var(--glass-line);border-radius:12px;background:rgba(255,255,255,.03);padding:.2rem .9rem}',
     '.gp-card summary{cursor:pointer;display:block!important;position:relative;padding:.7rem 2.2rem .7rem 0!important;font-weight:600}.gp-card summary::before{display:none!important}.gp-card summary::-webkit-details-marker{display:none}.gp-card summary small{display:block;font-weight:400;color:var(--muted);font-size:.82rem}',
     '.gp-tag{font-family:var(--mono);font-size:.65rem;letter-spacing:.08em;text-transform:uppercase;padding:.08rem .45rem;border-radius:6px;background:rgba(var(--amber-rgb),.25);color:var(--amber)}',

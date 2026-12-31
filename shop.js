@@ -50,7 +50,7 @@
       calc_cta: 'Not sure about a quote? Send it with your size: for ৳ 750 we tell you what is missing.',
       calc_cta_de: 'Passt der Bausatz in Ihren Garten? Persönlicher Angebotscheck für 29 €.',
       f_title: 'Book Spaceverse advice', f_pack: 'Service', f_name: 'Your name', f_phone: 'Phone / WhatsApp', f_email: 'Email (optional)',
-      f_place: 'District / city', f_size: 'Size', f_crops: 'What do you want to grow?', f_note: 'Anything else (roof type, budget, the quote you got)',
+      f_place: 'District / city', f_size: 'Size', f_crops: 'What do you want to grow?', f_time: 'Best time to call (day and time)', f_time_ph: 'e.g. weekdays after 6 pm', f_note: 'Anything else (roof type, budget, the quote you got)',
       f_next: 'Next: payment', f_back: 'Back', f_close: 'Close', req: 'Please fill in your name and phone number.',
       pay_title: 'Pay and send', order: 'Order no.', amount: 'Amount',
       pay_bd: 'Pay with bKash or Nagad: open the app, choose <b>Payment</b>, enter the number below and use your order number as the reference.',
@@ -87,7 +87,7 @@
       from: 'থেকে শুরু', book: 'বুক করুন', cta: 'কেনার আগে খরচ যাচাই করান', cta_sub: 'কোটেশন ঠিক আছে কি না নিশ্চিত নন? প্ল্যানার ও বাজেটের তথ্যসহ পাঠান।',
       calc_cta: 'কেনার আগে খরচ মিলিয়ে নিন। জায়গার মাপ আর দোকানের কোটেশন পাঠান। ৭৫০ টাকায় আমরা জানাব কোন খরচ বাদ পড়েছে।',
       f_title: 'স্পেসভার্সের পরামর্শ বুক করুন', f_pack: 'সেবা', f_name: 'আপনার নাম', f_phone: 'ফোন / হোয়াটসঅ্যাপ', f_email: 'ইমেইল (ঐচ্ছিক)',
-      f_place: 'জেলা / শহর', f_size: 'মাপ', f_crops: 'কী চাষ করতে চান?', f_note: 'আর কিছু (ছাদের ধরন, বাজেট, পাওয়া কোটেশন)',
+      f_place: 'জেলা / শহর', f_size: 'মাপ', f_crops: 'কী চাষ করতে চান?', f_time: 'কখন ফোন করলে সুবিধা (দিন ও সময়)', f_time_ph: 'যেমন: শুক্রবার বিকেলে', f_note: 'আর কিছু (ছাদের ধরন, বাজেট, পাওয়া কোটেশন)',
       f_next: 'পরের ধাপ: পেমেন্ট', f_back: 'পেছনে', f_close: 'বন্ধ', req: 'অনুগ্রহ করে নাম ও ফোন নম্বর লিখুন।',
       pay_title: 'পেমেন্ট করে পাঠান', order: 'অর্ডার নং', amount: 'পরিমাণ',
       pay_bd: 'বিকাশ বা নগদে পেমেন্ট: অ্যাপ খুলে <b>Payment</b> বেছে নিন, নিচের নম্বর দিন এবং রেফারেন্সে অর্ডার নম্বর লিখুন।',
@@ -122,7 +122,7 @@
       from: 'ab', book: 'Buchen', cta: 'Kosten vor dem Kauf prüfen lassen', cta_sub: 'Unsicher, ob das Angebot passt? Senden Sie es mit Ihren Angaben aus Planer und Kostenrechner.',
       calc_cta: 'Passt der Bausatz in Ihren Garten? Wir prüfen die Maße und zeigen, welche Kosten im Angebot fehlen könnten. Persönlicher Angebotscheck für 29 €.',
       f_title: 'Beratung bei Spaceverse buchen', f_pack: 'Leistung', f_name: 'Ihr Name', f_phone: 'Telefon / WhatsApp', f_email: 'E-Mail',
-      f_place: 'Ort', f_size: 'Größe', f_crops: 'Was möchten Sie anbauen?', f_note: 'Sonstiges (Standort, Budget, vorhandenes Angebot)',
+      f_place: 'Ort', f_size: 'Größe', f_crops: 'Was möchten Sie anbauen?', f_time: 'Wann dürfen wir anrufen? (Tag und Uhrzeit)', f_time_ph: 'z. B. werktags ab 18 Uhr', f_note: 'Sonstiges (Standort, Budget, vorhandenes Angebot)',
       f_next: 'Weiter: Bezahlung', f_back: 'Zurück', f_close: 'Schließen', req: 'Bitte Name und Telefon oder E-Mail angeben.',
       pay_title: 'Bezahlen und senden', order: 'Bestellnr.', amount: 'Betrag',
       pay_bd: 'Bezahlung mit bKash oder Nagad.',
@@ -205,7 +205,7 @@
   }
   function configured() { return !!(CONFIG.whatsapp || CONFIG.email || CONFIG.formEndpoint); }
   function canBook() { return location.protocol !== 'file:' && CONFIG.bookHosts.indexOf(location.hostname) >= 0; }
-  function bookLink(id) { return CONFIG.bookUrl.replace('#', '?gsbook=' + encodeURIComponent(id) + '&gslang=' + lang() + '&gsregion=' + region() + '#'); }
+  function bookLink(id) { return CONFIG.bookUrl.replace('#', (lang() === 'en' ? '' : lang() + '/') + '?gsbook=' + encodeURIComponent(id) + '&gslang=' + lang() + '&gsregion=' + region() + '#'); }
   function bookBtn(id, label, cls) {
     if (canBook()) return '<button type="button" class="gs-btn' + (cls ? ' ' + cls : '') + '" data-gs-book="' + id + '">' + esc(label) + '</button>';
     return '<a class="gs-btn' + (cls ? ' ' + cls : '') + '" href="' + esc(bookLink(id)) + '" target="_blank" rel="noopener">' + esc(label) + ' ↗</a>';
@@ -319,7 +319,7 @@
     state = {
       step: 1, pack: packs().some(function (p) { return p.id === packId; }) ? packId : packs()[0].id,
       name: saved.name || '', phone: saved.phone || '', email: saved.email || '', place: saved.place || '',
-      size: pre.size || sizeGuess(), crops: saved.crops || '', note: pre.note || '', order: orderNo(), trx: '', paid: false
+      size: pre.size || sizeGuess(), crops: saved.crops || '', time: saved.time || '', note: pre.note || '', order: orderNo(), trx: '', paid: false
     };
     draw();
     if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
@@ -330,7 +330,7 @@
   function field(k, label, type) {
     var v = esc(state[k]);
     if (type === 'area') return '<label>' + esc(label) + '<textarea name="' + k + '">' + v + '</textarea></label>';
-    return '<label>' + esc(label) + '<input name="' + k + '" type="' + (type || 'text') + '" value="' + v + '"' + (k === 'phone' ? ' inputmode="tel" autocomplete="tel"' : k === 'name' ? ' autocomplete="name"' : k === 'email' ? ' autocomplete="email"' : '') + '/></label>';
+    return '<label>' + esc(label) + '<input name="' + k + '" type="' + (type || 'text') + '" value="' + v + '"' + (k === 'phone' ? ' inputmode="tel" autocomplete="tel"' : k === 'name' ? ' autocomplete="name"' : k === 'email' ? ' autocomplete="email"' : k === 'time' ? ' placeholder="' + esc(t('f_time_ph')) + '"' : '') + '/></label>';
   }
   function head(title) { return '<div class="gs-head"><h3>' + esc(title) + '</h3><button type="button" class="gs-x" data-gs="close" aria-label="' + esc(t('f_close')) + '">×</button></div>'; }
   function draw() {
@@ -344,6 +344,7 @@
         '<div class="gs-two">' + field('name', t('f_name')) + field('phone', t('f_phone'), 'tel') + '</div>' +
         '<div class="gs-two">' + field('email', t('f_email'), 'email') + field('place', t('f_place')) + '</div>' +
         '<div class="gs-two">' + field('size', t('f_size')) + field('crops', t('f_crops')) + '</div>' +
+        field('time', t('f_time')) +
         field('note', t('f_note'), 'area') + '<p class="gs-pv">' + esc(t('attach')) + '</p>' +
         '<p class="gs-err" role="alert"></p><div class="gs-acts"><button type="button" class="gs-btn" data-gs="next">' + esc(t('f_next')) + ' →</button></div>';
     } else if (state.step === 2) {
@@ -389,7 +390,7 @@
       'Name: ' + state.name, 'Phone: ' + state.phone, state.email ? 'Email: ' + state.email : '',
       state.place ? 'Place: ' + state.place : '', state.size ? 'Size: ' + state.size : '',
       costGuess() ? 'Budget estimate from guide: ' + costGuess() : '',
-      state.crops ? 'Crops: ' + state.crops : '', state.note ? 'Notes: ' + state.note : '',
+      state.crops ? 'Crops: ' + state.crops : '', state.time ? 'Best time to call: ' + state.time : '', state.note ? 'Notes: ' + state.note : '',
       state.trx ? 'Payment TrxID: ' + state.trx : (state.paid ? 'Paid by bank transfer (please confirm)' : 'Payment: not yet')
     ].filter(Boolean).join('\n');
   }
@@ -397,7 +398,7 @@
     var data = { order: state.order, package: state.pack, region: region(), lang: lang(), name: state.name, phone: state.phone, email: state.email,
       place: state.place, size: state.size, crops: state.crops, note: state.note, estimate: costGuess(), trx: state.trx, paid: state.paid, message: summary() };
     var orders = store('gh-orders') || []; orders.push({ order: state.order, pack: state.pack, at: new Date().toISOString() }); store('gh-orders', orders.slice(-10));
-    store('gh-order-draft', { name: state.name, phone: state.phone, email: state.email, place: state.place, crops: state.crops });
+    store('gh-order-draft', { name: state.name, phone: state.phone, email: state.email, place: state.place, crops: state.crops, time: state.time });
     if (!CONFIG.formEndpoint) { state.step = 3; draw(); return; }
     var btn = dlg.querySelector('[data-gs="send"]'); if (btn) btn.disabled = true;
     fetch(CONFIG.formEndpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data) })
