@@ -287,8 +287,12 @@
       var lab = document.getElementById('labour'); if (lab && lab.checked !== !!s.labour) { lab.checked = !!s.labour; lab.dispatchEvent(new Event('change', { bubbles: true })); }
     }
   }
-  function setLangFor(place) {
+  // On a one-language page the click opens another page: remember what was open and carry on there.
+  function setLangFor(place, kind) {
     var l = lang();
+    if (document.documentElement.hasAttribute('data-page-lang') && (place === 'de') !== (l === 'de')) {
+      try { sessionStorage.setItem('gp-resume', JSON.stringify([kind, place])); } catch (e) {}
+    }
     if (place === 'de' && l !== 'de') { var b = document.querySelector('#langSwitch [data-lang="de"]'); if (b) b.click(); }
     if (place !== 'de' && l === 'de') { var e = document.querySelector('#langSwitch [data-lang="en"]'); if (e) e.click(); }
   }
@@ -491,7 +495,7 @@
     var b = e.target.closest('[data-gp]'); if (!b) return;
     var a = b.getAttribute('data-gp');
     if (a === 'close') { dlg.close(); return; }
-    if (a === 'oc-place') { var np = b.getAttribute('data-v'); setLangFor(np); st = freshOffer({ place: np, len: SIZES[np][1][0], wid: SIZES[np][1][1], k: offerKinds(np)[0] }); drawOffer(); return; }
+    if (a === 'oc-place') { var np = b.getAttribute('data-v'); setLangFor(np, 'offer'); st = freshOffer({ place: np, len: SIZES[np][1][0], wid: SIZES[np][1][1], k: offerKinds(np)[0] }); drawOffer(); return; }
     if (a === 'oc-open') { var rr = compute(st); openOffer({ place: st.place, len: +st.len, wid: +st.wid, k: rr.pick }); return; }
     if (a === 'oc-quote') {
       var o = st, pre = { size: dims(o.place, o.len, o.wid) + ' (' + areaTxt(o.place, o.len * o.wid) + ')', note: offerText().split('\n').slice(2).join('; ') };
@@ -503,7 +507,7 @@
     if (a === 'place') {
       var p = b.getAttribute('data-v');
       if (p !== st.place) { st.place = p; st.len = SIZES[p][1][0]; st.wid = SIZES[p][1][1]; st.budget = ''; }
-      setLangFor(p); st.step = 2; draw(); return;
+      setLangFor(p, 'plan'); st.step = 2; draw(); return;
     }
     if (a === 'size') { var z = SIZES[st.place][+b.getAttribute('data-i')]; st.len = z[0]; st.wid = z[1]; draw(); return; }
     if (a === 'back') { st.step = Math.max(1, st.step - 1); draw(); return; }
@@ -608,6 +612,12 @@
     if (dlg && dlg.open && st) draw();
   }).observe(body, { attributes: true, attributeFilter: ['class'] });
   window.ghPlan = openPlan; window.ghOffer = openOffer;
+  (function () {
+    var v = null; try { v = JSON.parse(sessionStorage.getItem('gp-resume')); sessionStorage.removeItem('gp-resume'); } catch (e) {}
+    if (!v || !SIZES[v[1]] || (v[1] === 'de') !== (lang() === 'de')) return;
+    var b = document.querySelector('#trackSwitch [data-track="' + v[1] + '"]'); if (b) b.click();
+    if (v[0] === 'offer') openOffer(); else { openPlan(2); st.place = v[1]; st.len = SIZES[v[1]][1][0]; st.wid = SIZES[v[1]][1][1]; st.budget = ''; draw(); }
+  })();
 
   // ------------------------------------------------------------ styles (self-contained, reuses shop.js dialog look)
   var css = [

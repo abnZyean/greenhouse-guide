@@ -205,7 +205,7 @@
   }
   function configured() { return !!(CONFIG.whatsapp || CONFIG.email || CONFIG.formEndpoint); }
   function canBook() { return location.protocol !== 'file:' && CONFIG.bookHosts.indexOf(location.hostname) >= 0; }
-  function bookLink(id) { return CONFIG.bookUrl.replace('#', '?gsbook=' + encodeURIComponent(id) + '&gslang=' + lang() + '&gsregion=' + region() + '#'); }
+  function bookLink(id) { return CONFIG.bookUrl.replace('#', (lang() === 'en' ? '' : lang() + '/') + '?gsbook=' + encodeURIComponent(id) + '&gslang=' + lang() + '&gsregion=' + region() + '#'); }
   function bookBtn(id, label, cls) {
     if (canBook()) return '<button type="button" class="gs-btn' + (cls ? ' ' + cls : '') + '" data-gs-book="' + id + '">' + esc(label) + '</button>';
     return '<a class="gs-btn' + (cls ? ' ' + cls : '') + '" href="' + esc(bookLink(id)) + '" target="_blank" rel="noopener">' + esc(label) + ' ↗</a>';
